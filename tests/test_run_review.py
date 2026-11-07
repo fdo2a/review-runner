@@ -171,3 +171,10 @@ def test_a_missing_evidence_file_finding_is_still_a_review(tmp_path, monkeypatch
 def test_a_failed_run_carries_no_codex_text(tmp_path, monkeypatch):
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "Abc123x Def456y"; exit 3\n'))
     assert res['status'] == 'failed' and 'Abc123x' not in json.dumps(res)
+
+
+def test_a_short_review_whose_finding_says_a_source_was_unreadable_is_kept(tmp_path, monkeypatch):
+    """codex 구현 재검토 6차 — 600자 미만이어도 지적 목록이 있으면 검토다."""
+    body = 'cat >/dev/null; echo "- §매크로: 발표문을 읽을 수 없어 해당 수치를 확인하지 못했다."; echo "=== 문체 지적 ==="\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'reviewed'

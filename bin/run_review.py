@@ -57,6 +57,8 @@ FINDINGS_HEAD = '=== 문체 지적 ==='
 # 자료를 못 읽고 「검토하지 못했다」고 답한 경우(codex 구현 검토 #9).
 # 「파일이 없」「확인할 수 없」은 넣지 않는다 — 근거 자료가 없다는 정상 지적에도 나온다(codex 구현 재검토 #3).
 NOT_REVIEWED_MAX = 600
+# 지적 한 줄 — 프롬프트가 「지적마다 «위치 / 무엇이 틀렸나 / 무엇이 맞나»」 목록을 요구한다. 실패한 답에는 없다.
+FINDING_LINE = re.compile(r'^\s*(?:[-*•]|\d+[.)]|\*\*)\s*\S', re.M)
 NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못|읽을 수 없|열 수 없|열지 못|접근할 수 없')
 SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
@@ -220,7 +222,8 @@ def main(argv=None):
             # 근거 지적으로 검토 전체를 버리지 않는다(codex 구현 재검토 4차 #3). 놓치면 반영 0 으로 끝나고 발행 뒤
             # 검토가 다시 본다 — 잘못 버리는 쪽이 더 비싸다.
             head = stdout.split(FINDINGS_HEAD)[0]
-            if NOT_REVIEWED.search(head) and len(head.strip()) < NOT_REVIEWED_MAX:
+            if (NOT_REVIEWED.search(head) and len(head.strip()) < NOT_REVIEWED_MAX
+                    and not FINDING_LINE.search(head)):
                 return finish(status='not_reviewed', codex_exit=0, error='자료를 못 읽었다고 답했다')
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
