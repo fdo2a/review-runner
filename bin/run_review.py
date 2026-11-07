@@ -55,7 +55,8 @@ def has_blob(text):
 # 지적 목록 끝 표식(공개 레포 review_gate.STYLE_FINDINGS_HEAD) — 없으면 프롬프트대로 답하지 않은 것이다.
 FINDINGS_HEAD = '=== 문체 지적 ==='
 # 자료를 못 읽고 「검토하지 못했다」고 답한 경우(codex 구현 검토 #9).
-NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못|읽을 수 없|열 수 없|열지 못|접근할 수 없|파일을 찾을 수 없|파일이 없')
+# 「파일이 없」「확인할 수 없」은 넣지 않는다 — 근거 자료가 없다는 정상 지적에도 나온다(codex 구현 재검토 #3).
+NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못|읽을 수 없|열 수 없|열지 못|접근할 수 없')
 SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
 
@@ -218,11 +219,9 @@ def main(argv=None):
                 return finish(status='not_reviewed', codex_exit=0, error='자료를 못 읽었다고 답했다')
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
-            hint = next((l for l in where.splitlines() if LIMIT_LINE.match(l)), '')[:300]
-            return finish(status='limit', codex_exit=code, error=hint)
-        tail = where.strip()[-600:]
-        return finish(status='failed', codex_exit=code,
-                      error='(출력에 인코딩 덩어리 — 지움)' if has_blob(tail) else tail)
+            return finish(status='limit', codex_exit=code, error='codex 사용 한도')
+        # 실패 이유에 codex 출력을 싣지 않는다 — 필터로는 모든 인코딩을 못 잡는다(codex 구현 재검토 3차 #1).
+        return finish(status='failed', codex_exit=code, error=f'codex 종료 코드 {code}')
     finally:
         shutil.rmtree(home, ignore_errors=True)
 

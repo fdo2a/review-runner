@@ -154,3 +154,14 @@ def test_a_late_admission_of_not_reading_is_caught(tmp_path, monkeypatch):
             'echo "=== 문체 지적 ==="\n')
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
     assert res['status'] == 'not_reviewed' and '가가가' not in res.get('error', '')
+
+
+def test_a_missing_evidence_file_finding_is_still_a_review(tmp_path, monkeypatch):
+    body = 'cat >/dev/null; echo "- §채권: 자료 파일이 없어 근거를 확인할 수 없다."; echo "=== 문체 지적 ==="\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'reviewed'
+
+
+def test_a_failed_run_carries_no_codex_text(tmp_path, monkeypatch):
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "Abc123x Def456y"; exit 3\n'))
+    assert res['status'] == 'failed' and 'Abc123x' not in json.dumps(res)
