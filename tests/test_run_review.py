@@ -121,7 +121,7 @@ def test_a_sandbox_failure_is_not_a_review(tmp_path, monkeypatch):
     body = ('cat >/dev/null; echo "검토하지 못했습니다. bwrap: loopback: Failed RTM_NEWADDR: '
             'Operation not permitted"\n')
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
-    assert res['status'] == 'sandbox_failed'
+    assert res['status'] == 'sandbox_failed' and 'bwrap' not in res['error']
 
 
 def test_an_encoded_blob_in_the_answer_discards_it(tmp_path, monkeypatch):
@@ -149,11 +149,17 @@ def test_a_blob_split_into_short_pieces_is_still_caught():
     assert not rr.has_blob('[market_data.json](/home/runner/work/_temp/tree/data/market_data.json:12) 10Y 4.62% USD/JPY 158.48')
 
 
-def test_a_late_admission_of_not_reading_is_caught(tmp_path, monkeypatch):
-    body = ('cat >/dev/null; python3 -c "print(\'가\' * 500)"; echo "자료를 읽을 수 없었다."; '
-            'echo "=== 문체 지적 ==="\n')
+def test_a_short_admission_of_not_reading_is_caught(tmp_path, monkeypatch):
+    body = 'cat >/dev/null; echo "검토하지 못했습니다. 자료를 읽을 수 없었다."; echo "=== 문체 지적 ==="\n'
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
-    assert res['status'] == 'not_reviewed' and '가가가' not in res.get('error', '')
+    assert res['status'] == 'not_reviewed'
+
+
+def test_a_long_review_with_one_unreadable_source_is_kept(tmp_path, monkeypatch):
+    body = ('cat >/dev/null; python3 -c "print(\'- §주식: 근거와 다르다. \' * 40)"; '
+            'echo "- §매크로: 발표문을 읽을 수 없어 해당 수치를 확인하지 못했다."; echo "=== 문체 지적 ==="\n')
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'reviewed'
 
 
 def test_a_missing_evidence_file_finding_is_still_a_review(tmp_path, monkeypatch):

@@ -56,6 +56,7 @@ def has_blob(text):
 FINDINGS_HEAD = '=== 문체 지적 ==='
 # 자료를 못 읽고 「검토하지 못했다」고 답한 경우(codex 구현 검토 #9).
 # 「파일이 없」「확인할 수 없」은 넣지 않는다 — 근거 자료가 없다는 정상 지적에도 나온다(codex 구현 재검토 #3).
+NOT_REVIEWED_MAX = 600
 NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못|읽을 수 없|열 수 없|열지 못|접근할 수 없')
 SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
@@ -206,8 +207,7 @@ def main(argv=None):
         where = stderr if stderr.strip() else stdout
         if SANDBOX_BROKEN.search(stdout + '\n' + stderr):
             # codex 가 파일을 못 읽고도 0 으로 끝나며 「검토하지 못했다」고 답한다 — 검토가 아니다.
-            return finish(status='sandbox_failed', codex_exit=code,
-                          error=(SANDBOX_BROKEN.search(stdout + '\n' + stderr).group(0))[:300])
+            return finish(status='sandbox_failed', codex_exit=code, error='codex 샌드박스가 파일을 못 읽었다')
         if code == 0 and stdout.strip():
             if has_blob(stdout):
                 return finish(status='suspicious_output', codex_exit=0,
@@ -215,7 +215,11 @@ def main(argv=None):
             # 이유 칸에 codex 답을 옮기지 않는다 — 공개 기록까지 갈 수 있는 자리다(codex 구현 재검토 #1).
             if FINDINGS_HEAD not in stdout:
                 return finish(status='not_reviewed', codex_exit=0, error='검토 표식이 없다')
-            if NOT_REVIEWED.search(stdout.split(FINDINGS_HEAD)[0]):
+            # 실패한 답은 짧다(2026-11-07 실측 약 200자) — 긴 검토 안의 「읽을 수 없어 확인하지 못했다」 같은 정상
+            # 근거 지적으로 검토 전체를 버리지 않는다(codex 구현 재검토 4차 #3). 놓치면 반영 0 으로 끝나고 발행 뒤
+            # 검토가 다시 본다 — 잘못 버리는 쪽이 더 비싸다.
+            head = stdout.split(FINDINGS_HEAD)[0]
+            if NOT_REVIEWED.search(head) and len(head.strip()) < NOT_REVIEWED_MAX:
                 return finish(status='not_reviewed', codex_exit=0, error='자료를 못 읽었다고 답했다')
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
