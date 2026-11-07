@@ -151,7 +151,8 @@ def main(argv=None):
         return finish(status='bad_input', error='request_id 나 draft_sha 형식이 아니다')
     manifest, why = verify_bundle(a.bundle, a.request_id)
     if why:
-        return finish(status='manifest_mismatch', error=why)
+        print(f'manifest: {why}')          # 자세한 이유는 실행 로그에만(비공개 레포 Actions)
+        return finish(status='manifest_mismatch', error='묶음 검증 실패')
     result['manifest_sha256'] = sha256_file(os.path.join(a.bundle, 'manifest.json'))
 
     raw = os.environ.get('CODEX_AUTH_JSON_B64', '')
