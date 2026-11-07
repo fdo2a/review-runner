@@ -1,0 +1,61 @@
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'bin'))
+import assemble  # noqa: E402
+
+
+def git(repo, *args):
+    return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def pub(tmp):
+    r = tmp / 'pub'
+    (r / 'data').mkdir(parents=True)
+    (r / '.claude/agents').mkdir(parents=True)
+    (r / 'data/market_data.json').write_text('{"spx": 1}')
+    (r / 'data/chart.png').write_bytes(b'png')
+    (r / '.claude/agents/STYLE_EXEMPLARS.md').write_text('# style')
+    (r / 'secret.txt').write_text('not evidence')
+    git(r.parent, 'init', '-q', str(r))
+    git(r, 'add', '-A')
+    git(r, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x')
+    return r, git(r, 'rev-parse', 'HEAD')
+
+
+def bundle(tmp, **man):
+    b = tmp / 'b'
+    b.mkdir()
+    (b / 'post.html').write_text('<p>draft</p>')
+    (b / 'manifest.json').write_text(json.dumps(man))
+    return b
+
+
+def test_the_tree_holds_the_draft_and_that_commits_evidence_only(tmp_path):
+    r, sha = pub(tmp_path)
+    b = bundle(tmp_path, post_path='posts/2026-11-07.html', data_commit=sha)
+    out = tmp_path / 'tree'
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
+    assert (out / 'posts/2026-11-07.html').read_text() == '<p>draft</p>'
+    assert (out / 'data/market_data.json').exists()
+    assert (out / '.claude/agents/STYLE_EXEMPLARS.md').exists()
+    assert not (out / 'data/chart.png').exists() and not (out / 'secret.txt').exists()
+
+
+def test_a_path_outside_the_known_posts_is_refused(tmp_path):
+    r, sha = pub(tmp_path)
+    for bad in ('../../etc/passwd', 'posts/../x.html', 'weekly/2026-W45.html'):
+        b = tmp_path / bad.replace('/', '_')
+        b.mkdir()
+        (b / 'post.html').write_text('x')
+        (b / 'manifest.json').write_text(json.dumps({'post_path': bad, 'data_commit': sha}))
+        assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')]) == 2
+
+
+def test_a_bad_commit_is_refused(tmp_path):
+    r, _ = pub(tmp_path)
+    b = bundle(tmp_path, post_path='posts/2026-11-07.html', data_commit='HEAD; rm -rf /')
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')]) == 2

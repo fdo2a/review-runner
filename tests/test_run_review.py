@@ -22,13 +22,14 @@ def h(b):
 
 def bundle(tmp, extra=None, tamper=False):
     b = tmp / 'b'
-    (b / 'tree' / 'posts').mkdir(parents=True)
-    files = {'tree/posts/2026-11-07.html': b'<p>post</p>', 'prompt.txt': '검토해 줘'.encode()}
+    b.mkdir()
+    (tmp / 'tree').mkdir(exist_ok=True)
+    files = {'post.html': b'<p>post</p>', 'prompt.txt': '검토해 줘'.encode()}
     for rel, data in files.items():
         (b / rel).write_bytes(data)
-    man = {'request_id': RID, 'workdir': 'tree', 'files': {k: h(v) for k, v in files.items()}}
+    man = {'request_id': RID, 'files': {k: h(v) for k, v in files.items()}}
     if tamper:
-        (b / 'tree/posts/2026-11-07.html').write_bytes(b'<p>changed</p>')
+        (b / 'post.html').write_bytes(b'<p>changed</p>')
     if extra:
         (b / extra).write_bytes(b'x')
     (b / 'manifest.json').write_text(json.dumps(man))
@@ -47,7 +48,8 @@ def run(tmp, monkeypatch, codex, b=None, rid=RID):
     monkeypatch.setenv('RUNNER_TEMP', str(tmp))
     out, auth_out = tmp / 'result.json', tmp / 'new_auth.b64'
     rr.main(['--request-id', rid, '--draft-sha', SHA, '--bundle', str(b or bundle(tmp)),
-             '--out', str(out), '--codex', codex, '--auth-out', str(auth_out)])
+             '--workdir', str(tmp / 'tree'), '--out', str(out), '--codex', codex,
+             '--auth-out', str(auth_out)])
     return json.loads(out.read_text()), auth_out
 
 
@@ -94,7 +96,7 @@ def test_a_tampered_bundle_is_refused_before_codex_runs(tmp_path, monkeypatch):
 
 def test_a_file_outside_the_manifest_is_refused(tmp_path, monkeypatch):
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'echo ok\n'),
-                 b=bundle(tmp_path, extra='tree/evil.sh'))
+                 b=bundle(tmp_path, extra='evil.sh'))
     assert res['status'] == 'manifest_mismatch'
 
 

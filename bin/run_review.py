@@ -5,8 +5,10 @@
 프롬프트)일 뿐이다. 순서: 입력 검증 → 묶음 해시 대조 → 로그인 복원 → codex → 출력에서 로그인 토큰
 문자열 제거 → 갱신된 로그인 파일을 따로 떼어 둔다(다음 단계가 비밀값에 저장) → 결과 JSON.
 
-  run_review.py --request-id ID --draft-sha SHA --bundle DIR --out result.json
+  run_review.py --request-id ID --draft-sha SHA --bundle DIR --workdir TREE --out result.json
                 [--codex codex] [--timeout 1500]
+
+`--bundle` 은 초안 묶음(manifest.json·post.html·prompt.txt), `--workdir` 은 assemble.py 가 지은 검토 폴더다.
 
 환경: CODEX_AUTH_JSON_B64(필수), RUNNER_TEMP. 종료 코드는 늘 0 — 상태는 결과 JSON 의 `status` 가 말한다
 (workflow 는 결과를 반드시 커밋해야 루틴이 기다림을 끝낸다).
@@ -90,8 +92,8 @@ def verify_bundle(bundle, request_id, files=None):
     extra = sorted(have - set(want) - {'manifest.json'})
     if extra:
         return manifest, f'manifest 밖 파일: {", ".join(extra[:5])}'
-    if 'prompt.txt' not in want or not str(manifest.get('workdir', '')).startswith('tree'):
-        return manifest, 'prompt.txt 나 workdir 가 없다'
+    if not {'prompt.txt', 'post.html'} <= set(want):
+        return manifest, 'prompt.txt 나 post.html 이 없다'
     return manifest, None
 
 
@@ -100,6 +102,7 @@ def main(argv=None):
     ap.add_argument('--request-id', required=True)
     ap.add_argument('--draft-sha', required=True)
     ap.add_argument('--bundle', required=True)
+    ap.add_argument('--workdir', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--codex', default='codex')
     ap.add_argument('--timeout', type=int, default=1500)
@@ -141,7 +144,7 @@ def main(argv=None):
         before = sha256_file(auth_path)
         with open(os.path.join(a.bundle, 'prompt.txt'), encoding='utf-8') as fh:
             prompt = fh.read()
-        work = os.path.join(a.bundle, manifest['workdir'])
+        work = a.workdir
         env = dict(os.environ, CODEX_HOME=home)
         env.pop('CODEX_AUTH_JSON_B64', None)
         env.pop('GH_TOKEN', None)

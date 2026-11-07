@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""검토 작업 폴더를 짓는다 — 묶음의 글 + 공개 레포 `data_commit` 의 근거 데이터·문체 표본.
+
+  assemble.py --bundle DIR --pub PUBREPO --out WORKDIR
+
+`PUBREPO` 는 `data_commit` 을 이미 fetch 한 공개 레포 git 폴더다. 근거는 **그 커밋에서만** 꺼낸다
+(작성자가 읽은 판과 같은 판). 매니페스트의 값은 전부 형식을 검증한다 — 경로를 그대로 믿지 않는다.
+종료 코드 0 성공, 2 거부(이유는 stderr 한 줄).
+"""
+import argparse
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+
+POST = re.compile(r'^(posts|kr/posts|japan/daily)/\d{4}-\d{2}-\d{2}\.html$')
+SHA = re.compile(r'^[0-9a-f]{40}$')
+DATA_DIRS = {'posts': 'data', 'kr/posts': 'kr/data'}
+STYLE_REFS = ('.claude/agents/STYLE_EXEMPLARS.md',)
+SUFFIXES = ('.html', '.json', '.jsonl', '.txt', '.md')
+
+
+def fail(msg):
+    print(f'assemble: {msg}', file=sys.stderr)
+    return 2
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--bundle', required=True)
+    ap.add_argument('--pub', required=True)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args(argv)
+    try:
+        man = json.load(open(os.path.join(a.bundle, 'manifest.json'), encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        return fail(f'manifest: {exc}')
+    post, commit = man.get('post_path', ''), man.get('data_commit', '')
+    if not POST.match(post) or not SHA.match(commit):
+        return fail('post_path 나 data_commit 형식이 아니다')
+    data_dir = DATA_DIRS.get(post.rsplit('/', 1)[0])
+    if not data_dir:
+        return fail(f'근거 폴더를 모르는 글: {post}')
+    out = subprocess.run(['git', '-C', a.pub, 'archive', '--format=tar', commit, '--', data_dir, *STYLE_REFS],
+                         capture_output=True)
+    if out.returncode:
+        return fail(f'git archive 실패: {out.stderr.decode(errors="replace")[-200:]}')
+    os.makedirs(a.out, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(out.stdout)) as tf:
+        keep = [m for m in tf.getmembers() if m.isfile() and m.name.endswith(SUFFIXES)]
+        tf.extractall(a.out, members=keep, filter='data')
+    dest = os.path.join(a.out, post)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(os.path.join(a.bundle, 'post.html'), 'rb') as src, open(dest, 'wb') as dst:
+        dst.write(src.read())
+    print(f'assemble: {post} + {data_dir}@{commit[:7]} ({len(keep)} files)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

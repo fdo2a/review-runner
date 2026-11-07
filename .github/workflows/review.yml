@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: runner
-      - name: fetch the draft bundle (data only)
+      - name: fetch the draft bundle and its evidence commit (data only)
         env:
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
@@ -39,9 +39,15 @@ jobs:
           git init -q pub && cd pub
           git remote add origin https://github.com/fdo2a/fdo2a.github.io.git
           git -c protocol.version=2 fetch -q --depth 1 origin "$SHA"
-          git sparse-checkout set --no-cone "/drafts/$RID/"
-          git checkout -q FETCH_HEAD
-          test -d "drafts/$RID" || { echo "bundle missing"; exit 1; }
+          git show "FETCH_HEAD:drafts/$RID/manifest.json" > /dev/null || { echo "bundle missing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/bundle"
+          for f in manifest.json post.html prompt.txt; do
+            git show "FETCH_HEAD:drafts/$RID/$f" > "$RUNNER_TEMP/bundle/$f"
+          done
+          DC=$(python3 -c "import json,re,sys; c=json.load(open(sys.argv[1])).get('data_commit',''); print(c if re.fullmatch('[0-9a-f]{40}', c) else '')" "$RUNNER_TEMP/bundle/manifest.json")
+          test -n "$DC" || { echo "bad data_commit"; exit 1; }
+          git -c protocol.version=2 fetch -q --depth 1 origin "$DC"
+          cd .. && python3 runner/bin/assemble.py --bundle "$RUNNER_TEMP/bundle" --pub pub --out "$RUNNER_TEMP/tree"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -54,7 +60,7 @@ jobs:
           SHA: ${{ inputs.draft_sha }}
         run: |
           python3 runner/bin/run_review.py --request-id "$RID" --draft-sha "$SHA" \
-            --bundle "pub/drafts/$RID" --out "$RUNNER_TEMP/result.json" \
+            --bundle "$RUNNER_TEMP/bundle" --workdir "$RUNNER_TEMP/tree" --out "$RUNNER_TEMP/result.json" \
             --auth-out "$RUNNER_TEMP/new_auth.b64"
       - name: save the refreshed login (before publishing the result)
         if: always()
