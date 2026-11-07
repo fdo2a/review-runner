@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""발행 전 codex 검토 한 건 — fdo2a/fdo2a.github.io 의 `review-drafts` 초안 묶음을 읽기 전용으로 검토한다.
+
+이 스크립트는 **공개 레포의 코드를 실행하지 않는다.** 묶음 안의 파일은 데이터(codex 가 읽을 글·근거·
+프롬프트)일 뿐이다. 순서: 입력 검증 → 묶음 해시 대조 → 로그인 복원 → codex → 출력에서 로그인 토큰
+문자열 제거 → 갱신된 로그인 파일을 따로 떼어 둔다(다음 단계가 비밀값에 저장) → 결과 JSON.
+
+  run_review.py --request-id ID --draft-sha SHA --bundle DIR --out result.json
+                [--codex codex] [--timeout 1500]
+
+환경: CODEX_AUTH_JSON_B64(필수), RUNNER_TEMP. 종료 코드는 늘 0 — 상태는 결과 JSON 의 `status` 가 말한다
+(workflow 는 결과를 반드시 커밋해야 루틴이 기다림을 끝낸다).
+"""
+import argparse
+import base64
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REQUEST_ID = re.compile(r'^(us|kr|jp)-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$')
+SHA = re.compile(r'^[0-9a-f]{40}$')
+LIMIT_LINE = re.compile(r'^\s*(?:ERROR:\s*)?(?:You\W?ve|You have)\s+hit\s+your\s+usage\s+limit', re.I)
+MODEL_PINS = ('-c', 'model="gpt-6.1-terra"', '-c', 'model_reasoning_effort="high"')
+REVIEW_CAP = 60_000
+REDACTED = '[REDACTED]'
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def secrets_in(obj, out=None):
+    """auth.json 안의 긴 문자열(토큰) 전부 — 출력에서 지울 것."""
+    out = set() if out is None else out
+    if isinstance(obj, dict):
+        for v in obj.values():
+            secrets_in(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            secrets_in(v, out)
+    elif isinstance(obj, str) and len(obj) >= 20:
+        out.add(obj)
+    return out
+
+
+def redact(text, secrets):
+    for s in sorted(secrets, key=len, reverse=True):
+        text = text.replace(s, REDACTED)
+    return text
+
+
+def verify_bundle(bundle, request_id, files=None):
+    """manifest.json 의 해시와 묶음이 같은가 → (manifest, 오류 또는 None)."""
+    try:
+        with open(os.path.join(bundle, 'manifest.json'), encoding='utf-8') as fh:
+            manifest = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return None, f'manifest 를 못 읽었다: {exc}'
+    if manifest.get('request_id') != request_id:
+        return manifest, 'manifest 의 request_id 가 요청과 다르다'
+    want = manifest.get('files')
+    if not isinstance(want, dict) or not want:
+        return manifest, 'manifest 에 files 가 없다'
+    for rel, digest in want.items():
+        if rel.startswith('/') or '..' in rel.split('/'):
+            return manifest, f'묶음 밖 경로: {rel}'
+        path = os.path.join(bundle, rel)
+        if not os.path.isfile(path) or os.path.islink(path):
+            return manifest, f'묶음에 없는 파일: {rel}'
+        if sha256_file(path) != digest:
+            return manifest, f'해시가 다르다: {rel}'
+    have = set()
+    for root, _dirs, names in os.walk(bundle):
+        for n in names:
+            have.add(os.path.relpath(os.path.join(root, n), bundle))
+    extra = sorted(have - set(want) - {'manifest.json'})
+    if extra:
+        return manifest, f'manifest 밖 파일: {", ".join(extra[:5])}'
+    if 'prompt.txt' not in want or not str(manifest.get('workdir', '')).startswith('tree'):
+        return manifest, 'prompt.txt 나 workdir 가 없다'
+    return manifest, None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--request-id', required=True)
+    ap.add_argument('--draft-sha', required=True)
+    ap.add_argument('--bundle', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--codex', default='codex')
+    ap.add_argument('--timeout', type=int, default=1500)
+    ap.add_argument('--auth-out', default=None, help='갱신된 auth.json(base64)을 쓸 자리')
+    a = ap.parse_args(argv)
+    result = {'request_id': a.request_id, 'draft_sha': a.draft_sha, 'started_at': now(),
+              'status': 'failed', 'auth_refreshed': False, 'auth_saved': None}
+
+    def finish(**kw):
+        result.update(kw, finished_at=now())
+        with open(a.out, 'w', encoding='utf-8') as fh:
+            json.dump(result, fh, ensure_ascii=False, indent=1)
+        print(f"review: {result['status']}")
+        return 0
+
+    if not REQUEST_ID.match(a.request_id) or not SHA.match(a.draft_sha):
+        return finish(status='bad_input', error='request_id 나 draft_sha 형식이 아니다')
+    manifest, why = verify_bundle(a.bundle, a.request_id)
+    if why:
+        return finish(status='manifest_mismatch', error=why)
+    result['manifest_sha256'] = sha256_file(os.path.join(a.bundle, 'manifest.json'))
+
+    raw = os.environ.get('CODEX_AUTH_JSON_B64', '')
+    try:
+        auth_bytes = base64.b64decode(raw, validate=False)
+        auth = json.loads(auth_bytes)
+    except Exception:  # noqa: BLE001 — 값은 찍지 않는다
+        return finish(status='auth_missing', error='CODEX_AUTH_JSON_B64 를 못 풀었다')
+    secrets = secrets_in(auth)
+    for s in secrets:
+        print(f'::add-mask::{s}')
+    home = tempfile.mkdtemp(prefix='codex-home-', dir=os.environ.get('RUNNER_TEMP'))
+    try:
+        os.chmod(home, 0o700)
+        auth_path = os.path.join(home, 'auth.json')
+        with open(auth_path, 'wb') as fh:
+            fh.write(auth_bytes)
+        os.chmod(auth_path, 0o600)
+        before = sha256_file(auth_path)
+        with open(os.path.join(a.bundle, 'prompt.txt'), encoding='utf-8') as fh:
+            prompt = fh.read()
+        work = os.path.join(a.bundle, manifest['workdir'])
+        env = dict(os.environ, CODEX_HOME=home)
+        env.pop('CODEX_AUTH_JSON_B64', None)
+        env.pop('GH_TOKEN', None)
+        env.pop('GITHUB_TOKEN', None)
+        try:
+            out = subprocess.run([a.codex, *MODEL_PINS, 'exec', '--sandbox', 'read-only',
+                                  '--skip-git-repo-check', '-C', work, '-'],
+                                 input=prompt, capture_output=True, text=True,
+                                 timeout=a.timeout, env=env)
+            code, stdout, stderr = out.returncode, out.stdout or '', out.stderr or ''
+        except subprocess.TimeoutExpired:
+            code, stdout, stderr = None, '', f'timeout after {a.timeout}s'
+        except FileNotFoundError:
+            code, stdout, stderr = None, '', f'codex not found: {a.codex}'
+        # 갱신된 로그인은 결과와 상관없이 먼저 떼어 둔다 — 실패한 호출도 갱신했을 수 있다.
+        if os.path.isfile(auth_path) and sha256_file(auth_path) != before:
+            with open(auth_path, 'rb') as fh:
+                fresh = fh.read()
+            try:
+                secrets |= secrets_in(json.loads(fresh))
+            except ValueError:
+                pass
+            for s in secrets:
+                print(f'::add-mask::{s}')
+            if a.auth_out:
+                with open(a.auth_out, 'w') as fh:
+                    fh.write(base64.b64encode(fresh).decode())
+                os.chmod(a.auth_out, 0o600)
+            result['auth_refreshed'] = True
+        stdout, stderr = redact(stdout, secrets), redact(stderr, secrets)
+        where = stderr if stderr.strip() else stdout
+        if code == 0 and stdout.strip():
+            return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
+        if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
+            hint = next((l for l in where.splitlines() if LIMIT_LINE.match(l)), '')[:300]
+            return finish(status='limit', codex_exit=code, error=hint)
+        return finish(status='failed', codex_exit=code, error=where.strip()[-600:])
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,115 @@
+import base64
+import hashlib
+import json
+import os
+import stat
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'bin'))
+import run_review as rr  # noqa: E402
+
+RID = 'us-2026-11-07-0123456789ab'
+SHA = 'a' * 40
+TOKEN = 'eyJhbGciOiJSUzI1NiJ9.SECRET-ACCESS-TOKEN-VALUE'
+REFRESH = 'rt_SECRET_REFRESH_TOKEN_VALUE_1234567890'
+AUTH = {'tokens': {'access_token': TOKEN, 'refresh_token': REFRESH, 'account_id': 'short'},
+        'last_refresh': '2026-11-01T00:00:00Z'}
+
+
+def h(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def bundle(tmp, extra=None, tamper=False):
+    b = tmp / 'b'
+    (b / 'tree' / 'posts').mkdir(parents=True)
+    files = {'tree/posts/2026-11-07.html': b'<p>post</p>', 'prompt.txt': '검토해 줘'.encode()}
+    for rel, data in files.items():
+        (b / rel).write_bytes(data)
+    man = {'request_id': RID, 'workdir': 'tree', 'files': {k: h(v) for k, v in files.items()}}
+    if tamper:
+        (b / 'tree/posts/2026-11-07.html').write_bytes(b'<p>changed</p>')
+    if extra:
+        (b / extra).write_bytes(b'x')
+    (b / 'manifest.json').write_text(json.dumps(man))
+    return b
+
+
+def fake_codex(tmp, body):
+    p = tmp / 'codex'
+    p.write_text('#!/bin/sh\n' + body)
+    p.chmod(p.stat().st_mode | stat.S_IEXEC)
+    return str(p)
+
+
+def run(tmp, monkeypatch, codex, b=None, rid=RID):
+    monkeypatch.setenv('CODEX_AUTH_JSON_B64', base64.b64encode(json.dumps(AUTH).encode()).decode())
+    monkeypatch.setenv('RUNNER_TEMP', str(tmp))
+    out, auth_out = tmp / 'result.json', tmp / 'new_auth.b64'
+    rr.main(['--request-id', rid, '--draft-sha', SHA, '--bundle', str(b or bundle(tmp)),
+             '--out', str(out), '--codex', codex, '--auth-out', str(auth_out)])
+    return json.loads(out.read_text()), auth_out
+
+
+def test_a_review_is_returned_and_tokens_are_scrubbed(tmp_path, monkeypatch):
+    codex = fake_codex(tmp_path, f'cat >/dev/null; echo "지적 없음 {TOKEN} {REFRESH}"\n')
+    res, _ = run(tmp_path, monkeypatch, codex)
+    assert res['status'] == 'reviewed'
+    assert TOKEN not in json.dumps(res) and REFRESH not in json.dumps(res)
+    assert rr.REDACTED in res['review']
+
+
+def test_a_refreshed_login_is_set_aside_for_saving(tmp_path, monkeypatch):
+    body = ('cat >/dev/null; printf \'{"tokens":{"access_token":"NEW-ACCESS-TOKEN-LONG-ENOUGH-1234"}}\' '
+            '> "$CODEX_HOME/auth.json"; echo ok\n')
+    res, auth_out = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['auth_refreshed'] is True
+    assert b'NEW-ACCESS-TOKEN' in base64.b64decode(auth_out.read_text())
+    assert 'NEW-ACCESS-TOKEN-LONG-ENOUGH-1234' not in json.dumps(res)
+
+
+def test_an_unchanged_login_is_not_resaved(tmp_path, monkeypatch):
+    res, auth_out = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo ok\n'))
+    assert res['auth_refreshed'] is False and not auth_out.exists()
+
+
+def test_the_usage_limit_is_its_own_status(tmp_path, monkeypatch):
+    body = 'cat >/dev/null; echo "ERROR: You\'ve hit your usage limit. try again at 7:00 PM." >&2; exit 1\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'limit'
+
+
+def test_a_quoted_limit_sentence_in_a_review_is_not_a_limit(tmp_path, monkeypatch):
+    body = 'cat >/dev/null; echo "본문이 You\'ve hit your usage limit 을 인용한다"; exit 1\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'failed'
+
+
+def test_a_tampered_bundle_is_refused_before_codex_runs(tmp_path, monkeypatch):
+    marker = tmp_path / 'ran'
+    codex = fake_codex(tmp_path, f'touch {marker}; echo ok\n')
+    res, _ = run(tmp_path, monkeypatch, codex, b=bundle(tmp_path, tamper=True))
+    assert res['status'] == 'manifest_mismatch' and not marker.exists()
+
+
+def test_a_file_outside_the_manifest_is_refused(tmp_path, monkeypatch):
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'echo ok\n'),
+                 b=bundle(tmp_path, extra='tree/evil.sh'))
+    assert res['status'] == 'manifest_mismatch'
+
+
+def test_bad_inputs_are_refused(tmp_path, monkeypatch):
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'echo ok\n'), rid='../../etc')
+    assert res['status'] == 'bad_input'
+
+
+def test_codex_does_not_see_the_github_tokens(tmp_path, monkeypatch):
+    monkeypatch.setenv('GH_TOKEN', 'ghp_SHOULD_NOT_LEAK_0000000000')
+    body = 'cat >/dev/null; echo "gh=${GH_TOKEN:-none} b64=${CODEX_AUTH_JSON_B64:-none}"\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert 'gh=none b64=none' in res['review']
+
+
+def test_the_login_home_is_removed_afterwards(tmp_path, monkeypatch):
+    run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "$CODEX_HOME" ; echo ok\n'))
+    assert not any(p.name.startswith('codex-home-') for p in tmp_path.iterdir())

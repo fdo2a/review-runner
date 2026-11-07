@@ -1,0 +1,89 @@
+name: prepub-review
+# 발행 전 codex 검토 — fdo2a/fdo2a.github.io 의 클라우드 루틴이 REST 로 띄운다(GraphQL 은 루틴에서 막힌다).
+# 이 워크플로는 공개 레포의 코드를 실행하지 않는다. 묶음 파일은 데이터다.
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "us|kr|jp-YYYY-MM-DD-<12 hex>"
+        required: true
+      draft_sha:
+        description: "review-drafts commit (40 hex) in fdo2a/fdo2a.github.io"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  # 구독 로그인 파일 하나를 한 번에 한 실행만 쓴다(갱신본을 서로 덮어쓰지 않게).
+  group: codex-auth
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: validate inputs
+        env:
+          RID: ${{ inputs.request_id }}
+          SHA: ${{ inputs.draft_sha }}
+        run: |
+          echo "$RID" | grep -Eq '^(us|kr|jp)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo bad draft_sha; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+      - name: fetch the draft bundle (data only)
+        env:
+          RID: ${{ inputs.request_id }}
+          SHA: ${{ inputs.draft_sha }}
+        run: |
+          git init -q pub && cd pub
+          git remote add origin https://github.com/fdo2a/fdo2a.github.io.git
+          git -c protocol.version=2 fetch -q --depth 1 origin "$SHA"
+          git sparse-checkout set --no-cone "/drafts/$RID/"
+          git checkout -q FETCH_HEAD
+          test -d "drafts/$RID" || { echo "bundle missing"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: install codex (pinned)
+        run: npm install -g @openai/codex@0.166.0 && codex --version
+      - name: codex review
+        env:
+          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
+          RID: ${{ inputs.request_id }}
+          SHA: ${{ inputs.draft_sha }}
+        run: |
+          python3 runner/bin/run_review.py --request-id "$RID" --draft-sha "$SHA" \
+            --bundle "pub/drafts/$RID" --out "$RUNNER_TEMP/result.json" \
+            --auth-out "$RUNNER_TEMP/new_auth.b64"
+      - name: save the refreshed login (before publishing the result)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          R="$RUNNER_TEMP/result.json"; N="$RUNNER_TEMP/new_auth.b64"
+          test -f "$R" || exit 0
+          if [ -f "$N" ]; then
+            ok=false
+            for i in 1 2 3; do
+              if gh secret set CODEX_AUTH_JSON_B64 -R "$GITHUB_REPOSITORY" < "$N"; then ok=true; break; fi
+              sleep 5
+            done
+            python3 -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['auth_saved']=(sys.argv[2]=='true'); json.dump(d, open(p,'w'), ensure_ascii=False, indent=1)" "$R" "$ok"
+            shred -u "$N" 2>/dev/null || rm -f "$N"
+            [ "$ok" = true ] || echo "::error::refreshed login was NOT saved — re-login needed if the next run fails"
+          fi
+      - name: publish the result
+        if: always()
+        env:
+          RID: ${{ inputs.request_id }}
+        run: |
+          R="$RUNNER_TEMP/result.json"
+          test -f "$R" || python3 -c "import json,sys; json.dump({'request_id': sys.argv[1], 'status': 'failed', 'error': 'runner produced no result'}, open(sys.argv[2],'w'))" "$RID" "$R"
+          cd runner
+          mkdir -p results && cp "$R" "results/$RID.json"
+          git config user.name review-runner-bot
+          git config user.email review-runner@users.noreply.github.com
+          git add "results/$RID.json" && git commit -q -m "result $RID"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*3)); done
+          exit 1
