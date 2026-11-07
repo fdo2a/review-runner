@@ -31,6 +31,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: runner
+          # 체크아웃 토큰을 .git/config 에 남기지 않는다 — codex 가 읽을 수 있는 자리다(codex 구현 검토 #1).
+          # 결과 push 는 마지막 단계에서만 토큰을 쓴다.
+          persist-credentials: false
       - name: fetch the draft bundle and its evidence commit (data only)
         env:
           RID: ${{ inputs.request_id }}
@@ -44,6 +47,8 @@ jobs:
           for f in manifest.json post.html prompt.txt; do
             git show "FETCH_HEAD:drafts/$RID/$f" > "$RUNNER_TEMP/bundle/$f"
           done
+          git show "FETCH_HEAD:drafts/$RID/research_notes.md" > "$RUNNER_TEMP/bundle/research_notes.md" 2>/dev/null \
+            || rm -f "$RUNNER_TEMP/bundle/research_notes.md"
           DC=$(python3 -c "import json,re,sys; c=json.load(open(sys.argv[1])).get('data_commit',''); print(c if re.fullmatch('[0-9a-f]{40}', c) else '')" "$RUNNER_TEMP/bundle/manifest.json")
           test -n "$DC" || { echo "bad data_commit"; exit 1; }
           git -c protocol.version=2 fetch -q --depth 1 origin "$DC"
@@ -90,6 +95,7 @@ jobs:
         if: always()
         env:
           RID: ${{ inputs.request_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           R="$RUNNER_TEMP/result.json"
           test -f "$R" || python3 -c "import json,sys; json.dump({'request_id': sys.argv[1], 'status': 'failed', 'error': 'runner produced no result'}, open(sys.argv[2],'w'))" "$RID" "$R"
@@ -97,6 +103,7 @@ jobs:
           mkdir -p results && cp "$R" "results/$RID.json"
           git config user.name review-runner-bot
           git config user.email review-runner@users.noreply.github.com
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git add "results/$RID.json" && git commit -q -m "result $RID"
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*3)); done
           exit 1

@@ -54,7 +54,7 @@ def run(tmp, monkeypatch, codex, b=None, rid=RID):
 
 
 def test_a_review_is_returned_and_tokens_are_scrubbed(tmp_path, monkeypatch):
-    codex = fake_codex(tmp_path, f'cat >/dev/null; echo "지적 없음 {TOKEN} {REFRESH}"\n')
+    codex = fake_codex(tmp_path, f'cat >/dev/null; echo "지적 없음 {TOKEN} {REFRESH}"; echo "=== 문체 지적 ==="\n')
     res, _ = run(tmp_path, monkeypatch, codex)
     assert res['status'] == 'reviewed'
     assert TOKEN not in json.dumps(res) and REFRESH not in json.dumps(res)
@@ -63,7 +63,7 @@ def test_a_review_is_returned_and_tokens_are_scrubbed(tmp_path, monkeypatch):
 
 def test_a_refreshed_login_is_set_aside_for_saving(tmp_path, monkeypatch):
     body = ('cat >/dev/null; printf \'{"tokens":{"access_token":"NEW-ACCESS-TOKEN-LONG-ENOUGH-1234"}}\' '
-            '> "$CODEX_HOME/auth.json"; echo ok\n')
+            '> "$CODEX_HOME/auth.json"; echo ok; echo "=== 문체 지적 ==="\n')
     res, auth_out = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
     assert res['auth_refreshed'] is True
     assert b'NEW-ACCESS-TOKEN' in base64.b64decode(auth_out.read_text())
@@ -71,7 +71,7 @@ def test_a_refreshed_login_is_set_aside_for_saving(tmp_path, monkeypatch):
 
 
 def test_an_unchanged_login_is_not_resaved(tmp_path, monkeypatch):
-    res, auth_out = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo ok\n'))
+    res, auth_out = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"; echo "=== 문체 지적 ==="; echo 없음\n'))
     assert res['auth_refreshed'] is False and not auth_out.exists()
 
 
@@ -107,7 +107,7 @@ def test_bad_inputs_are_refused(tmp_path, monkeypatch):
 
 def test_codex_does_not_see_the_github_tokens(tmp_path, monkeypatch):
     monkeypatch.setenv('GH_TOKEN', 'ghp_SHOULD_NOT_LEAK_0000000000')
-    body = 'cat >/dev/null; echo "gh=${GH_TOKEN:-none} b64=${CODEX_AUTH_JSON_B64:-none}"\n'
+    body = 'cat >/dev/null; echo "gh=${GH_TOKEN:-none} b64=${CODEX_AUTH_JSON_B64:-none}"; echo "=== 문체 지적 ==="\n'
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
     assert 'gh=none b64=none' in res['review']
 
@@ -122,3 +122,21 @@ def test_a_sandbox_failure_is_not_a_review(tmp_path, monkeypatch):
             'Operation not permitted"\n')
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
     assert res['status'] == 'sandbox_failed'
+
+
+def test_an_encoded_blob_in_the_answer_discards_it(tmp_path, monkeypatch):
+    blob = base64.b64encode(json.dumps(AUTH).encode()).decode()
+    body = f'cat >/dev/null; echo "지적 없음 {blob}"; echo "=== 문체 지적 ==="\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'suspicious_output' and blob not in json.dumps(res)
+
+
+def test_an_answer_that_says_it_could_not_read_is_not_a_review(tmp_path, monkeypatch):
+    body = 'cat >/dev/null; echo "자료를 읽지 못해 검토할 수 없다."; echo "=== 문체 지적 ==="\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'not_reviewed'
+
+
+def test_an_answer_without_the_findings_marker_is_not_a_review(tmp_path, monkeypatch):
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"\n'))
+    assert res['status'] == 'not_reviewed'

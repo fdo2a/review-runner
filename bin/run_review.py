@@ -30,6 +30,13 @@ SHA = re.compile(r'^[0-9a-f]{40}$')
 LIMIT_LINE = re.compile(r'^\s*(?:ERROR:\s*)?(?:You\W?ve|You have)\s+hit\s+your\s+usage\s+limit', re.I)
 MODEL_PINS = ('-c', 'model="gpt-6.1-terra"', '-c', 'model_reasoning_effort="high"')
 REVIEW_CAP = 60_000
+# 검토 답에 긴 base64·hex 덩어리가 나올 일은 없다 — 있으면 인증 정보를 인코딩해 빼내려는 출력일 수 있다
+# (공개 초안·뉴스에 숨은 지시, codex 구현 검토 #1). 리터럴 치환만으로는 인코딩을 못 잡는다.
+BLOB = re.compile(r'[A-Za-z0-9+/_=-]{80,}|(?:[0-9a-fA-F]{2}[\s:]?){48,}')
+# 지적 목록 끝 표식(공개 레포 review_gate.STYLE_FINDINGS_HEAD) — 없으면 프롬프트대로 답하지 않은 것이다.
+FINDINGS_HEAD = '=== 문체 지적 ==='
+# 자료를 못 읽고 「검토하지 못했다」고 답한 경우(codex 구현 검토 #9).
+NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못해|확인할 수 없었|열 수 없|파일을 찾을 수 없')
 SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
 
@@ -182,6 +189,11 @@ def main(argv=None):
             return finish(status='sandbox_failed', codex_exit=code,
                           error=(SANDBOX_BROKEN.search(stdout + '\n' + stderr).group(0))[:300])
         if code == 0 and stdout.strip():
+            if BLOB.search(stdout):
+                return finish(status='suspicious_output', codex_exit=0,
+                              error='검토 답에 긴 인코딩 덩어리가 있다 — 답을 버린다')
+            if FINDINGS_HEAD not in stdout or NOT_REVIEWED.search(stdout.split(FINDINGS_HEAD)[0][:400]):
+                return finish(status='not_reviewed', codex_exit=0, error=stdout.strip()[:300])
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
             hint = next((l for l in where.splitlines() if LIMIT_LINE.match(l)), '')[:300]

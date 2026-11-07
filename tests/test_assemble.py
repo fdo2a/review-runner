@@ -59,3 +59,12 @@ def test_a_bad_commit_is_refused(tmp_path):
     r, _ = pub(tmp_path)
     b = bundle(tmp_path, post_path='posts/2026-11-07.html', data_commit='HEAD; rm -rf /')
     assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')]) == 2
+
+
+def test_the_writers_research_notes_come_along(tmp_path):
+    r, sha = pub(tmp_path)
+    b = bundle(tmp_path, post_path='posts/2026-11-07.html', data_commit=sha)
+    (b / 'research_notes.md').write_text('# notes')
+    out = tmp_path / 'tree'
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
+    assert (out / 'research_notes.md').read_text() == '# notes'

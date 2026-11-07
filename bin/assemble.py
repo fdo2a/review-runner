@@ -52,6 +52,12 @@ def main(argv=None):
     with tarfile.open(fileobj=io.BytesIO(out.stdout)) as tf:
         keep = [m for m in tf.getmembers() if m.isfile() and m.name.endswith(SUFFIXES)]
         tf.extractall(a.out, members=keep, filter='data')
+    # 작성자가 읽은 리서치 노트(뉴스 원인·컨센서스의 정본)도 같은 자리에 — 없으면 근거 없는 단정으로 오탐한다
+    # (codex 구현 검토 #2). 묶음에 있을 때만.
+    notes = os.path.join(a.bundle, 'research_notes.md')
+    if os.path.isfile(notes):
+        with open(notes, 'rb') as src, open(os.path.join(a.out, 'research_notes.md'), 'wb') as dst:
+            dst.write(src.read())
     dest = os.path.join(a.out, post)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(os.path.join(a.bundle, 'post.html'), 'rb') as src, open(dest, 'wb') as dst:
