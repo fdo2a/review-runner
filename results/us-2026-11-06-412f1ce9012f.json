@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-11-06-412f1ce9012f",
+ "draft_sha": "1f4da1353bb03b2863a3d92565f4482e29faee87",
+ "started_at": "2026-11-07T05:39:34Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "ca8245787ef2548bbddf6c632310dd035d53c78345f7ee53518407b1b40365ab",
+ "codex_exit": 0,
+ "review": "- **매크로, 「인상 우위 판단에 맞서는 근거」** / 장기실업자가 늘었다고 썼지만, 발표문은 전월과 거의 변하지 않았다고 한다 / [employment.txt](/home/runner/work/_temp/tree/data/releases/employment.txt:25): 장기실업자 200만 명, 전체 실업자의 27.6%.\n\n- **채권, 「10년물이 덜 오른 것은」** / 먼 미래 인플레이션 보상 하락을 10년물 금리의 상대적으로 작은 상승폭의 원인으로 단정했다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 11월 6일 10년 기대인플레는 1bp, 5년 뒤 5년 기대인플레는 5bp 하락했지만, 같은 날 실질금리 분해 자료는 없다. 이 값만으로 상승폭의 원인을 확정할 수 없다.\n\n- **채권, 「신용시장도 11월 5일 값까지만 있다」** / 하이일드 스프레드 확대만으로 반도체 급락이 회사채로 번졌다고 인과를 단정했다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 11월 5일 하이일드 스프레드는 3.48%로 하루 16bp 확대됐다는 동시 움직임을 보여 주며, 확대 원인은 구분하지 못한다.\n\n- **FX, 「달러는 고용보고서 뒤 크게 올랐다」와 다음 문단** / 158.48엔을 「엔/달러」라고 표기해 통화쌍의 방향을 뒤집었다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 값은 **USD/JPY**, 즉 달러당 엔화 약 158.48엔이다.\n\n- **FX, 「유로/달러가 달러지수와 같은 폭으로 내려」** / 두 등락률이 비슷하다는 이유만으로 유로 요인보다 미국 요인이 움직임을 만들었다고 결론냈다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 달러지수는 +0.68%, EUR/USD는 -0.68%이지만, 이 관측만으로 양쪽 원인을 분리할 수 없다.\n\n- **전략 코멘트, 「이 판단은 네이버 국채 종가 기준」** / 2s10s 변화만으로 인상 기대와 안전자산 수요라는 두 설명이 서로 다른 결과를 낸다고 단정했다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 출발점은 33.7bp이고, [auctions.json](/home/runner/work/_temp/tree/data/auctions.json)에는 확인 기간의 10년물·30년물 입찰이 있다. 장기물 금리도 움직일 수 있어 커브 변화만으로 원인을 가를 수 없다.\n\n- **주목 섹터·종목, 「AI 인프라 다섯 종목의 최근 20거래일 부진」** / 반도체 요인에 대한 통계적 설명을 같은 매도가 발생했다는 인과와 전력망 고유 악재가 작았다는 결론으로 옮겼다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 20거래일 초과수익 합은 -37.637%, 반도체 요인 기여는 -35.632%p다. 이는 요인 모형의 추정치로, 매도 원인이나 고유 악재의 크기를 직접 관측한 값은 아니다.\n\n=== 문체 지적 ===\n- [끊긴 흐름] 「새 아이디어는 내지 않는다.」 — 금리 전망과 AI 기업가치 논의 뒤에 독자의 보유 정보와 자료 부재가 한꺼번에 붙어 문단의 초점이 이동한다 / 판단과 실행 한계를 구분해 배치한다.\n- [반복] 「고용과 금리가 아니라」 — 선거 뒤 규제 우려가 AI 인프라 가격을 움직였다는 설명이 전달경로와 복기에서 다시 나온다 / 각 위치에는 새 판단이나 복기에 필요한 정보만 남긴다.\n- [기타] 「독자의 듀레이션과 보유를 모르고」 — 보고서 작성의 제약을 설명해 PM이 활용할 투자 판단에서 시선이 벗어난다 / 판단을 바꿀 자료의 한계에 초점을 맞춘다.\n- [번역투] 「12월 인상이 기본 경로로 굳어지는 앞단 재가격」 — 추상 명사가 겹쳐 무엇이 어떻게 변했는지 한 번에 읽기 어렵다 / 관측된 금리 움직임과 정책 판단의 관계를 분명히 한다.\n",
+ "finished_at": "2026-11-07T05:40:43Z"
+}
