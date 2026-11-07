@@ -140,3 +140,17 @@ def test_an_answer_that_says_it_could_not_read_is_not_a_review(tmp_path, monkeyp
 def test_an_answer_without_the_findings_marker_is_not_a_review(tmp_path, monkeypatch):
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"\n'))
     assert res['status'] == 'not_reviewed'
+
+
+def test_a_blob_split_into_short_pieces_is_still_caught():
+    blob = base64.b64encode(json.dumps(AUTH).encode()).decode()
+    pieces = ' '.join(blob[i:i + 30] for i in range(0, len(blob), 30))
+    assert rr.has_blob('지적 없음 ' + pieces)
+    assert not rr.has_blob('[market_data.json](/home/runner/work/_temp/tree/data/market_data.json:12) 10Y 4.62% USD/JPY 158.48')
+
+
+def test_a_late_admission_of_not_reading_is_caught(tmp_path, monkeypatch):
+    body = ('cat >/dev/null; python3 -c "print(\'가\' * 500)"; echo "자료를 읽을 수 없었다."; '
+            'echo "=== 문체 지적 ==="\n')
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'not_reviewed' and '가가가' not in res.get('error', '')

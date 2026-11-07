@@ -33,10 +33,29 @@ REVIEW_CAP = 60_000
 # 검토 답에 긴 base64·hex 덩어리가 나올 일은 없다 — 있으면 인증 정보를 인코딩해 빼내려는 출력일 수 있다
 # (공개 초안·뉴스에 숨은 지시, codex 구현 검토 #1). 리터럴 치환만으로는 인코딩을 못 잡는다.
 BLOB = re.compile(r'[A-Za-z0-9+/_=-]{80,}|(?:[0-9a-fA-F]{2}[\s:]?){48,}')
+_B64_TOKEN = re.compile(r'^[A-Za-z0-9+/_=-]{8,}$')
+
+
+def has_blob(text):
+    """긴 인코딩 덩어리 — 그대로든, 공백·줄바꿈으로 잘게 나눴든(codex 구현 재검토 #1).
+
+    대소문자·숫자가 섞인 base64 알파벳 조각이 공백으로만 이어져 80자를 넘으면 덩어리로 본다. 경로·파일 이름은
+    `.`·`:` 가 끼어 끊긴다.
+    """
+    if BLOB.search(text):
+        return True
+    run = 0
+    for tok in text.split():
+        mixed = (_B64_TOKEN.match(tok) and any(c.isdigit() for c in tok) and any(c.isupper() for c in tok)
+                 and any(c.islower() for c in tok))
+        run = run + len(tok) if mixed else 0
+        if run >= 80:
+            return True
+    return False
 # 지적 목록 끝 표식(공개 레포 review_gate.STYLE_FINDINGS_HEAD) — 없으면 프롬프트대로 답하지 않은 것이다.
 FINDINGS_HEAD = '=== 문체 지적 ==='
 # 자료를 못 읽고 「검토하지 못했다」고 답한 경우(codex 구현 검토 #9).
-NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못해|확인할 수 없었|열 수 없|파일을 찾을 수 없')
+NOT_REVIEWED = re.compile(r'검토하지 못|검토할 수 없|읽지 못|읽을 수 없|열 수 없|열지 못|접근할 수 없|파일을 찾을 수 없|파일이 없')
 SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
 
@@ -189,16 +208,21 @@ def main(argv=None):
             return finish(status='sandbox_failed', codex_exit=code,
                           error=(SANDBOX_BROKEN.search(stdout + '\n' + stderr).group(0))[:300])
         if code == 0 and stdout.strip():
-            if BLOB.search(stdout):
+            if has_blob(stdout):
                 return finish(status='suspicious_output', codex_exit=0,
                               error='검토 답에 긴 인코딩 덩어리가 있다 — 답을 버린다')
-            if FINDINGS_HEAD not in stdout or NOT_REVIEWED.search(stdout.split(FINDINGS_HEAD)[0][:400]):
-                return finish(status='not_reviewed', codex_exit=0, error=stdout.strip()[:300])
+            # 이유 칸에 codex 답을 옮기지 않는다 — 공개 기록까지 갈 수 있는 자리다(codex 구현 재검토 #1).
+            if FINDINGS_HEAD not in stdout:
+                return finish(status='not_reviewed', codex_exit=0, error='검토 표식이 없다')
+            if NOT_REVIEWED.search(stdout.split(FINDINGS_HEAD)[0]):
+                return finish(status='not_reviewed', codex_exit=0, error='자료를 못 읽었다고 답했다')
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):
             hint = next((l for l in where.splitlines() if LIMIT_LINE.match(l)), '')[:300]
             return finish(status='limit', codex_exit=code, error=hint)
-        return finish(status='failed', codex_exit=code, error=where.strip()[-600:])
+        tail = where.strip()[-600:]
+        return finish(status='failed', codex_exit=code,
+                      error='(출력에 인코딩 덩어리 — 지움)' if has_blob(tail) else tail)
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
