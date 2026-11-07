@@ -30,6 +30,7 @@ SHA = re.compile(r'^[0-9a-f]{40}$')
 LIMIT_LINE = re.compile(r'^\s*(?:ERROR:\s*)?(?:You\W?ve|You have)\s+hit\s+your\s+usage\s+limit', re.I)
 MODEL_PINS = ('-c', 'model="gpt-6.1-terra"', '-c', 'model_reasoning_effort="high"')
 REVIEW_CAP = 60_000
+SANDBOX_BROKEN = re.compile(r'bwrap: [^\n]{0,200}|sandbox (?:denied|error)[^\n]{0,200}', re.I)
 REDACTED = '[REDACTED]'
 
 
@@ -176,6 +177,10 @@ def main(argv=None):
             result['auth_refreshed'] = True
         stdout, stderr = redact(stdout, secrets), redact(stderr, secrets)
         where = stderr if stderr.strip() else stdout
+        if SANDBOX_BROKEN.search(stdout + '\n' + stderr):
+            # codex 가 파일을 못 읽고도 0 으로 끝나며 「검토하지 못했다」고 답한다 — 검토가 아니다.
+            return finish(status='sandbox_failed', codex_exit=code,
+                          error=(SANDBOX_BROKEN.search(stdout + '\n' + stderr).group(0))[:300])
         if code == 0 and stdout.strip():
             return finish(status='reviewed', codex_exit=0, review=stdout[-REVIEW_CAP:])
         if code not in (None, 0) and any(LIMIT_LINE.match(l) for l in where.splitlines()):

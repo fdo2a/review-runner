@@ -115,3 +115,10 @@ def test_codex_does_not_see_the_github_tokens(tmp_path, monkeypatch):
 def test_the_login_home_is_removed_afterwards(tmp_path, monkeypatch):
     run(tmp_path, monkeypatch, fake_codex(tmp_path, 'cat >/dev/null; echo "$CODEX_HOME" ; echo ok\n'))
     assert not any(p.name.startswith('codex-home-') for p in tmp_path.iterdir())
+
+
+def test_a_sandbox_failure_is_not_a_review(tmp_path, monkeypatch):
+    body = ('cat >/dev/null; echo "검토하지 못했습니다. bwrap: loopback: Failed RTM_NEWADDR: '
+            'Operation not permitted"\n')
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'sandbox_failed'

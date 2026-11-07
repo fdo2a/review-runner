@@ -53,6 +53,13 @@ jobs:
           node-version: "22"
       - name: install codex (pinned)
         run: npm install -g @openai/codex@0.166.0 && codex --version
+      - name: allow the codex read-only sandbox (bubblewrap) on this runner
+        # Ubuntu 24.04 러너는 AppArmor 가 비특권 user namespace 를 막아 bwrap 이
+        # 「loopback: Failed RTM_NEWADDR: Operation not permitted」로 죽는다(2026-11-07 실측).
+        # 샌드박스를 끄지(danger-full-access) 않고 이것만 연다 — 끄면 codex 가 네트워크·쓰기를 얻는다.
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
       - name: codex review
         env:
           CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
