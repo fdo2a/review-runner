@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-11-11-9796e240e1ea",
+ "draft_sha": "36baef06d46fde0c4c299d02ed8bdbd710939be5",
+ "started_at": "2026-11-11T22:59:34Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "42385fb9495425bba3b954f922246c3d8a670b5a048b331a9847512207ecbc8d",
+ "codex_exit": 0,
+ "review": "- **「오늘의 장」, “밤사이 선물은” / 상승 경로를 단정함 / **[data/market_data.json](/home/runner/work/_temp/tree/data/market_data.json)**은 ES와 NQ의 고점·저점 시각 및 변동 범위를 제공하지만, 그 사이 “거의 쉬지 않고” 올랐는지는 보여주지 않는다.**\n\n- **「오늘의 장」, “평균적인 종목은” / 한 문단에 시장 참여도와 장중 고점 이후의 마감 위치가 함께 들어감 / 참여도는 동일가중 지수가 시총가중 지수보다 0.52%p 뒤처진 관측이고, 마감 위치는 별도의 장중 가격 경로다([data/market_data.json](/home/runner/work/_temp/tree/data/market_data.json), [data/intraday.json](/home/runner/work/_temp/tree/data/intraday.json)).**\n\n- **「FX」, “근거가 있는 설명은” / 주가 상승과 VIX 하락만으로 달러 강세를 안전자산 수요로 설명할 수 없다고 배제함 / 이 관측은 안전자산 수요의 부재를 입증하지 않는다. 리서치 노트는 ING의 정책금리 경로 해석은 전하지만 당일 달러 강세의 원인은 헤드라인 수준 외에는 확인하지 못했다고 한다([research_notes.md](/home/runner/work/_temp/tree/research_notes.md), ②·⑥·⑦).**\n\n- **「원자재」, “금은 하루 내내 밀렸다” / 금과 금리의 상관관계에서 금리가 금을 누르는 인과관계와 다음 날의 확인까지 단정함 / [data/market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 최근 60거래일 상관계수는 -0.252, 직전 60거래일은 -0.032다. 이는 동행 방향의 관측이며 인과관계나 다음 날의 방향을 확정하지 않는다.**\n\n- **「주목 섹터·종목」, “하루치 초과수익을” / 초과수익 합을 60거래일 계수로 나눈 값이라고 계산 방법을 설명함 / [data/market_data.json](/home/runner/work/_temp/tree/data/market_data.json)의 `factor_decomposition.memory`는 20거래일 초과수익 -12.047%, 60거래일 시장 민감도 2.848, 반도체 기여도 -9.145%p와 설명되지 않는 몫 -5.781%p를 별도로 제시한다. 초과수익을 계수로 나눈 값이 아니다.**\n\n- **「시장 판단과 복기」, “어떤 판단도 실행한 포지션이 없어” / 11월 11일을 “2년물이 움직이지 않은 날”이라고 서술함 / 국채 현물시장 휴장으로 신규 금리 관측이 없어 움직임을 알 수 없는 날이다. 마지막 2년물 금리는 11월 10일 4.727%다([research_notes.md](/home/runner/work/_temp/tree/research_notes.md), ②·학습·복기).**\n\n=== 문체 지적 ===\n- [번역투] 「확인 시계는 11월 17일 종가까지 4거래일이고」 — 시간 범위를 기계적인 명사로 표현함 / 확인 기간을 자연스럽게 표시.\n- [번역투] 「기술 하나에 기댄 상승이라 믿음의 폭은 좁다.」 — 시장 참여도를 추상적인 말로 옮김 / 참여 범위를 직접 표현.\n- [번역투] 「이보다 낮았던 날이 11일뿐인 레벨이다.」 — 불필요한 외래어가 문장을 무겁게 함 / 가격 수준을 자연스러운 말로 표시.\n- [판단 세기 흐림] 「주식이 오르고 VIX가 내린 날이라 안전자산 수요로는 설명되지 않는다.」 — 관측보다 대안 배제의 세기가 강함 / 관측이 허용하는 범위로 판단 세기 조정.\n- [원문에 없는 관계] 「금리가 금을 누르는 관계가 되살아난 셈이라」 — 상관관계를 인과관계로 바꿈 / 관측된 동행 관계까지만 표현.\n",
+ "finished_at": "2026-11-11T23:00:26Z"
+}
