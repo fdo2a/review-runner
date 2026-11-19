@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-11-18-9c9c1ce16914",
+ "draft_sha": "9f2c777ef512d88121ba3b82686327db2be3d5ba",
+ "started_at": "2026-11-19T00:08:34Z",
+ "status": "limit",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "6574e55581b812958b90fcec1aa2b82c99c43c6404779b6a187ab0cdca991f81",
+ "codex_exit": 1,
+ "error": "codex 사용 한도",
+ "finished_at": "2026-11-19T00:08:38Z"
+}
