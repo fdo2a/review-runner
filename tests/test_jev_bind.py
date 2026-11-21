@@ -176,6 +176,17 @@ def test_bad_answers_are_error_and_only_they_are_retried(tmp_path):
      'confidence': 0.5},
     {'type': 'choice', 'choice': 'same', 'probabilities': {'same': 1.0}, 'confidence': 1},
     {'type': 'text', 'choice': 'same', 'probabilities': {'same': 1, 'different': 0, 'unclear': 0}, 'confidence': 1},
+    # 숫자가 아닌 확률·확신도(codex 구현 3회 #8) — 참·거짓, 글자, null 은 float() 가 받아 주더라도 판정이 아니다
+    {'type': 'choice', 'choice': 'different', 'probabilities': {'same': False, 'different': True, 'unclear': False},
+     'confidence': 1},
+    {'type': 'choice', 'choice': 'same', 'probabilities': {'same': '1', 'different': '0', 'unclear': '0'},
+     'confidence': 1},
+    {'type': 'choice', 'choice': 'same', 'probabilities': {'same': 1, 'different': 0, 'unclear': 0}, 'confidence': True},
+    {'type': 'choice', 'choice': 'same', 'probabilities': {'same': 1, 'different': 0, 'unclear': 0}, 'confidence': '1'},
+    {'type': 'choice', 'choice': 'same', 'probabilities': {'same': 1, 'different': 0, 'unclear': 0}, 'confidence': None},
+    {'type': 'choice', 'choice': 'same', 'probabilities': {'same': float('nan'), 'different': 0, 'unclear': 0},
+     'confidence': 1},
+    {'type': 'choice', 'choice': ['same'], 'probabilities': {'same': 1, 'different': 0, 'unclear': 0}, 'confidence': 1},
     None,
 ])
 def test_parse_rejects_off_answers(ans):
@@ -441,3 +452,20 @@ def test_drift_is_whole_batch_even_if_answers_look_fine(tmp_path):
     jev = FakeJev(model='jev-1.14.1')
     _code, res, _ = run(tmp_path, jev=jev, post=_many(12))
     assert res['counts']['error'] == 12 and len(jev.requests) == 4
+
+
+@pytest.mark.parametrize('ref', [
+    'md:indices.Nasdaq].last', 'md:indices[Nasdaq.last', 'md:indices[[Nasdaq]].last', 'md:indices..last',
+    'md:.indices.last', 'md:indices.last.', 'md:indices[].last', 'md:[Nasdaq]', 'md:indices]Nasdaq[.last',
+    'md:indices[Nasdaq]last', 'md:', ':x', 'md',
+])
+def test_canon_rejects_paths_that_are_not_whole_grammar(ref):
+    """codex 구현 3회 #9 — 맞는 조각만 주워 표의 다른 칸에 닿지 않는다. 꼴이 아닌 경로는 설명 없음(no_desc)."""
+    assert B.canon(ref) is None
+    assert B.lookup(ref, B.load_desc(), '2026-11-24') is None
+
+
+def test_canon_accepts_the_table_and_usual_paths():
+    assert B.canon('md:indices[Nasdaq].last') == 'md:indices[nasdaq].last'
+    assert B.canon('md:indices.Nasdaq.last|abs') == 'md:indices.nasdaq.last'
+    assert B.canon('md:a[S&P 500][x].b') == 'md:a[sp500][x].b'

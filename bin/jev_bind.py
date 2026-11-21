@@ -137,11 +137,11 @@ def parse(resp, qname, options=OPTIONS, requested=JEV_MODEL):
         raise SchemaError('type')
     if choice not in options or not isinstance(probs, dict) or set(probs) != set(options):
         raise SchemaError('labels')
-    try:
-        probs = {k: float(v) for k, v in probs.items()}
-        conf = float(conf)
-    except (TypeError, ValueError):
-        raise SchemaError('numbers') from None
+    # JSON 숫자만 — 참·거짓·글자·null 은 float() 가 받아 주더라도 판정이 아니다(codex 구현 3회 #8)
+    if not isinstance(choice, str) or not all(type(v) in (int, float) for v in list(probs.values()) + [conf]):
+        raise SchemaError('numbers')
+    probs = {k: float(v) for k, v in probs.items()}
+    conf = float(conf)
     if not all(0 <= v <= 1 for v in probs.values()) or not 0 <= conf <= 1:
         raise SchemaError('range')
     if abs(sum(probs.values()) - 1) > 0.02:
@@ -178,6 +178,8 @@ def body(batch, model=JEV_MODEL):
 # ── 칸 설명 표 ──────────────────────────────────────────────────────────────
 
 _SEG = re.compile(r'([^.\[\]]+)|\[([^\]]+)\]')
+# 경로 전체의 문법: 이름, 그 뒤로 `.이름` 또는 `[고르기]` — 조각만 맞는 경로(짝 없는 괄호·빈 이름)는 꼴이 아니다
+_PATH = re.compile(r'[^.\[\]]+(?:\.[^.\[\]]+|\[[^\[\]]+\])*')
 
 
 def _key(s):
@@ -189,8 +191,8 @@ def canon(ref):
     """`별칭:경로[|abs][|lvl]` → 정규화한 열쇠 글자(표 찾기용). 꼴이 아니면 None."""
     base = ref.split('|', 1)[0]
     alias, sep, path = base.partition(':')
-    if not sep or not alias or not path:
-        return None
+    if not sep or not alias or not path or not _PATH.fullmatch(path):
+        return None                            # 맞는 조각만 주워 표의 다른 칸에 닿지 않게(codex 구현 3회 #9)
     out = ''
     for m in _SEG.finditer(path):
         name, sel = m.group(1), m.group(2)
