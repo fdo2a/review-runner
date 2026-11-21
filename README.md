@@ -9,8 +9,11 @@
 - 재로그인: 맥에서 `D=$(mktemp -d); CODEX_HOME=$D codex login --device-auth` →
   `base64 -i $D/auth.json | gh secret set CODEX_AUTH_JSON_B64 -R fdo2a/review-runner; rm -rf $D`.
 - 설계·이력: 공개 레포 `../plan.md` 「2026-11-07 — 발행 전 codex 검토」(로컬), spec 은 공개 레포 docs.
-- Jev 숫자 대상 대조(`.github/workflows/jev.yml`, `bin/jev_*.py`): 검토가 끝나면 초안의 `data-ref` 이름표마다
-  문장이 말하는 대상과 칸이 같은지 Jev 에 묻는다(참고용, 발행과 무관). 결과는 `jev-results` 가지
+- Jev 숫자 대상 대조(`.github/workflows/jev.yml`, `bin/jev_*.py`): 초안의 `data-ref` 이름표마다
+  문장이 말하는 대상과 칸이 같은지 Jev 에 묻는다(참고용, 발행과 무관). **dispatch 로만 뜬다** — 맥 알림이 발행된
+  US 일간의 (요청, 초안) 쌍을 하루 한 번 띄우고, 띄우기 전에 이번 달 실행 수가 60(`RUN_CAP`, 최악 540분)이면
+  띄우지 않는다. 손으로 띄우려면 `gh workflow run jev.yml -R fdo2a/review-runner -f request_id=… -f draft_sha=…`
+  (main 의 `results/<rid>.json` 에 있는 쌍만, 61번째부터는 plan 이 거부 — 그 plan 1분은 사람 몫이다). 결과는 `jev-results` 가지
   `results/<rid>.<draft_sha 앞 12>.a<k>.jev.json`(덮지 않음). 비밀값 `TYPESAFE_API_KEY` 는 그 작업의 한 단계에만.
   칸 설명 표 `bin/field_desc.json` 이나 묻는 문구를 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을 덧붙이고
   `current` 를 옮긴다(시험이 강제).

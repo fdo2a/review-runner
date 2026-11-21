@@ -24,13 +24,12 @@ def steps(doc):
 
 
 def test_triggers():
-    _t, doc = load()
+    text, doc = load()
     on = doc['on']
-    assert set(on) == {'workflow_run', 'workflow_dispatch'}
-    assert on['workflow_run'] == {'workflows': ['prepub-review'], 'types': ['completed']}
+    assert set(on) == {'workflow_dispatch'}          # 검토가 끝날 때마다 뜨는 트리거 없음(codex 구현 2회 #6)
+    assert 'workflow_run:' not in text
+    assert 'schedule' not in on and 'push' not in on
     assert set(on['workflow_dispatch']['inputs']) == {'request_id', 'draft_sha'}
-    with open(os.path.join(ROOT, '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
-        assert yaml.safe_load(fh)['name'] == 'prepub-review'
 
 
 def test_concurrency_and_workflow_permissions():

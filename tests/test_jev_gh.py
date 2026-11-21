@@ -130,14 +130,14 @@ def test_round_trip_bind_put_plan(tmp_path):
     """실제 결과 파일 → jev-results → P 가 읽고 다음 시도를 정한다(가짜 꼴이 아니라 C1 그대로)."""
     import jev_plan as P
     gh = FakeGH(branch=False)
-    f = result_file(tmp_path, gh, key='')            # no_key → 자동 재시도 대상
+    f = result_file(tmp_path, gh, key='')            # no_key → 다시 띄우면 2번째
     assert g(gh, 'put', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '1', '--file', str(f)) == 0
     res = tmp_path / 'results'
     res.mkdir()
     (res / f'{RID}.json').write_text(json.dumps({'request_id': RID, 'draft_sha': SHA, 'status': 'reviewed'}))
     out = tmp_path / 'gho'
-    assert P.main(['--event', 'workflow_run', '--results', str(res), '--repo', REPO, '--github-output', str(out)],
-                  run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 0
+    argv = ['--rid', RID, '--sha', SHA, '--results', str(res), '--repo', REPO, '--github-output', str(out)]
+    assert P.main(argv, run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 0
     assert '"k":2' in out.read_text() and 'count=1' in out.read_text()
     # ok 결과가 들어가면 더 잡지 않는다
     (tmp_path / 'y').mkdir()
@@ -150,6 +150,5 @@ def test_round_trip_bind_put_plan(tmp_path):
     assert json.loads(r2.read_text())['status'] == 'ok'
     assert g(gh, 'put', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '2', '--file', str(r2)) == 0
     out.unlink()
-    assert P.main(['--event', 'workflow_run', '--results', str(res), '--repo', REPO, '--github-output', str(out)],
-                  run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 0
-    assert 'count=0' in out.read_text()
+    assert P.main(argv, run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 1      # 거부
+    assert not out.exists()
