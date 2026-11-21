@@ -1,0 +1,157 @@
+{
+ "format": "jev-field-desc/1",
+ "note": "Jev 숫자 대상 대조의 칸 설명 표(사람이 커밋). 별칭:경로 꼴 → desc_id·짧은 이름·설명 틀. 표에 없는 꼴은 no_desc(묻지 않음). 자료의 label_ko 같은 루틴이 바꿀 수 있는 글자는 쓰지 않는다. {date} = manifest 의 글 날짜. 이 파일이 바뀌면 config_id 가 바뀐다 — jev_config.json 의 known 에 새 판을 덧붙인다.",
+ "groups": [
+  {"alias": "md", "prefix": "indices",
+   "assets": {
+    "S&P 500": {"id": "sp500", "label": "S&P 500 지수", "name": "SP500"},
+    "Nasdaq": {"id": "nasdaq", "label": "나스닥 종합지수", "name": "나스닥"},
+    "Dow": {"id": "dow", "label": "다우존스 산업평균지수", "name": "다우"},
+    "Russell 2000": {"id": "russell2000", "label": "러셀 2000 지수", "name": "러셀2000"},
+    "S&P 500 Growth": {"id": "sp500growth", "label": "S&P 500 성장주 ETF(IVW)", "name": "SP500 성장"},
+    "S&P 500 Value": {"id": "sp500value", "label": "S&P 500 가치주 ETF(IVE)", "name": "SP500 가치"}
+   },
+   "fields": {
+    "last": "{label}의 {date} 종가",
+    "chg": "{label}의 {date} 종가가 전 거래일 종가보다 움직인 폭(지수 포인트 또는 달러)",
+    "pct": "{label}의 {date} 하루 등락률(%, 전 거래일 종가 대비)"
+   }},
+  {"alias": "md", "prefix": "sectors", "name": "업종 ETF",
+   "assets": {
+    "Technology": {"id": "xlk", "label": "미국 기술 업종 ETF(XLK)"},
+    "Energy": {"id": "xle", "label": "미국 에너지 업종 ETF(XLE)"},
+    "Communication Services": {"id": "xlc", "label": "미국 커뮤니케이션 서비스 업종 ETF(XLC)"},
+    "Consumer Discretionary": {"id": "xly", "label": "미국 경기소비재 업종 ETF(XLY)"},
+    "Utilities": {"id": "xlu", "label": "미국 유틸리티 업종 ETF(XLU)"},
+    "Consumer Staples": {"id": "xlp", "label": "미국 필수소비재 업종 ETF(XLP)"},
+    "Health Care": {"id": "xlv", "label": "미국 헬스케어 업종 ETF(XLV)"},
+    "Industrials": {"id": "xli", "label": "미국 산업재 업종 ETF(XLI)"},
+    "Financials": {"id": "xlf", "label": "미국 금융 업종 ETF(XLF)"},
+    "Materials": {"id": "xlb", "label": "미국 소재 업종 ETF(XLB)"},
+    "Real Estate": {"id": "xlre", "label": "미국 부동산 업종 ETF(XLRE)"}
+   },
+   "fields": {
+    "last": "{label}의 {date} 종가(달러)",
+    "chg": "{label}의 {date} 종가가 전 거래일 종가보다 움직인 폭(달러)",
+    "pct": "{label}의 {date} 하루 등락률(%, 전 거래일 종가 대비)"
+   }},
+  {"alias": "md", "prefix": "sector_performance", "name": "업종 기간수익률",
+   "assets": {
+    "Technology": {"id": "xlk", "label": "미국 기술 업종 ETF(XLK)"},
+    "Energy": {"id": "xle", "label": "미국 에너지 업종 ETF(XLE)"},
+    "Communication Services": {"id": "xlc", "label": "미국 커뮤니케이션 서비스 업종 ETF(XLC)"},
+    "Consumer Discretionary": {"id": "xly", "label": "미국 경기소비재 업종 ETF(XLY)"},
+    "Utilities": {"id": "xlu", "label": "미국 유틸리티 업종 ETF(XLU)"},
+    "Consumer Staples": {"id": "xlp", "label": "미국 필수소비재 업종 ETF(XLP)"},
+    "Health Care": {"id": "xlv", "label": "미국 헬스케어 업종 ETF(XLV)"},
+    "Industrials": {"id": "xli", "label": "미국 산업재 업종 ETF(XLI)"},
+    "Financials": {"id": "xlf", "label": "미국 금융 업종 ETF(XLF)"},
+    "Materials": {"id": "xlb", "label": "미국 소재 업종 ETF(XLB)"},
+    "Real Estate": {"id": "xlre", "label": "미국 부동산 업종 ETF(XLRE)"}
+   },
+   "fields": {
+    "1D": "{label}의 1거래일 수익률(%, {date} 기준)",
+    "1W": "{label}의 1주 수익률(%, {date} 기준)",
+    "1M": "{label}의 1개월 수익률(%, {date} 기준)",
+    "6M": "{label}의 6개월 수익률(%, {date} 기준)",
+    "1Y": "{label}의 1년 수익률(%, {date} 기준)"
+   }},
+  {"alias": "md", "prefix": "yields",
+   "assets": {
+    "2Y": {"id": "2y", "label": "미국 국채 2년물 금리", "name": "미 2년물"},
+    "5Y": {"id": "5y", "label": "미국 국채 5년물 금리", "name": "미 5년물"},
+    "10Y": {"id": "10y", "label": "미국 국채 10년물 금리", "name": "미 10년물"},
+    "30Y": {"id": "30y", "label": "미국 국채 30년물 금리", "name": "미 30년물"}
+   },
+   "fields": {
+    "level": "{label}의 {date} 수준(%)",
+    "bp": "{label}의 {date} 하루 변화(bp, 전 거래일 대비)",
+    "week_ago": "{label}의 한 주 전 수준(%, {date}에서 1주 전)"
+   }},
+  {"alias": "md", "prefix": "yields_fred",
+   "assets": {
+    "2Y": {"id": "2y", "label": "미국 국채 2년물 금리(FRED 기준)", "name": "미 2년물"},
+    "5Y": {"id": "5y", "label": "미국 국채 5년물 금리(FRED 기준)", "name": "미 5년물"},
+    "10Y": {"id": "10y", "label": "미국 국채 10년물 금리(FRED 기준)", "name": "미 10년물"},
+    "30Y": {"id": "30y", "label": "미국 국채 30년물 금리(FRED 기준)", "name": "미 30년물"}
+   },
+   "fields": {
+    "level": "{label}의 {date} 수준(%)",
+    "bp": "{label}의 {date} 하루 변화(bp, 전 거래일 대비)",
+    "week_ago": "{label}의 한 주 전 수준(%, {date}에서 1주 전)"
+   }},
+  {"alias": "md", "prefix": "fx",
+   "assets": {
+    "DXY": {"id": "dxy", "label": "달러인덱스(DXY)", "name": "달러인덱스"},
+    "USD/KRW": {"id": "usdkrw", "label": "원/달러 환율(1달러당 원)", "name": "원달러 환율"},
+    "USD/JPY": {"id": "usdjpy", "label": "엔/달러 환율(1달러당 엔)", "name": "엔달러 환율"},
+    "EUR/USD": {"id": "eurusd", "label": "유로/달러 환율(1유로당 달러)", "name": "유로달러 환율"}
+   },
+   "fields": {
+    "last": "{label}의 {date} 뉴욕 16:00 기준 값",
+    "prev": "{label}의 직전 거래일 뉴욕 16:00 기준 값({date}의 전 거래일)",
+    "chg": "{label}의 {date} 하루 변화폭(직전 거래일 뉴욕 16:00 대비)",
+    "pct": "{label}의 {date} 하루 변화율(%, 직전 거래일 뉴욕 16:00 대비)"
+   }},
+  {"alias": "md", "prefix": "commodities",
+   "assets": {
+    "WTI": {"id": "wti", "label": "WTI 원유 선물 가격(배럴당 달러)", "name": "WTI"},
+    "Brent": {"id": "brent", "label": "브렌트유 선물 가격(배럴당 달러)", "name": "브렌트"},
+    "Natural Gas": {"id": "natgas", "label": "미국 천연가스 선물 가격(MMBtu당 달러)", "name": "천연가스"},
+    "Gold": {"id": "gold", "label": "금 선물 가격(온스당 달러)", "name": "금"}
+   },
+   "fields": {
+    "last": "{label}의 {date} 뉴욕 16:00 기준 값",
+    "prev": "{label}의 직전 거래일 뉴욕 16:00 기준 값({date}의 전 거래일)",
+    "chg": "{label}의 {date} 하루 변화폭(달러, 직전 거래일 뉴욕 16:00 대비)",
+    "pct": "{label}의 {date} 하루 변화율(%, 직전 거래일 뉴욕 16:00 대비)"
+   }},
+  {"alias": "fb", "prefix": "risk",
+   "assets": {
+    "vix": {"id": "vix", "label": "VIX(S&P 500 옵션 내재 변동성 지수)", "name": "VIX"}
+   },
+   "fields": {
+    "level": "{label}의 {date} 수준",
+    "percentile_2y": "{label} 수준이 최근 2년 안에서 차지하는 백분위(%, {date} 기준)"
+   }},
+  {"alias": "fb", "prefix": "risk",
+   "assets": {
+    "hy_spread": {"id": "hy", "label": "미국 하이일드 회사채 스프레드(국채 대비 가산금리)", "name": "하이일드 스프레드"},
+    "real_10y": {"id": "real10y", "label": "미국 10년 만기 실질금리(물가연동국채 TIPS)", "name": "실질 10년물"}
+   },
+   "fields": {
+    "level": "{label}의 최신 관측 수준(%)",
+    "chg_5d_bp": "{label}의 최근 5거래일 변화(bp)"
+   }},
+  {"alias": "mm", "prefix": "indicators", "list": true,
+   "assets": {
+    "UNRATE": {"id": "unrate", "keys": ["Unemployment Rate"], "label": "미국 실업률(%)", "name": "고용 지표"},
+    "PAYEMS": {"id": "payems", "keys": ["Nonfarm Payrolls (chg)"], "label": "미국 비농업 고용의 전월 대비 증감(천 명)", "name": "고용 지표"},
+    "ICSA": {"id": "icsa", "keys": ["Initial Jobless Claims"], "label": "미국 주간 신규 실업수당 청구 건수", "name": "고용 지표"},
+    "CCSA": {"id": "ccsa", "keys": ["Continuing Jobless Claims"], "label": "미국 주간 계속 실업수당 청구 건수", "name": "고용 지표"},
+    "JTSJOL": {"id": "jtsjol", "keys": ["JOLTS Job Openings"], "label": "미국 JOLTS 구인 건수(천 건)", "name": "고용 지표"},
+    "CES0500000003": {"id": "ahe", "keys": ["Avg Hourly Earnings MoM"], "label": "미국 시간당 평균임금 전월비(%)", "name": "고용 지표"},
+    "CPIAUCSL": {"id": "cpi", "keys": ["CPI MoM"], "label": "미국 소비자물가(CPI) 전월비(%)", "name": "물가 지표"},
+    "CPILFESL": {"id": "corecpi", "keys": ["Core CPI MoM"], "label": "미국 근원 소비자물가(근원 CPI) 전월비(%)", "name": "물가 지표"},
+    "PPIFIS": {"id": "ppi", "keys": ["PPI Final Demand MoM"], "label": "미국 생산자물가(PPI 최종 수요) 전월비(%)", "name": "물가 지표"},
+    "PCEPI": {"id": "pce", "keys": ["PCE Price Index YoY"], "label": "미국 PCE 물가지수 전년비(%)", "name": "물가 지표"},
+    "PCEPILFE": {"id": "corepce", "keys": ["Core PCE YoY"], "label": "미국 근원 PCE 물가 전년비(%)", "name": "물가 지표"},
+    "MICH": {"id": "mich1y", "keys": ["Michigan 1-Yr Inflation Exp"], "label": "미시간대 1년 기대인플레이션(%)", "name": "물가 지표"},
+    "A191RL1Q225SBEA": {"id": "gdp", "keys": ["Real GDP Growth QoQ (ann.)"], "label": "미국 실질 GDP 성장률(전기 대비 연율, %)", "name": "경기 지표"},
+    "RSAFS": {"id": "retail", "keys": ["Retail Sales MoM"], "label": "미국 소매판매 전월비(%)", "name": "경기 지표"},
+    "INDPRO": {"id": "indpro", "keys": ["Industrial Production MoM"], "label": "미국 산업생산 전월비(%)", "name": "경기 지표"},
+    "UMCSENT": {"id": "umcsent", "keys": ["Michigan Consumer Sentiment"], "label": "미시간대 소비자심리지수", "name": "경기 지표"}
+   },
+   "fields": {
+    "actual": "{label}의 가장 최근 발표치",
+    "previous": "{label}의 직전 발표치(가장 최근 발표 바로 앞 기간)"
+   }}
+ ],
+ "paths": {
+  "md:spread_2s10s_bp": {"desc_id": "md:spread.2s10s", "name": "2s10s 금리차", "desc": "미국 국채 10년물 금리에서 2년물 금리를 뺀 차(bp, {date} 기준)"},
+  "md:spread_2s10s_fred_bp": {"desc_id": "md:spread.2s10s_fred", "name": "2s10s 금리차", "desc": "미국 국채 10년물 금리에서 2년물 금리를 뺀 차(bp, FRED 기준, {date})"},
+  "md:spread_5s30s_bp": {"desc_id": "md:spread.5s30s", "name": "5s30s 금리차", "desc": "미국 국채 30년물 금리에서 5년물 금리를 뺀 차(bp, {date} 기준)"},
+  "mm:growth_score": {"desc_id": "mm:score.growth", "name": "매크로 점수", "desc": "이 보고서 매크로 점검판의 성장 점수({date} 판, 자체 지표)"},
+  "mm:inflation_score": {"desc_id": "mm:score.inflation", "name": "매크로 점수", "desc": "이 보고서 매크로 점검판의 물가 점수({date} 판, 자체 지표)"}
+ }
+}

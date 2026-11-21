@@ -1,0 +1,93 @@
+name: jev-binding
+# Jev 숫자 대상 대조 — 발행 전 검토(prepub-review)가 끝날 때마다, 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는
+# 대상이 같은지 Jev 에 묻는다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다.
+# - 이 파일은 main 에만 있다. 두 트리거 모두 main 의 파일로 돈다(push 트리거는 쓰지 않는다).
+# - 공개 레포의 코드는 받지도 돌리지도 않는다. 초안은 이 레포 drafts 가지의 자료로만, 커밋을 고정해 읽는다.
+# - 열쇠(TYPESAFE_API_KEY)는 작업 ask 의 「ask Jev」 한 단계 env 에만. 그 단계에는 GitHub 토큰이 없다.
+# - 결과는 jev-results 가지에만 쓴다(main 에 쓰지 않는다 — review.yml 의 결과 push 와 부딪치지 않게). 덮지 않는다.
+on:
+  workflow_run:
+    workflows: [prepub-review]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: "us-YYYY-MM-DD-<12 hex>"
+        required: true
+      draft_sha:
+        description: "drafts commit (40 hex) in this repo"
+        required: true
+permissions: {}
+concurrency:
+  group: jev
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RID: ${{ inputs.request_id }}
+          SHA: ${{ inputs.draft_sha }}
+        run: |
+          python3 bin/jev_plan.py --event "$EVENT" --rid "$RID" --sha "$SHA" --results results \
+            --repo "$GITHUB_REPOSITORY" --github-output "$GITHUB_OUTPUT"
+  ask:
+    needs: plan
+    if: needs.plan.outputs.count != '' && needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: fetch the draft at its commit (data only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RID: ${{ matrix.rid }}
+          SHA: ${{ matrix.sha }}
+          K: ${{ matrix.k }}
+        run: |
+          echo "$RID" | grep -Eq '^us-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo bad draft_sha; exit 1; }
+          echo "$K" | grep -Eq '^[1-4]$' || { echo bad attempt; exit 1; }
+          python3 bin/jev_gh.py absent --repo "$GITHUB_REPOSITORY" --rid "$RID" --sha "$SHA" --attempt "$K"
+          python3 bin/jev_gh.py fetch --repo "$GITHUB_REPOSITORY" --rid "$RID" --sha "$SHA" --out "$RUNNER_TEMP/draft"
+      - name: ask Jev
+        env:
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          RID: ${{ matrix.rid }}
+          SHA: ${{ matrix.sha }}
+          K: ${{ matrix.k }}
+        run: |
+          python3 bin/jev_bind.py --rid "$RID" --draft-sha "$SHA" --attempt "$K" \
+            --draft "$RUNNER_TEMP/draft" --out "$RUNNER_TEMP/result.jev.json"
+      - name: write the result to jev-results (never overwrite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RID: ${{ matrix.rid }}
+          SHA: ${{ matrix.sha }}
+          K: ${{ matrix.k }}
+        run: |
+          python3 bin/jev_gh.py put --repo "$GITHUB_REPOSITORY" --rid "$RID" --sha "$SHA" --attempt "$K" \
+            --file "$RUNNER_TEMP/result.jev.json"
