@@ -8,7 +8,7 @@ on:
         description: "us|kr|jp-YYYY-MM-DD-<12 hex>"
         required: true
       draft_sha:
-        description: "review-drafts commit (40 hex) in fdo2a/fdo2a.github.io"
+        description: "drafts commit (40 hex) in this repo — or, for runs submitted before 2026-11-22, review-drafts in fdo2a/fdo2a.github.io"
         required: true
 permissions:
   contents: write
@@ -38,17 +38,26 @@ jobs:
         env:
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # 초안은 이 비공개 레포의 drafts 가지에 있다(2026-11-22 — 막기 모드에서 세운 초안이 공개 가지에 남지 않게).
+          # 그 전에 제출된 실행만 공개 review-drafts 에서 읽는다. 근거 커밋(data_commit)은 늘 공개 레포의 수집 커밋이다.
+          mkdir -p "$RUNNER_TEMP/bundle"
           git init -q pub && cd pub
           git remote add origin https://github.com/fdo2a/fdo2a.github.io.git
-          git -c protocol.version=2 fetch -q --depth 1 origin "$SHA"
-          git show "FETCH_HEAD:drafts/$RID/manifest.json" > /dev/null || { echo "bundle missing"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/bundle"
-          for f in manifest.json post.html prompt.txt; do
-            git show "FETCH_HEAD:drafts/$RID/$f" > "$RUNNER_TEMP/bundle/$f"
-          done
-          git show "FETCH_HEAD:drafts/$RID/research_notes.md" > "$RUNNER_TEMP/bundle/research_notes.md" 2>/dev/null \
-            || rm -f "$RUNNER_TEMP/bundle/research_notes.md"
+          get() { gh api -H "Accept: application/vnd.github.raw" "repos/${GITHUB_REPOSITORY}/contents/drafts/$RID/$1?ref=$SHA"; }
+          if get manifest.json > "$RUNNER_TEMP/bundle/manifest.json" 2>/dev/null; then
+            for f in post.html prompt.txt; do get "$f" > "$RUNNER_TEMP/bundle/$f" || { echo "bundle missing $f"; exit 1; }; done
+            get research_notes.md > "$RUNNER_TEMP/bundle/research_notes.md" 2>/dev/null || rm -f "$RUNNER_TEMP/bundle/research_notes.md"
+          else
+            git -c protocol.version=2 fetch -q --depth 1 origin "$SHA"
+            git show "FETCH_HEAD:drafts/$RID/manifest.json" > /dev/null || { echo "bundle missing"; exit 1; }
+            for f in manifest.json post.html prompt.txt; do
+              git show "FETCH_HEAD:drafts/$RID/$f" > "$RUNNER_TEMP/bundle/$f"
+            done
+            git show "FETCH_HEAD:drafts/$RID/research_notes.md" > "$RUNNER_TEMP/bundle/research_notes.md" 2>/dev/null \
+              || rm -f "$RUNNER_TEMP/bundle/research_notes.md"
+          fi
           DC=$(python3 -c "import json,re,sys; c=json.load(open(sys.argv[1])).get('data_commit',''); print(c if re.fullmatch('[0-9a-f]{40}', c) else '')" "$RUNNER_TEMP/bundle/manifest.json")
           test -n "$DC" || { echo "bad data_commit"; exit 1; }
           git -c protocol.version=2 fetch -q --depth 1 origin "$DC"
