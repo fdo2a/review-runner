@@ -3,7 +3,7 @@ name: jev-binding
 # 참고용이다: 발행을 막지도 기다리게 하지도 않는다.
 # - **dispatch 로만 뜬다.** 발행 전 검토(prepub-review)가 끝날 때마다 뜨는 트리거는 두지 않는다 — 월 상한을 넘긴
 #   뒤에도 검토가 끝날 때마다 plan 작업이 Actions 분을 쓰지 않게(codex 구현 2회 #6). 띄우는 쪽은 맥 알림
-#   (공개 레포 scripts/review/digest.py 의 jev_dispatch_step — 사용자의 gh)이고, 띄우기 전에 이번 달 실행 수를 센다.
+#   (공개 레포 scripts/review/jev_digest.py 의 jev_dispatch_step — 사용자의 gh)이고, 띄우기 전에 이번 달 실행 수를 센다(50 미만일 때만).
 #   plan 작업의 같은 검사는 두 번째 문이다.
 # - 이 파일은 main 에만 있고 main 의 파일로 돈다(push 트리거는 쓰지 않는다).
 # - 공개 레포의 코드는 받지도 돌리지도 않는다. 초안은 이 레포 drafts 가지의 자료로만, 커밋을 고정해 읽는다.

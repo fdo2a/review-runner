@@ -8,8 +8,8 @@
 
 **jev.yml 은 `workflow_dispatch` 로만 뜬다**(codex 구현 2회 #6). 발행 전 검토가 끝날 때마다 뜨던 `workflow_run`
 트리거를 없앴다 — 월 상한을 넘긴 뒤에도 검토가 끝날 때마다 plan 작업이 떠서 Actions 분을 썼기 때문이다. 이제
-실행을 띄우는 쪽(맥 알림 `scripts/review/digest.py` 의 `jev_dispatch_step`)이 **띄우기 전에** 이번 달 실행 수를
-세어 상한이면 띄우지 않는다. 아래 검사는 그 뒤에 서는 두 번째 문이다(사람이 손으로 띄운 것도 여기서 걸린다).
+실행을 띄우는 쪽(맥 알림 `scripts/review/jev_digest.py` 의 `jev_dispatch_step`)이 **띄우기 전에** 이번 달 실행 수를
+세어 50(`JEV_AUTO_CAP`) 이상이면 띄우지 않는다. 아래 검사는 그 뒤에 서는 두 번째 문이다(사람이 손으로 띄운 것도 여기서 걸린다).
 
 - 입력 둘을 `review.yml` 과 같은 정규식으로, 그다음 `us-` 만 · 나이 규칙 · 검토된 쌍 · 월 상한 · 시도 규칙.
   어느 하나라도 어기면 실패로 끝난다(결과 파일을 쓰지 않는다).
@@ -42,7 +42,7 @@ DISPATCH_SHA = re.compile(r'^[0-9a-f]{40}$')
 # 월 Actions 분 상한(v6 §B, codex 구현 1·2회 #6). 결과 커밋이 아니라 **jev.yml 실행 수**로 센다 — plan 만 돈 실행,
 # 결과 쓰기에 실패한 실행, 시간 초과로 끝난 실행도 센다. 실행 하나의 최악 = plan 작업 상한 + 쌍 수 × ask 작업 상한
 # (jev.yml 의 timeout-minutes 와 같다 — 시험이 고정). 실행은 dispatch 로만 뜨고, 띄우는 쪽(맥 알림)이 같은 수를
-# 먼저 세어 RUN_CAP 이면 띄우지 않는다(`digest.py` 의 JEV_RUN_CAP 과 같은 값).
+# 먼저 세어 50(`jev_digest.py` 의 JEV_AUTO_CAP — RUN_CAP 아래 손 실행 몫 10)이면 띄우지 않는다.
 # 첫 주 실제 사용 분을 재서 RUN_CAP 을 조정한다(코드 상수, 사람이 커밋 — 맥 쪽 상수와 함께).
 MAX_PAIRS = 1
 PLAN_MINUTES = 1
