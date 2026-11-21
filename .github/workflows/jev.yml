@@ -24,9 +24,11 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    # 실행 하나의 최악 = plan 1분 + ask 8분(한 실행 한 쌍) = 9분. 월 60 실행 = 540분(bin/jev_plan.py RUN_CAP).
+    timeout-minutes: 1
     permissions:
       contents: read
+      actions: read
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -44,7 +46,7 @@ jobs:
           SHA: ${{ inputs.draft_sha }}
         run: |
           python3 bin/jev_plan.py --event "$EVENT" --rid "$RID" --sha "$SHA" --results results \
-            --repo "$GITHUB_REPOSITORY" --github-output "$GITHUB_OUTPUT"
+            --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --github-output "$GITHUB_OUTPUT"
   ask:
     needs: plan
     if: needs.plan.outputs.count != '' && needs.plan.outputs.count != '0'

@@ -11,7 +11,8 @@
 - 결과는 **`jev-results` 가지에만** 쓴다. main 에는 쓰지 않는다(`review.yml` 의 결과 push 와 부딪치지 않게).
   쓰기는 contents API 의 PUT 을 `sha` 없이 — 같은 경로가 이미 있으면 GitHub 가 거절한다(덮지 않음이 원자적이다).
   가지가 없으면 그 파일 하나로 부모 없는 첫 커밋을 지어 가지를 만든다.
-- 한 시도 = 한 커밋, 커밋 메시지 `jev result <경로>` — 월 상한(jev_plan)이 이 메시지를 센다.
+- 한 시도 = 한 커밋, 커밋 메시지 `jev result <경로>`.
+- 월 상한은 결과 커밋이 아니라 jev.yml 실행 수로 센다(`month_runs` — codex 구현 1회 #6).
 """
 import argparse
 import base64
@@ -26,7 +27,6 @@ import jev_bind  # noqa: E402
 
 BRANCH = 'jev-results'
 CALL_TIMEOUT = 60
-COMMIT_MSG = re.compile(r'^jev result results/us-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}\.[0-9a-f]{12}\.a[1-4]\.jev\.json$')
 
 
 class GhError(Exception):
@@ -96,20 +96,40 @@ def result_paths(repo, run=subprocess.run):
     return {e.get('path') for e in tree['tree'] if isinstance(e, dict) and e.get('type') == 'blob'}
 
 
-def month_attempts(repo, month_start_iso, run=subprocess.run):
-    """이번 달(UTC) jev-results 에 들어간 시도 파일 수 = 그 뒤 커밋 가운데 `jev result <경로>` 메시지 수.
-    가지가 없으면 0. 한 쪽(100개)만 읽는다 — 상한(60)보다 크면 그 뒤는 셀 필요가 없다."""
-    got = get_json(f'repos/{repo}/commits?sha={BRANCH}&since={month_start_iso}&per_page=100', run)
-    if got is None:
-        return 0
-    if not isinstance(got, list):
-        raise GhError('commits listing unreadable')
-    n = 0
-    for c in got:
-        msg = ((c or {}).get('commit') or {}).get('message') or ''
-        if COMMIT_MSG.fullmatch(msg.split('\n', 1)[0].strip()):
-            n += 1
-    return n
+RUNS_PER_PAGE = 100
+MAX_RUN_PAGES = 20         # 2,000 실행 — 그보다 많으면 닫힌 쪽(셀 수 없다)
+
+
+def month_runs(repo, month_start_date, exclude_id=None, run=subprocess.run):
+    """이번 달(UTC) 만들어진 jev.yml 실행 수 — 이벤트·결과와 상관없이 전부(plan 만 돈 실행, 결과 쓰기에 실패한
+    실행, 시간 초과로 끝난 실행 포함). `exclude_id` 는 지금 실행(목록에 이미 있을 수 있다). 쪽을 끝까지 넘긴다.
+    목록을 못 읽거나(404 포함) 꼴이 어긋나면 GhError — 호출자는 아무것도 잡지 않는다."""
+    ids = set()
+    total = None
+    for page in range(1, MAX_RUN_PAGES + 1):
+        path = (f'repos/{repo}/actions/workflows/jev.yml/runs?created=%3E%3D{month_start_date}'
+                f'&per_page={RUNS_PER_PAGE}&page={page}')
+        got = get_json(path, run)
+        if got is None:
+            raise GhError('jev.yml runs: 404')
+        rows = got.get('workflow_runs') if isinstance(got, dict) else None
+        tc = got.get('total_count') if isinstance(got, dict) else None
+        if not isinstance(rows, list) or type(tc) is not int:
+            raise GhError('jev.yml runs listing unreadable')
+        total = tc if total is None else max(total, tc)
+        for r in rows:
+            rid = r.get('id') if isinstance(r, dict) else None
+            if type(rid) is not int:
+                raise GhError('jev.yml run without id')
+            ids.add(rid)
+        if len(rows) < RUNS_PER_PAGE or len(ids) >= total:
+            break
+    else:
+        raise GhError('too many jev.yml runs to count')
+    mine = exclude_id is not None and exclude_id in ids
+    ids.discard(exclude_id)
+    # 목록 수와 total_count 중 큰 쪽 — 쪽을 넘기는 사이에 새 실행이 끼어도 덜 세지 않는다
+    return max(len(ids), total - (1 if mine else 0))
 
 
 def read_attempt(repo, path, run=subprocess.run):

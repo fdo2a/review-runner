@@ -388,3 +388,56 @@ def test_config_id_changes_with_the_table():
     assert B.config_id(raw) != B.config_id(raw + b' ')
     assert B.config_id(raw) != B.config_id(raw, model='jev-1.15.0')
     assert B.config_id(raw) != B.config_id(raw, options=('different', 'same', 'unclear'))
+
+
+# ── 묶음 단위 응답 검사(codex 구현 1회 #8) ──────────────────────────────────
+
+def _many(n):
+    return '<p>' + ''.join(f'<span data-ref="md:yields.10Y.level">{i}%</span> ' for i in range(n)) + '</p>'
+
+
+def test_partial_answer_set_makes_the_whole_batch_error_after_retry(tmp_path):
+    jev = FakeJev(decide=lambda body, q: answer('same') if q == 'q0' else None)     # q0 만 돌아온다
+    _code, res, _ = run(tmp_path, jev=jev, post=_many(10))
+    assert len(jev.requests) == 2 and len(jev.requests[1][0]['questions']) == 10   # 묶음째 한 번 다시
+    assert [it['choice'] for it in res['items']] == ['error'] * 10                  # q0 도 판정이 아니다
+    assert all(it['p'] is None for it in res['items']) and res['status'] == 'failed'
+
+
+def test_partial_answer_set_only_on_first_round_is_recovered(tmp_path):
+    def decide(body, q):
+        return None if (len(jevr.requests) == 1 and q != 'q0') else answer('different')
+
+    jevr = FakeJev(decide=decide)
+    _code, res, _ = run(tmp_path, jev=jevr, post=_many(3))
+    assert [it['choice'] for it in res['items']] == ['different'] * 3
+
+
+def test_extra_answer_key_makes_the_batch_error(tmp_path):
+    class Extra(FakeJev):
+        def __call__(self, body, key, timeout):
+            resp = super().__call__(body, key, timeout)
+            resp['answers']['q99'] = answer('same')
+            return resp
+
+    jev = Extra()
+    _code, res, _ = run(tmp_path, jev=jev, post=_many(2))
+    assert len(jev.requests) == 2
+    assert [it['choice'] for it in res['items']] == ['error', 'error']
+
+
+@pytest.mark.parametrize('answers', [None, [], 'x'])
+def test_answers_not_a_mapping_is_batch_error(tmp_path, answers):
+    class Odd(FakeJev):
+        def __call__(self, body, key, timeout):
+            self.requests.append((body, key))
+            return {'model': B.JEV_MODEL, 'answers': answers}
+
+    _code, res, _ = run(tmp_path, jev=Odd(), post=_many(2))
+    assert [it['choice'] for it in res['items']] == ['error', 'error']
+
+
+def test_drift_is_whole_batch_even_if_answers_look_fine(tmp_path):
+    jev = FakeJev(model='jev-1.14.1')
+    _code, res, _ = run(tmp_path, jev=jev, post=_many(12))
+    assert res['counts']['error'] == 12 and len(jev.requests) == 4

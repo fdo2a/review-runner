@@ -43,7 +43,8 @@ def test_job_permissions_and_timeouts():
     _t, doc = load()
     jobs = doc['jobs']
     assert set(jobs) == {'plan', 'ask'}
-    assert jobs['plan']['permissions'] == {'contents': 'read'}
+    assert jobs['plan']['permissions'] == {'contents': 'read', 'actions': 'read'}
+    assert jobs['plan']['timeout-minutes'] == 1
     assert jobs['ask']['permissions'] == {'contents': 'write'}
     assert jobs['ask']['timeout-minutes'] == 8
     assert jobs['ask']['needs'] == 'plan'

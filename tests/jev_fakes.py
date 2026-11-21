@@ -22,6 +22,8 @@ class FakeGH:
         self.calls = []
         self.fail = {}              # 경로 접두 -> (code, stderr) 강제 실패
         self.truncated = False
+        self.runs = []              # 이번 달 jev.yml 실행 id(만든 순서와 무관)
+        self.run_queries = []
 
     def _resp(self, code=0, out=b'', err=''):
         return subprocess.CompletedProcess([], code, out, err.encode())
@@ -66,6 +68,11 @@ class FakeGH:
                 return self._404()
             return self._json({'truncated': self.truncated,
                                'tree': [{'path': f, 'type': 'blob'} for f in self.files]})
+        if route == 'actions/workflows/jev.yml/runs':
+            self.run_queries.append(q)
+            per, page = int(q.get('per_page', 30)), int(q.get('page', 1))
+            rows = self.runs[(page - 1) * per:page * per]
+            return self._json({'total_count': len(self.runs), 'workflow_runs': [{'id': r} for r in rows]})
         if route == 'commits':
             if not self.branch:
                 return self._404()

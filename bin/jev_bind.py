@@ -151,6 +151,18 @@ def parse(resp, qname, options=OPTIONS, requested=JEV_MODEL):
     return choice, round(probs[choice], 4)
 
 
+def check_batch(resp, qnames, requested=JEV_MODEL):
+    """묶음 전체 검사 — 응답 모델이 요청 판이고, 답의 질문 이름 집합이 요청한 집합과 정확히 같아야 한다(빠짐·덧붙음
+    없음). 어기면 묶음째 판정이 아니다(codex 구현 1회 #8 — 잘린·꼴이 다른 응답의 살아 있는 조각을 판정으로 세지 않는다)."""
+    if response_model(resp) != requested:
+        raise SchemaError('drift')
+    answers = resp.get('answers') if isinstance(resp, dict) else None
+    if not isinstance(answers, dict):
+        raise SchemaError('answers')
+    if set(answers) != set(qnames):
+        raise SchemaError('answer set')
+
+
 def question(qname, options=OPTIONS):
     return {'type': 'choice', 'instructions': INSTRUCTIONS + f' Answer for state.items.{qname} only.',
             'criteria': {o: CRITERIA[o] for o in options}}
@@ -272,6 +284,12 @@ def ask_all(asks, key, post_fn=post, clock=time.monotonic, deadline=None, log=pr
                 failed.extend(chunk)
                 if e.kind in ('http:401', 'http:403'):
                     halt = True
+                continue
+            try:
+                check_batch(resp, [q for q, _ in batch])
+            except SchemaError as e:
+                log(f'jev: batch of {len(chunk)} not judged ({e})')
+                failed.extend(chunk)
                 continue
             for (q, _), n in zip(batch, chunk):
                 try:

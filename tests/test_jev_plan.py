@@ -51,11 +51,11 @@ def planned(tmp, gh, **kw):
 
 # ── workflow_run 훑기 ───────────────────────────────────────────────────
 
-def test_first_run_without_branch_plans_oldest_two(tmp_path):
+def test_first_run_without_branch_plans_the_oldest_one(tmp_path):
     gh = FakeGH(branch=False)
     res = results(tmp_path, [(R3, SHA3), (R1, SHA1), (R2, SHA2)])
     code, m = planned(tmp_path, gh, res=res)
-    assert code == 0 and m == [{'rid': R1, 'sha': SHA1, 'k': 1}, {'rid': R2, 'sha': SHA2, 'k': 1}]
+    assert code == 0 and m == [{'rid': R1, 'sha': SHA1, 'k': 1}]       # 한 실행 한 쌍(분 상한)
 
 
 def test_scan_filters_prefix_sha_and_start_date(tmp_path):
@@ -135,47 +135,122 @@ def test_listing_failure_fails_closed(tmp_path):
     gh.truncated = True
     assert plan(gh, res=res) == 1
     gh = FakeGH()
-    gh.fail[f'repos/{REPO}/commits'] = (1, 'gh: Server Error (HTTP 502)')
+    gh.fail[f'repos/{REPO}/actions/workflows'] = (1, 'gh: Server Error (HTTP 502)')
+    assert plan(gh, res=res) == 1
+    gh = FakeGH()
+    gh.fail[f'repos/{REPO}/branches'] = (1, 'gh: Server Error (HTTP 502)')
     assert plan(gh, res=res) == 1
 
 
-# ── 월 상한 ─────────────────────────────────────────────────────────────
+# ── 월 실행 상한(codex 구현 1회 #6 — 결과 커밋이 아니라 Actions 실행 수) ─────────────
 
-def _fill_month(gh, n):
-    for i in range(n):
-        gh.commits.append(f'jev result results/us-2026-12-01-{i:012x}.{"f" * 12}.a1.jev.json')
+def _runs(gh, n, start=1000):
+    gh.runs.extend(range(start, start + n))
 
 
-def test_monthly_cap_plans_nothing(tmp_path):
-    gh = FakeGH()
-    _fill_month(gh, 60)
+def test_cap_counts_runs_not_result_files(tmp_path):
+    gh = FakeGH()                                   # 결과 파일은 하나도 없다(쓰기가 실패했거나 plan 만 돈 실행)
+    _runs(gh, P.RUN_CAP)
     res = results(tmp_path, [(R1, SHA1)])
     code, m = planned(tmp_path, gh, res=res)
-    assert code == 0 and m == []
+    assert code == 0 and m == [] and gh.files == {}
 
 
-def test_monthly_cap_limits_to_room(tmp_path):
+def test_cap_allows_the_last_run(tmp_path):
     gh = FakeGH()
-    _fill_month(gh, 59)
-    gh.commits.append('merge something else')            # 다른 커밋은 세지 않는다
+    _runs(gh, P.RUN_CAP - 1)
     res = results(tmp_path, [(R1, SHA1), (R2, SHA2)])
     _c, m = planned(tmp_path, gh, res=res)
-    assert m == [{'rid': R1, 'sha': SHA1, 'k': 1}]
+    assert m == [{'rid': R1, 'sha': SHA1, 'k': 1}]          # 한 실행 한 쌍
 
 
-def test_monthly_cap_refuses_dispatch(tmp_path):
+def test_current_run_is_not_counted_twice(tmp_path):
     gh = FakeGH()
-    _fill_month(gh, 60)
+    _runs(gh, P.RUN_CAP - 1)
+    gh.runs.append(77)                              # 지금 이 실행도 목록에 있다
+    res = results(tmp_path, [(R1, SHA1)])
+    out = tmp_path / 'gho'
+    assert P.main(['--event', 'workflow_run', '--results', res, '--repo', REPO, '--run-id', '77',
+                   '--github-output', str(out)], run=gh, today=TODAY, log=lambda *_: None) == 0
+    assert 'count=1' in out.read_text()
+    out.unlink()
+    assert P.main(['--event', 'workflow_run', '--results', res, '--repo', REPO, '--run-id', '78',
+                   '--github-output', str(out)], run=gh, today=TODAY, log=lambda *_: None) == 0
+    assert 'count=0' in out.read_text()
+
+
+def test_runs_are_paginated(tmp_path):
+    gh = FakeGH()
+    _runs(gh, 250)
+    assert jev_gh_month_runs(gh) == 250
+    pages = [int(q['page']) for q in gh.run_queries]
+    assert pages == [1, 2, 3] and all(q['per_page'] == '100' for q in gh.run_queries)
+    assert all(q['created'] == '%3E%3D2026-12-01' for q in gh.run_queries)
+
+
+def test_run_listing_failure_plans_nothing(tmp_path):
+    gh = FakeGH()
+    gh.fail[f'repos/{REPO}/actions/'] = (1, 'gh: Server Error (HTTP 500)')
+    res = results(tmp_path, [(R1, SHA1)])
+    assert plan(gh, res=res) == 1
+    gh = FakeGH()
+    gh.fail[f'repos/{REPO}/actions/'] = (1, 'gh: Not Found (HTTP 404)')     # 404 도 닫힌 쪽
+    assert plan(gh, res=res) == 1
     assert plan(gh, event='workflow_dispatch', rid=R1, sha=SHA1) == 1
 
 
+def test_inconsistent_listing_fails_closed(tmp_path):
+    class Short(FakeGH):
+        def __call__(self, cmd, **kw):
+            r = super().__call__(cmd, **kw)
+            if 'actions/workflows' in cmd[-1]:
+                d = json.loads(r.stdout)
+                d['total_count'] = 'many'
+                r = self._json(d)
+            return r
+    gh = Short()
+    _runs(gh, 3)
+    res = results(tmp_path, [(R1, SHA1)])
+    assert plan(gh, res=res) == 1
+
+
+def test_cap_refuses_dispatch(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP)
+    assert plan(gh, event='workflow_dispatch', rid=R1, sha=SHA1) == 1
+
+
+def test_failed_result_write_still_counts(tmp_path):
+    """시도가 결과를 못 쓰고 끝나도(같은 쌍을 다시 잡더라도) 실행 수는 늘어 상한에 닿는다."""
+    gh = FakeGH()
+    res = results(tmp_path, [(R1, SHA1)])
+    for i in range(P.RUN_CAP):
+        _c, m = planned(tmp_path, gh, res=res)
+        assert m == [{'rid': R1, 'sha': SHA1, 'k': 1}], i       # 결과가 없으니 같은 시도를 또 잡는다
+        gh.runs.append(5000 + i)                                  # 그 실행은 쓰기에 실패했다
+    _c, m = planned(tmp_path, gh, res=res)
+    assert m == []
+
+
+def test_minutes_bound_is_explicit():
+    import yaml
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, '..', '.github', 'workflows', 'jev.yml'), encoding='utf-8') as fh:
+        jobs = yaml.safe_load(fh)['jobs']
+    assert jobs['plan']['timeout-minutes'] == P.PLAN_MINUTES
+    assert jobs['ask']['timeout-minutes'] == P.ASK_MINUTES
+    per_run = P.PLAN_MINUTES + P.MAX_PAIRS * P.ASK_MINUTES
+    assert P.MAX_PAIRS == 1 and per_run == 9
+    assert P.RUN_CAP * per_run <= P.MINUTES_BUDGET == 540
+
+
 def test_month_start_is_utc_first_day():
-    assert P.month_start(dt.date(2026, 12, 31)) == '2026-12-01T00:00:00Z'
+    assert P.month_start(dt.date(2026, 12, 31)) == '2026-12-01'
 
 
-def test_commit_message_counted_is_what_put_writes():
+def jev_gh_month_runs(gh):
     import jev_gh
-    assert jev_gh.COMMIT_MSG.match(f'jev result {B.result_path(R1, SHA1, 4)}')
+    return jev_gh.month_runs(REPO, '2026-12-01', run=gh)
 
 
 # ── dispatch ────────────────────────────────────────────────────────────
