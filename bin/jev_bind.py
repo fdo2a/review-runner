@@ -91,6 +91,28 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         raise JevError(f'http:{code}')
 
 
+def _no_dup(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError('duplicate key')
+        out[k] = v
+    return out
+
+
+def _no_const(name):
+    raise ValueError('non-finite number')
+
+
+def decode(raw):
+    """응답 바이트 → 객체. 같은 이름이 두 번 나오는 객체(뒤의 값이 앞의 값을 덮는다)와 NaN·Infinity 는 응답이
+    아니다 — 묶음째 다시 묻는다(codex 구현 4회 #8)."""
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=_no_dup, parse_constant=_no_const)
+    except ValueError as e:
+        raise JevError(f'transport:{type(e).__name__}') from None
+
+
 def post(body, key, timeout=TIMEOUT):
     """공식 호스트 고정, 리다이렉트 거부, 열쇠는 헤더에만. 오류는 종류만 남긴다."""
     ctx = ssl.create_default_context()
@@ -110,10 +132,7 @@ def post(body, key, timeout=TIMEOUT):
         raise JevError(f'http:{e.code}') from None
     except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
         raise JevError(f'transport:{type(e).__name__}') from None
-    try:
-        return json.loads(raw.decode('utf-8'))
-    except ValueError as e:
-        raise JevError(f'transport:{type(e).__name__}') from None
+    return decode(raw)
 
 
 _MODEL_ID = re.compile(r'jev-\d{1,3}\.\d{1,3}\.\d{1,3}')
@@ -196,11 +215,12 @@ def canon(ref):
     out = ''
     for m in _SEG.finditer(path):
         name, sel = m.group(1), m.group(2)
-        if name is not None:
-            out += ('.' if out else '') + _key(name)
-        else:
-            out += '[' + _key(sel) + ']'
-    return f'{_key(alias)}:{out}' if out else None
+        k = _key(name if name is not None else sel)
+        if not k:
+            return None                        # 정규화하면 사라지는 조각(`&`·공백뿐) — 조각이 빠진 채 다른 칸에 닿지 않게
+        out += (('.' if out else '') + k) if name is not None else ('[' + k + ']')
+    a = _key(alias)
+    return f'{a}:{out}' if out and a else None
 
 
 def load_desc(path=DESC_PATH):

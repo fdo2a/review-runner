@@ -458,6 +458,8 @@ def test_drift_is_whole_batch_even_if_answers_look_fine(tmp_path):
     'md:indices.Nasdaq].last', 'md:indices[Nasdaq.last', 'md:indices[[Nasdaq]].last', 'md:indices..last',
     'md:.indices.last', 'md:indices.last.', 'md:indices[].last', 'md:[Nasdaq]', 'md:indices]Nasdaq[.last',
     'md:indices[Nasdaq]last', 'md:', ':x', 'md',
+    'md:&.indices.Nasdaq.last', 'md:indices.&.Nasdaq.last', 'md:indices[&].last', 'md:indices[ ].last',   # 4회 #9
+    '&:indices.Nasdaq.last',
 ])
 def test_canon_rejects_paths_that_are_not_whole_grammar(ref):
     """codex 구현 3회 #9 — 맞는 조각만 주워 표의 다른 칸에 닿지 않는다. 꼴이 아닌 경로는 설명 없음(no_desc)."""
@@ -469,3 +471,16 @@ def test_canon_accepts_the_table_and_usual_paths():
     assert B.canon('md:indices[Nasdaq].last') == 'md:indices[nasdaq].last'
     assert B.canon('md:indices.Nasdaq.last|abs') == 'md:indices.nasdaq.last'
     assert B.canon('md:a[S&P 500][x].b') == 'md:a[sp500][x].b'
+
+
+def test_decode_rejects_duplicate_names_and_non_finite_numbers():
+    """codex 구현 4회 #8 — 같은 질문 이름이 두 번 오면 뒤의 값이 앞의 값을 덮는다. 그런 응답은 응답이 아니다."""
+    good = b'{"model": "jev-1.14.0", "answers": {"q0": {"choice": "same"}}}'
+    assert B.decode(good)['answers']['q0'] == {'choice': 'same'}
+    for raw in (b'{"model": "jev-1.14.0", "answers": {"q0": {"choice": "same"}, "q0": {"choice": "different"}}}',
+                b'{"model": "a", "model": "jev-1.14.0", "answers": {}}',
+                b'{"answers": {"q0": {"choice": "same", "choice": "different"}}}',
+                b'{"answers": {"q0": {"confidence": NaN}}}', b'{"x": Infinity}', b'{"x": -Infinity}',
+                b'{not json', b'\xff\xfe'):
+        with pytest.raises(B.JevError):
+            B.decode(raw)
