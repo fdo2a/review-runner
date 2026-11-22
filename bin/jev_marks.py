@@ -20,6 +20,14 @@ import re
 from html.parser import HTMLParser
 
 REF = re.compile(r'^[a-z0-9_]+:\S{1,120}$')
+# 꼬리표는 numsrc 의 `[|abs][|lvl]` 만(codex 구현 5회 #9) — 그 밖·빈 꼬리표(`|bogus`, `x|`)는 못 쓰는 표식
+SUFFIXES = ((), ('abs',), ('lvl',), ('abs', 'lvl'))
+
+
+def ref_ok(ref):
+    if not isinstance(ref, str) or not REF.fullmatch(ref):
+        return False
+    return tuple(ref.split('|')[1:]) in SUFFIXES
 SHOWN_MAX = 40
 CONTEXT_SIDE = 300
 MAX_MARKS = 400
@@ -39,7 +47,7 @@ SKIP_TEXT = frozenset({'script', 'style', 'template', 'noscript', 'title'})
 # 문맥 안에서 표식 자리를 잡는 내부 표지(사용자 영역 글자) — 원문에 있으면 지운다
 _L, _R = '', ''
 _WS = re.compile(r'\s+')
-MARKS_VERSION = 'marks-1'
+MARKS_VERSION = 'marks-2'      # marks-2: 꼬리표를 정해진 목록만(codex 구현 5회 #9)
 
 
 class Node:
@@ -188,7 +196,7 @@ def read_marks(html_bytes):
         ref = span.attrs.get('data-ref', '')
         shown = _text(span)
         bad = ''
-        if not REF.fullmatch(ref):
+        if not ref_ok(ref):
             bad = 'ref'
         elif not shown or len(shown) > SHOWN_MAX:
             bad = 'shown'

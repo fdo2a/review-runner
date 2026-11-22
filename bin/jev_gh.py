@@ -187,16 +187,166 @@ def put(repo, path, data, run=subprocess.run):
               method='PUT')
 
 
+NOTICE = re.compile(r'results/us-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}\.[0-9a-f]{12}\.a[1-4]\.jev\.notice(?:\.r([1-3]))?\.json')
+RESULT = re.compile(r'results/(us-\d{4}-\d{2}-\d{2}-[0-9a-f]{12})\.([0-9a-f]{12})\.a([1-4])\.jev\.json')
+TEXTS_PER_QUERY = 50
+
+
+def disable_workflow(repo, run=subprocess.run):
+    """jev.yml 을 끈다(월 상한 — v7 §1). 이미 꺼져 있어도 성공. 실패는 GhError."""
+    code, _out, err = gh(['-X', 'PUT', f'repos/{repo}/actions/workflows/jev.yml/disable'], run)
+    if code:
+        raise GhError(f'disable jev.yml: {err.strip()[-200:] or code}')
+
+
+def read_texts(repo, names, run=subprocess.run):
+    """jev-results 가지의 알림 기록 글자들을 GraphQL 한 번(50개씩)에 — {경로: 글자 | None}. 실패는 GhError.
+    plan 작업(1분)이 파일마다 REST 로 읽지 않게."""
+    owner, _, name = repo.partition('/')
+    out = {}
+    names = [n for n in names if NOTICE.fullmatch(n)]
+    for i in range(0, len(names), TEXTS_PER_QUERY):
+        chunk = names[i:i + TEXTS_PER_QUERY]
+        fields = ''.join(f'f{j}:object(expression:"{BRANCH}:{n}"){{... on Blob{{text}}}}' for j, n in enumerate(chunk))
+        q = f'query{{repository(owner:"{owner}",name:"{name}"){{{fields}}}}}'
+        code, raw, err = gh(['graphql', '-f', f'query={q}'], run)
+        if code:
+            raise GhError(f'graphql: {err.strip()[-200:] or code}')
+        try:
+            repo_obj = json.loads(raw.decode('utf-8'))['data']['repository']
+        except (ValueError, KeyError, TypeError):
+            raise GhError('graphql: unreadable') from None
+        if not isinstance(repo_obj, dict):
+            raise GhError('graphql: no repository')
+        for j, n in enumerate(chunk):
+            blob = repo_obj.get(f'f{j}')
+            out[n] = blob.get('text') if isinstance(blob, dict) and isinstance(blob.get('text'), str) else None
+    return out
+
+
+def chain_index(notice_path):
+    """알림 기록 경로 → 0(첫 알림) | 1..3(다시 낸 번째)."""
+    m = NOTICE.fullmatch(notice_path or '')
+    if not m:
+        return None
+    return int(m.group(1)) if m.group(1) else 0
+
+
+def notice_of(result_path, n):
+    base = result_path[:-len('.json')]
+    return f'{base}.notice.json' if n == 0 else f'{base}.notice.r{n}.json'
+
+
+def get_resend(repo, entries, out, run=subprocess.run):
+    """plan 이 고른 다시 내기 목록 → out/<i>.jev.json(시도 결과)·out/list.json. 꼴이 아닌 항목은 버린다."""
+    os.makedirs(out, exist_ok=True)
+    keep = []
+    for e in entries if isinstance(entries, list) else []:
+        if not isinstance(e, dict) or not RESULT.fullmatch(e.get('result') or ''):
+            continue
+        n = chain_index(e.get('notice'))
+        if n is None or notice_of(e['result'], n) != e['notice']:
+            continue
+        data = get_raw(repo, e['result'], BRANCH, run)
+        if data is None:
+            continue
+        with open(os.path.join(out, f'{len(keep)}.jev.json'), 'wb') as fh:
+            fh.write(data)
+        pid = e.get('prev_id') if isinstance(e.get('prev_id'), str) else None
+        ph = e.get('prev_http') if type(e.get('prev_http')) is int else None
+        keep.append({'result': e['result'], 'notice': e['notice'], 'n': n, 'prev_id': pid, 'prev_http': ph})
+    with open(os.path.join(out, 'list.json'), 'w', encoding='utf-8') as fh:
+        json.dump(keep, fh)
+    return keep
+
+
+def put_notice(repo, path, data, run=subprocess.run):
+    """알림 기록 하나를 jev-results 에 — 덮지 않는다(있으면 GhError). 꼴 검사는 호출자가."""
+    if not NOTICE.fullmatch(path):
+        raise GhError(f'not a notice path: {path}')
+    if not branch_exists(repo, run):
+        raise GhError('jev-results branch is missing')
+    post_json(f'repos/{repo}/contents/{path}',
+              {'message': f'jev notice {path}', 'content': base64.b64encode(data).decode('ascii'), 'branch': BRANCH},
+              run, method='PUT')
+
+
+def _notice_ok(data):
+    import jev_notify
+    try:
+        return jev_notify.validate_notice(json.loads(data.decode('utf-8')))
+    except ValueError:
+        return False
+
+
+def main_notice(a, run):
+    """put-notice(이번 시도의 첫 알림) · get-resend · put-notices(다시 낸 것들)."""
+    if a.cmd == 'put-notice':
+        if not jev_bind.RID.fullmatch(a.rid or '') or not jev_bind.SHA.fullmatch(a.sha or '') \
+                or not re.fullmatch(r'[1-4]', a.attempt or ''):
+            return 2
+        if not os.path.exists(a.file):
+            print('jev_gh: no notice file — nothing recorded')
+            return 1
+        with open(a.file, 'rb') as fh:
+            data = fh.read()
+        if not _notice_ok(data):
+            print('jev_gh: notice file is not a notice record')
+            return 1
+        path = notice_of(jev_bind.result_path(a.rid, a.sha, int(a.attempt)), 0)
+        put_notice(a.repo, path, data, run)
+        print(f'jev_gh: wrote {path} on {BRANCH}')
+        return 0
+    if a.cmd == 'get-resend':
+        try:
+            entries = json.loads(a.list or '[]')
+        except ValueError:
+            return 2
+        got = get_resend(a.repo, entries, a.out, run)
+        print(f'jev_gh: {len(got)} notice(s) to send again')
+        return 0
+    # put-notices
+    with open(os.path.join(a.out, 'list.json'), encoding='utf-8') as fh:
+        entries = json.load(fh)
+    bad = 0
+    for i, e in enumerate(entries):
+        f = os.path.join(a.out, f'{i}.notice.json')
+        if not os.path.exists(f):
+            continue
+        with open(f, 'rb') as fh:
+            data = fh.read()
+        if not _notice_ok(data) or notice_of(e['result'], e['n']) != e['notice']:
+            bad += 1
+            continue
+        try:
+            put_notice(a.repo, e['notice'], data, run)
+            print(f'jev_gh: wrote {e["notice"]} on {BRANCH}')
+        except GhError as err:
+            print(f'jev_gh: {err}')
+            bad += 1
+    return 1 if bad else 0
+
+
 def main(argv=None, run=subprocess.run):
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('absent', 'fetch', 'put'))
+    ap.add_argument('cmd', choices=('absent', 'fetch', 'put', 'put-notice', 'get-resend', 'put-notices'))
     ap.add_argument('--repo', required=True)
-    ap.add_argument('--rid', required=True)
-    ap.add_argument('--sha', required=True)
+    ap.add_argument('--rid', default='')
+    ap.add_argument('--sha', default='')
     ap.add_argument('--attempt', default=None)
     ap.add_argument('--out', default=None)
     ap.add_argument('--file', default=None)
+    ap.add_argument('--list', default=None)
     a = ap.parse_args(argv)
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', a.repo):
+        print('jev_gh: bad inputs')
+        return 2
+    if a.cmd in ('put-notice', 'get-resend', 'put-notices'):
+        try:
+            return main_notice(a, run)
+        except (GhError, OSError, ValueError, KeyError, TypeError) as e:
+            print(f'jev_gh: {type(e).__name__}: {e}')
+            return 1
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', a.repo) or not jev_bind.RID.fullmatch(a.rid) \
             or not jev_bind.SHA.fullmatch(a.sha):
         print('jev_gh: bad inputs')

@@ -1,15 +1,18 @@
 name: jev-binding
-# Jev 숫자 대상 대조 — 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는 대상이 같은지 Jev 에 묻는다.
-# 참고용이다: 발행을 막지도 기다리게 하지도 않는다.
-# - **dispatch 로만 뜬다.** 발행 전 검토(prepub-review)가 끝날 때마다 뜨는 트리거는 두지 않는다 — 월 상한을 넘긴
-#   뒤에도 검토가 끝날 때마다 plan 작업이 Actions 분을 쓰지 않게(codex 구현 2회 #6). 띄우는 쪽은 맥 알림
-#   (공개 레포 scripts/review/jev_digest.py 의 jev_dispatch_step — 사용자의 gh)이고, 띄우기 전에 이번 달 실행 수를 센다(50 미만일 때만).
-#   plan 작업의 같은 검사는 두 번째 문이다.
-# - 이 파일은 main 에만 있고 main 의 파일로 돈다(push 트리거는 쓰지 않는다).
+# Jev 숫자 대상 대조 — 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는 대상이 같은지 Jev 에 묻고, 결과를 알림 서버에
+# 한 통 낸다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다. 맥은 아무것도 하지 않는다(설계 v7 — 2026-11-22).
+# - 발행 전 검토(prepub-review)가 끝날 때마다 + 손 재실행. 이 파일은 main 에만 있고 main 의 파일로 돈다.
+# - 월 상한: plan 이 이번 달 실행 수를 세어 상한째 실행에서 이 워크플로를 끈다(꺼지면 workflow_run 으로도 안 뜬다).
+#   매달 1일 jev-monthly.yml 이 다시 켠다. 실행 하나의 최악 = plan 1 + ask 8 + notices 2 = 11분 → 49번 ≤ 540분.
+# - 재실행(run_attempt != 1)은 아무것도 하지 않는다 — 실패한 작업만 다시 돌려 상한 밖에서 Jev·알림이 나가지 않게.
 # - 공개 레포의 코드는 받지도 돌리지도 않는다. 초안은 이 레포 drafts 가지의 자료로만, 커밋을 고정해 읽는다.
-# - 열쇠(TYPESAFE_API_KEY)는 작업 ask 의 「ask Jev」 한 단계 env 에만. 그 단계에는 GitHub 토큰이 없다.
-# - 결과는 jev-results 가지에만 쓴다(main 에 쓰지 않는다 — review.yml 의 결과 push 와 부딪치지 않게). 덮지 않는다.
+# - 열쇠: TYPESAFE_API_KEY 는 「ask Jev」 단계에만, JEV_SUBMIT_KEY·ALERTS_WORKER_URL 은 「notify」 단계에만.
+#   열쇠가 있는 단계에는 GitHub 토큰이 없다.
+# - 결과·알림 기록은 jev-results 가지에만 쓴다(main 에 쓰지 않는다). 덮지 않는다.
 on:
+  workflow_run:
+    workflows: [prepub-review]
+    types: [completed]
   workflow_dispatch:
     inputs:
       request_id:
@@ -24,15 +27,17 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
+    if: github.run_attempt == 1
     runs-on: ubuntu-latest
-    # 실행 하나의 최악 = plan 1분 + ask 8분(한 실행 한 쌍) = 9분. 월 60 실행 = 540분(bin/jev_plan.py RUN_CAP).
     timeout-minutes: 1
     permissions:
       contents: read
-      actions: read
+      actions: write
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
+      resend: ${{ steps.plan.outputs.resend }}
+      cap: ${{ steps.plan.outputs.cap }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,14 +47,16 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
         run: |
-          python3 bin/jev_plan.py --rid "$RID" --sha "$SHA" --results results \
-            --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --github-output "$GITHUB_OUTPUT"
+          python3 bin/jev_plan.py --event "$EVENT" --rid "$RID" --sha "$SHA" --results results \
+            --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --github-output "$GITHUB_OUTPUT"
   ask:
     needs: plan
-    if: needs.plan.outputs.count != '' && needs.plan.outputs.count != '0'
+    if: github.run_attempt == 1 && needs.plan.outputs.count != '' && needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -59,6 +66,11 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
+      - name: stop on a re-run
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          [ "$ATTEMPT" = "1" ] || { echo "re-run — nothing to do"; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -93,3 +105,48 @@ jobs:
         run: |
           python3 bin/jev_gh.py put --repo "$GITHUB_REPOSITORY" --rid "$RID" --sha "$SHA" --attempt "$K" \
             --file "$RUNNER_TEMP/result.jev.json"
+      - name: notify
+        env:
+          JEV_SUBMIT_KEY: ${{ secrets.JEV_SUBMIT_KEY }}
+          ALERTS_WORKER_URL: ${{ secrets.ALERTS_WORKER_URL }}
+        run: |
+          python3 bin/jev_notify.py attempt --result "$RUNNER_TEMP/result.jev.json" --out "$RUNNER_TEMP/notice.json"
+      - name: record the notice (never overwrite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RID: ${{ matrix.rid }}
+          SHA: ${{ matrix.sha }}
+          K: ${{ matrix.k }}
+        run: |
+          python3 bin/jev_gh.py put-notice --repo "$GITHUB_REPOSITORY" --rid "$RID" --sha "$SHA" --attempt "$K" \
+            --file "$RUNNER_TEMP/notice.json"
+  notices:
+    needs: plan
+    if: github.run_attempt == 1 && ((needs.plan.outputs.resend != '' && needs.plan.outputs.resend != '[]') || needs.plan.outputs.cap == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: fetch the results to send again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESEND: ${{ needs.plan.outputs.resend }}
+        run: |
+          python3 bin/jev_gh.py get-resend --repo "$GITHUB_REPOSITORY" --list "$RESEND" --out "$RUNNER_TEMP/resend"
+      - name: notify
+        env:
+          JEV_SUBMIT_KEY: ${{ secrets.JEV_SUBMIT_KEY }}
+          ALERTS_WORKER_URL: ${{ secrets.ALERTS_WORKER_URL }}
+          CAP: ${{ needs.plan.outputs.cap }}
+        run: |
+          python3 bin/jev_notify.py batch --dir "$RUNNER_TEMP/resend" --cap "$CAP"
+      - name: record the notices (never overwrite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 bin/jev_gh.py put-notices --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/resend"

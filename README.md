@@ -9,11 +9,13 @@
 - 재로그인: 맥에서 `D=$(mktemp -d); CODEX_HOME=$D codex login --device-auth` →
   `base64 -i $D/auth.json | gh secret set CODEX_AUTH_JSON_B64 -R fdo2a/review-runner; rm -rf $D`.
 - 설계·이력: 공개 레포 `../plan.md` 「2026-11-07 — 발행 전 codex 검토」(로컬), spec 은 공개 레포 docs.
-- Jev 숫자 대상 대조(`.github/workflows/jev.yml`, `bin/jev_*.py`): 초안의 `data-ref` 이름표마다
-  문장이 말하는 대상과 칸이 같은지 Jev 에 묻는다(참고용, 발행과 무관). **dispatch 로만 뜬다** — 맥 알림이 발행된
-  US 일간의 (요청, 초안) 쌍을 하루 한 번 띄우고, 띄우기 전에 이번 달 실행 수가 50(맥 쪽 `JEV_AUTO_CAP`)이면
-  띄우지 않는다. 러너 plan 은 61번째 실행부터 거부한다(`RUN_CAP` 60, 최악 540분) — 그 사이 10번은 손 실행 몫이다. 손으로 띄우려면 `gh workflow run jev.yml -R fdo2a/review-runner -f request_id=… -f draft_sha=…`
-  (main 의 `results/<rid>.json` 에 있는 쌍만, 61번째부터는 plan 이 거부 — 그 plan 1분은 사람 몫이다). 결과는 `jev-results` 가지
-  `results/<rid>.<draft_sha 앞 12>.a<k>.jev.json`(덮지 않음). 비밀값 `TYPESAFE_API_KEY` 는 그 작업의 한 단계에만.
-  칸 설명 표 `bin/field_desc.json` 이나 묻는 문구를 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을 덧붙이고
-  `current` 를 옮긴다(시험이 강제).
+- Jev 숫자 대상 대조(`.github/workflows/jev.yml`, `bin/jev_*.py`, 설계 v7 — 맥 없이 클라우드): 발행 전 검토가
+  끝날 때마다(손 재실행은 dispatch) 초안의 `data-ref` 이름표마다 문장이 말하는 대상과 칸이 같은지 Jev 에 묻고,
+  결과를 알림 서버(`ALERTS_WORKER_URL`/digest, `kind: jev-list`)에 한 통 낸다(참고용, 발행과 무관).
+  결과 `jev-results` 가지 `results/<rid>.<draft_sha 앞 12>.a<k>.jev.json`, 알림 기록 `….jev.notice.json`
+  (다시 낸 것은 `.notice.r1-r3.json`) — 덮지 않음. 못 낸 알림은 다음 실행의 plan 이 한 번에 2통까지 다시 낸다.
+  월 상한: 이번 달 실행 수가 `RUN_CAP`(49, 실행당 최악 11분 → 540분 이하)에 닿으면 plan 이 jev.yml 을 끄고
+  상한 안내를 한 통 낸다. 매달 1일 00:05 UTC `jev-monthly.yml` 이 다시 켠다. 재실행(run_attempt ≠ 1)은 아무것도 안 한다.
+  비밀값: `TYPESAFE_API_KEY`(「ask Jev」 단계만), `JEV_SUBMIT_KEY`·`ALERTS_WORKER_URL`(「notify」 단계만).
+  칸 설명 표 `bin/field_desc.json`·묻는 문구·표식 읽기 판을 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을
+  덧붙이고 `current` 를 옮긴다(시험이 강제).

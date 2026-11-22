@@ -136,7 +136,8 @@ def test_round_trip_bind_put_plan(tmp_path):
     res.mkdir()
     (res / f'{RID}.json').write_text(json.dumps({'request_id': RID, 'draft_sha': SHA, 'status': 'reviewed'}))
     out = tmp_path / 'gho'
-    argv = ['--rid', RID, '--sha', SHA, '--results', str(res), '--repo', REPO, '--github-output', str(out)]
+    argv = ['--event', 'workflow_dispatch', '--rid', RID, '--sha', SHA, '--results', str(res), '--repo', REPO,
+            '--github-output', str(out)]
     assert P.main(argv, run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 0
     assert '"k":2' in out.read_text() and 'count=1' in out.read_text()
     # ok 결과가 들어가면 더 잡지 않는다
@@ -152,3 +153,70 @@ def test_round_trip_bind_put_plan(tmp_path):
     out.unlink()
     assert P.main(argv, run=gh, today=dt.date(2026, 11, 25), log=lambda *_: None) == 1      # 거부
     assert not out.exists()
+
+
+# ── 알림 기록(v7 §2) ────────────────────────────────────────────────────
+
+def _notice_file(tmp, name='n.json', outcome='accepted'):
+    f = tmp / name
+    f.write_text(json.dumps({'id': '2026-11-25:jev-list:20261124-cccccccccccc-a1', 'sha256': '1' * 64,
+                             'outcome': outcome, 'http': 202, 'at': '2026-11-24T23:30:00Z'}))
+    return f
+
+
+def test_put_notice_writes_next_to_the_result_and_never_overwrites(tmp_path):
+    gh = FakeGH()
+    f = _notice_file(tmp_path)
+    args = ('put-notice', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '1', '--file', str(f))
+    assert g(gh, *args) == 0
+    path = G.notice_of(PATH, 0)
+    assert path == PATH[:-5] + '.notice.json' and gh.files[path] == f.read_bytes()
+    assert gh.commits[0] == f'jev notice {path}'
+    first = gh.files[path]
+    f2 = _notice_file(tmp_path, 'n2.json', outcome='failed')
+    assert g(gh, 'put-notice', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '1', '--file', str(f2)) == 1
+    assert gh.files[path] == first
+
+
+def test_put_notice_rejects_a_non_notice_and_a_missing_file(tmp_path):
+    gh = FakeGH()
+    bad = tmp_path / 'b.json'
+    bad.write_text(json.dumps({'id': 'x', 'outcome': 'accepted'}))
+    for f in (bad, tmp_path / 'missing.json'):
+        assert g(gh, 'put-notice', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '1', '--file', str(f)) == 1
+    assert gh.files == {}
+
+
+def test_notice_paths_and_bounds():
+    assert [G.notice_of(PATH, n) for n in range(4)] == [PATH[:-5] + s for s in
+                                                         ('.notice.json', '.notice.r1.json', '.notice.r2.json',
+                                                          '.notice.r3.json')]
+    assert [G.chain_index(G.notice_of(PATH, n)) for n in range(4)] == [0, 1, 2, 3]
+    assert G.chain_index(PATH[:-5] + '.notice.r4.json') is None and G.chain_index(PATH) is None
+    import jev_plan as P
+    assert P.notice_chain(PATH) == [G.notice_of(PATH, n) for n in range(4)] and P.RESEND_MAX == 3
+
+
+def test_resend_round_trip_writes_new_files_only(tmp_path):
+    import jev_notify as N
+    gh = FakeGH()
+    f = result_file(tmp_path, gh)
+    assert g(gh, 'put', '--repo', REPO, '--rid', RID, '--sha', SHA, '--attempt', '1', '--file', str(f)) == 0
+    gh.files[G.notice_of(PATH, 0)] = _notice_file(tmp_path, outcome='failed').read_bytes()
+    entries = [{'result': PATH, 'notice': G.notice_of(PATH, 1), 'prev_id': None, 'prev_http': 0},
+               {'result': PATH, 'notice': PATH[:-5] + '.notice.r9.json'},
+               {'result': 'results/../x.jev.json', 'notice': 'x'}]
+    out = tmp_path / 'resend'
+    assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(entries), '--out', str(out)) == 0
+    lst = json.loads((out / 'list.json').read_text())
+    assert [e['notice'] for e in lst] == [G.notice_of(PATH, 1)] and lst[0]['n'] == 1
+    calls = []
+    env = {'JEV_SUBMIT_KEY': 'k' * 40, 'ALERTS_WORKER_URL': 'https://a.example'}
+    assert N.main(['batch', '--dir', str(out)], env=env, post=lambda u, b, k: calls.append(b) or 202,
+                  sleep=lambda s: None, log=lambda *_: None, clock=lambda: 0.0) == 0
+    before = dict(gh.files)
+    assert g(gh, 'put-notices', '--repo', REPO, '--out', str(out)) == 0
+    assert set(gh.files) - set(before) == {G.notice_of(PATH, 1)}
+    assert all(gh.files[k] == v for k, v in before.items())       # 앞 기록은 그대로
+    # 같은 목록으로 다시 쓰면 거절(덮지 않음)
+    assert g(gh, 'put-notices', '--repo', REPO, '--out', str(out)) == 1

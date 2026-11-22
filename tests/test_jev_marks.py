@@ -85,3 +85,15 @@ def test_marks_sha_is_over_n_ref_shown():
 def test_script_and_style_text_is_ignored_and_sentinels_stripped():
     (m,) = M.read_marks('<p>ab <span data-ref="md:x.y">1</span><script>var x="【";</script></p>')
     assert m['context'] == 'ab 【1】'
+
+
+# ── 꼬리표는 정해진 목록만(codex 구현 5회 #9, v7 §5-9) ────────────────────
+
+def test_suffixes_only_from_the_list():
+    ok = ['md:x.y', 'md:x.y|abs', 'md:x.y|lvl', 'md:x.y|abs|lvl']
+    bad = ['md:x.y|bogus', 'md:x.y|', 'md:x.y||abs', 'md:x.y|lvl|abs', 'md:x.y|abs|abs', 'md:x.y|ABS',
+           'md:x.y|abs|lvl|abs', 'md:x.y|abs|']
+    html = '<p>' + ''.join(f'<span data-ref="{r}">1</span> ' for r in ok + bad) + '</p>'
+    ms = M.read_marks(html)
+    assert [m['bad'] for m in ms] == [''] * len(ok) + ['ref'] * len(bad)
+    assert all(M.ref_ok(r) for r in ok) and not any(M.ref_ok(r) for r in bad)

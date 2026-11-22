@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 from jev_fakes import REPO, FakeGH  # noqa: E402
 import jev_bind as B  # noqa: E402
+import jev_gh  # noqa: E402
 import jev_plan as P  # noqa: E402
 
 TODAY = dt.date(2026, 12, 10)
@@ -26,11 +27,20 @@ def results(tmp, rows):
 def attempt(gh, rid, sha, k, status):
     path = B.result_path(rid, sha, k)
     gh.files[path] = json.dumps({'rid': rid, 'draft_sha': sha, 'attempt': k, 'status': status}).encode()
-    gh.commits.insert(0, f'jev result {path}')
+    return path
 
 
-def plan(gh, rid='', sha='', res=None, today=TODAY, out=None, logs=None, run_id=None):
-    argv = ['--rid', rid, '--sha', sha, '--results', res or '/nonexistent', '--repo', REPO]
+def notice_rec(gh, result_path, n, outcome, http=202, mid=None):
+    path = jev_gh.notice_of(result_path, n)
+    gh.files[path] = json.dumps({'id': mid or '2026-12-10:jev-list:20261201-aaaaaaaaaaaa-a1', 'sha256': '0' * 64,
+                                 'outcome': outcome, 'http': http, 'at': '2026-12-10T00:00:00Z'}).encode()
+    return path
+
+
+def run_plan(gh, event='workflow_run', rid='', sha='', res=None, today=TODAY, out=None, run_id=None, attempt_no='1',
+             logs=None):
+    argv = ['--event', event, '--rid', rid, '--sha', sha, '--results', res or '/nonexistent', '--repo', REPO,
+            '--run-attempt', attempt_no]
     if out:
         argv += ['--github-output', str(out)]
     if run_id is not None:
@@ -38,172 +48,144 @@ def plan(gh, rid='', sha='', res=None, today=TODAY, out=None, logs=None, run_id=
     return P.main(argv, run=gh, today=today, log=(logs.append if logs is not None else (lambda *_: None)))
 
 
-def planned(tmp, gh, rid=R1, sha=SHA1, **kw):
+def planned(tmp, gh, **kw):
     out = tmp / 'gho'
     if out.exists():
         out.unlink()
-    if 'res' not in kw:
-        kw['res'] = results(tmp, [(rid, sha)])
-    code = plan(gh, rid=rid, sha=sha, out=out, **kw)
+    code = run_plan(gh, out=out, **kw)
     if code:
-        assert not out.exists()                     # 거부하면 아무것도 내지 않는다
+        assert not out.exists()
         return code, None
     lines = dict(l.split('=', 1) for l in out.read_text().splitlines())
     m = json.loads(lines['matrix'])['include']
-    assert int(lines['count']) == len(m) == 1
-    return code, m
+    assert int(lines['count']) == len(m) <= P.MAX_PAIRS
+    return code, {'pairs': m, 'resend': json.loads(lines['resend']), 'cap': lines['cap']}
 
 
-# ── 대상(dispatch 로만 뜬다 — codex 구현 2회 #6) ─────────────────────────────
+# ── workflow_run 훑기 ───────────────────────────────────────────────────
 
-def test_first_run_without_branch(tmp_path):
+def test_scan_plans_the_oldest_one(tmp_path):
     gh = FakeGH(branch=False)
-    code, m = planned(tmp_path, gh)
-    assert code == 0 and m == [{'rid': R1, 'sha': SHA1, 'k': 1}]
+    res = results(tmp_path, [(R3, SHA3), (R1, SHA1), (R2, SHA2)])
+    code, o = planned(tmp_path, gh, res=res)
+    assert code == 0 and o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}] and o['cap'] == '0'
 
 
-def test_only_a_reviewed_pair_on_main_is_asked(tmp_path):
+def test_scan_filters_prefix_sha_and_start_date(tmp_path):
     gh = FakeGH()
-    res = results(tmp_path, [(R1, SHA1)])
-    assert planned(tmp_path, gh, rid=R1, sha=SHA2, res=res)[0] == 1          # 같은 요청, 다른 초안
-    assert planned(tmp_path, gh, rid=R2, sha=SHA1, res=res)[0] == 1          # 검토 결과가 없는 요청
-    assert planned(tmp_path, gh, res='/nonexistent')[0] == 1
-    (tmp_path / 'results' / f'{R2}.json').write_text('{not json')
-    assert planned(tmp_path, gh, rid=R2, sha=SHA2, res=res)[0] == 1
-    (tmp_path / 'results' / f'{R2}.json').write_text(json.dumps([R2, SHA2]))
-    assert planned(tmp_path, gh, rid=R2, sha=SHA2, res=res)[0] == 1
-    assert gh.calls == []                                                    # 거부는 아무것도 읽기 전에
-    assert planned(tmp_path, gh, res=res) == (0, [{'rid': R1, 'sha': SHA1, 'k': 1}])
+    rows = [('kr-2026-12-01-111111111111', SHA1), ('us-2026-12-01-444444444444', 'short'),
+            ('us-2026-11-20-555555555555', SHA1), (R2, SHA2)]
+    res = results(tmp_path, rows)
+    (tmp_path / 'results' / 'junk.json').write_text('{not json')
+    _c, o = planned(tmp_path, gh, res=res)
+    assert o['pairs'] == [{'rid': R2, 'sha': SHA2, 'k': 1}]
 
 
 def test_age_rule_utc_30_days(tmp_path):
-    gh = FakeGH()
-    assert planned(tmp_path, gh, today=dt.date(2026, 12, 31))[0] == 0         # 30일 — 아직 대상
-    assert planned(tmp_path, gh, today=dt.date(2027, 1, 1))[0] == 1           # 31일 — 대상 아님
+    res = results(tmp_path, [(R1, SHA1)])
+    _c, o = planned(tmp_path, FakeGH(), res=res, today=dt.date(2026, 12, 31))
+    assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}]
+    _c, o = planned(tmp_path, FakeGH(), res=res, today=dt.date(2027, 1, 1))
+    assert o['pairs'] == []
 
 
 @pytest.mark.parametrize('history,want', [
-    ([], 1),
-    (['partial'], 2),
-    (['failed'], 2),
-    (['no_key'], 2),
-    (['bad_input'], 2),                            # 손으로 다시 띄울 수 있다(자동으로 띄울지는 띄우는 쪽이 정한다)
-    (['ok'], None),
-    (['partial', 'ok', 'failed'], None),          # ok 가 하나라도 있으면 끝
-    (['partial', 'partial', 'partial'], 4),
-    (['partial', 'partial', 'partial', 'failed'], None),     # 4번 다 씀
+    ([], 1), (['partial'], 2), (['failed'], 2), (['no_key'], 2), (['bad_input'], None), (['ok'], None),
+    (['partial', 'ok', 'failed'], None), (['partial'] * 3, 4), (['partial'] * 3 + ['failed'], None),
+    (['failed', 'bad_input'], None),
 ])
-def test_attempt_rule(tmp_path, history, want):
+def test_attempt_rule_auto(tmp_path, history, want):
     gh = FakeGH()
     for k, st in enumerate(history, 1):
         attempt(gh, R1, SHA1, k, st)
-    code, m = planned(tmp_path, gh)
-    assert (code, m) == ((1, None) if want is None else (0, [{'rid': R1, 'sha': SHA1, 'k': want}]))
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] == ([] if want is None else [{'rid': R1, 'sha': SHA1, 'k': want}])
 
 
-def test_attempt_k_is_smallest_missing(tmp_path):
+def test_unreadable_attempt_skips_the_pair(tmp_path):
     gh = FakeGH()
-    attempt(gh, R1, SHA1, 1, 'failed')
-    attempt(gh, R1, SHA1, 3, 'failed')
-    _c, m = planned(tmp_path, gh)
-    assert m == [{'rid': R1, 'sha': SHA1, 'k': 2}]
-
-
-def test_other_draft_of_same_rid_is_its_own_pair(tmp_path):
-    gh = FakeGH()
-    attempt(gh, R1, SHA2, 1, 'ok')
-    _c, m = planned(tmp_path, gh)
-    assert m == [{'rid': R1, 'sha': SHA1, 'k': 1}]
-
-
-def test_unreadable_or_mismatched_attempt_refuses(tmp_path):
-    gh = FakeGH()
-    attempt(gh, R1, SHA1, 1, 'failed')
     gh.files[B.result_path(R1, SHA1, 1)] = json.dumps({'rid': R1, 'draft_sha': 'e' * 40, 'attempt': 1,
                                                        'status': 'failed'}).encode()
-    assert planned(tmp_path, gh)[0] == 1
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1), (R2, SHA2)]))
+    assert o['pairs'] == [{'rid': R2, 'sha': SHA2, 'k': 1}]
 
 
 def test_listing_failure_fails_closed(tmp_path):
-    for prefix, err in ((f'repos/{REPO}/git/trees', 'gh: Server Error (HTTP 500)'),
-                        (f'repos/{REPO}/actions/workflows', 'gh: Server Error (HTTP 502)'),
-                        (f'repos/{REPO}/branches', 'gh: Server Error (HTTP 502)')):
+    res = results(tmp_path, [(R1, SHA1)])
+    for pre in ('git/trees', 'actions/workflows', 'branches'):
         gh = FakeGH()
-        gh.fail[prefix] = (1, err)
-        assert planned(tmp_path, gh)[0] == 1
+        gh.fail[f'repos/{REPO}/{pre}'] = (1, 'gh: Server Error (HTTP 500)')
+        assert run_plan(gh, res=res) == 1, pre
     gh = FakeGH()
     gh.truncated = True
-    assert planned(tmp_path, gh)[0] == 1
+    assert run_plan(gh, res=res) == 1
 
 
-# ── 월 실행 상한(codex 구현 1회 #6 — 결과 커밋이 아니라 Actions 실행 수) ─────────────
+# ── dispatch ────────────────────────────────────────────────────────────
+
+def test_dispatch_ok_only_for_a_reviewed_pair(tmp_path):
+    res = results(tmp_path, [(R1, SHA1)])
+    _c, o = planned(tmp_path, FakeGH(branch=False), event='workflow_dispatch', rid=R1, sha=SHA1, res=res)
+    assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}]
+    assert run_plan(FakeGH(), event='workflow_dispatch', rid=R1, sha=SHA2, res=res) == 1
+
+
+def test_dispatch_after_bad_input_and_before_start_is_allowed(tmp_path):
+    gh = FakeGH()
+    attempt(gh, R1, SHA1, 1, 'bad_input')
+    _c, o = planned(tmp_path, gh, event='workflow_dispatch', rid=R1, sha=SHA1, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 2}]
+    old = 'us-2026-11-20-111111111111'
+    _c, o = planned(tmp_path, FakeGH(), event='workflow_dispatch', rid=old, sha=SHA1,
+                    res=results(tmp_path, [(old, SHA1)]), today=dt.date(2026, 11, 22))
+    assert o['pairs'] == [{'rid': old, 'sha': SHA1, 'k': 1}]
+
+
+@pytest.mark.parametrize('rid,sha', [
+    ('us-2026-12-01-11111111111', SHA1), ('US-2026-12-01-111111111111', SHA1),
+    ('us-2026-12-01-111111111111\n', SHA1), ('us-2026-12-01-111111111111', 'A' * 40),
+    ('kr-2026-12-01-111111111111', SHA1), ('us-2026-10-01-111111111111', SHA1),
+    ('us-2026-13-45-111111111111', SHA1), ('', ''),
+])
+def test_dispatch_refused(tmp_path, rid, sha):
+    assert run_plan(FakeGH(), event='workflow_dispatch', rid=rid, sha=sha,
+                    res=results(tmp_path, [(R1, SHA1)])) == 1
+
+
+@pytest.mark.parametrize('history', [['ok'], ['failed'] * 4])
+def test_dispatch_refused_when_done(tmp_path, history):
+    gh = FakeGH()
+    for k, st in enumerate(history, 1):
+        attempt(gh, R1, SHA1, k, st)
+    assert run_plan(gh, event='workflow_dispatch', rid=R1, sha=SHA1, res=results(tmp_path, [(R1, SHA1)])) == 1
+
+
+def test_dispatch_regex_matches_review_yml():
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, '..', '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
+        text = fh.read()
+    assert P.DISPATCH_RID.pattern in text and P.DISPATCH_SHA.pattern in text
+
+
+def test_unknown_event_refused():
+    assert run_plan(FakeGH(), event='push') == 1
+
+
+# ── 재실행 막기(v7 §1) ─────────────────────────────────────────────────
+
+@pytest.mark.parametrize('n', ['2', '3', '', 'x'])
+def test_rerun_does_nothing(tmp_path, n):
+    gh = FakeGH()
+    out = tmp_path / 'gho'
+    assert run_plan(gh, res=results(tmp_path, [(R1, SHA1)]), out=out, attempt_no=n) == 0
+    assert 'count=0' in out.read_text() and 'resend=[]' in out.read_text() and 'cap=0' in out.read_text()
+    assert gh.calls == []
+
+
+# ── 월 상한과 끄기(v7 §1) ───────────────────────────────────────────────
 
 def _runs(gh, n, start=1000):
     gh.runs.extend(range(start, start + n))
-
-
-def test_cap_counts_runs_not_result_files(tmp_path):
-    gh = FakeGH()                                   # 결과 파일은 하나도 없다(쓰기가 실패했거나 plan 만 돈 실행)
-    _runs(gh, P.RUN_CAP)
-    logs = []
-    assert planned(tmp_path, gh, logs=logs)[0] == 1 and gh.files == {}
-    assert any('monthly run cap reached' in l for l in logs)
-
-
-def test_cap_allows_the_last_run(tmp_path):
-    gh = FakeGH()
-    _runs(gh, P.RUN_CAP - 1)
-    assert planned(tmp_path, gh) == (0, [{'rid': R1, 'sha': SHA1, 'k': 1}])
-
-
-def test_current_run_is_not_counted_twice(tmp_path):
-    gh = FakeGH()
-    _runs(gh, P.RUN_CAP - 1)
-    gh.runs.append(77)                              # 지금 이 실행도 목록에 있다
-    assert planned(tmp_path, gh, run_id=77)[0] == 0
-    assert planned(tmp_path, gh, run_id=78)[0] == 1
-
-
-def test_runs_are_paginated(tmp_path):
-    gh = FakeGH()
-    _runs(gh, 250)
-    assert jev_gh_month_runs(gh) == 250
-    pages = [int(q['page']) for q in gh.run_queries]
-    assert pages == [1, 2, 3] and all(q['per_page'] == '100' for q in gh.run_queries)
-    assert all(q['created'] == '%3E%3D2026-12-01' for q in gh.run_queries)
-
-
-def test_run_listing_failure_plans_nothing(tmp_path):
-    gh = FakeGH()
-    gh.fail[f'repos/{REPO}/actions/'] = (1, 'gh: Server Error (HTTP 500)')
-    assert planned(tmp_path, gh)[0] == 1
-    gh = FakeGH()
-    gh.fail[f'repos/{REPO}/actions/'] = (1, 'gh: Not Found (HTTP 404)')     # 404 도 닫힌 쪽
-    assert planned(tmp_path, gh)[0] == 1
-
-
-def test_inconsistent_listing_fails_closed(tmp_path):
-    class Short(FakeGH):
-        def __call__(self, cmd, **kw):
-            r = super().__call__(cmd, **kw)
-            if 'actions/workflows' in cmd[-1]:
-                d = json.loads(r.stdout)
-                d['total_count'] = 'many'
-                r = self._json(d)
-            return r
-    gh = Short()
-    _runs(gh, 3)
-    assert planned(tmp_path, gh)[0] == 1
-
-
-def test_failed_result_write_still_counts(tmp_path):
-    """시도가 결과를 못 쓰고 끝나도(같은 쌍을 다시 잡더라도) 실행 수는 늘어 상한에 닿는다."""
-    gh = FakeGH()
-    for i in range(P.RUN_CAP):
-        _c, m = planned(tmp_path, gh)
-        assert m == [{'rid': R1, 'sha': SHA1, 'k': 1}], i       # 결과가 없으니 같은 시도를 또 잡는다
-        gh.runs.append(5000 + i)                                  # 그 실행은 쓰기에 실패했다
-    assert planned(tmp_path, gh)[0] == 1
 
 
 def test_minutes_bound_is_explicit():
@@ -213,57 +195,151 @@ def test_minutes_bound_is_explicit():
         jobs = yaml.safe_load(fh)['jobs']
     assert jobs['plan']['timeout-minutes'] == P.PLAN_MINUTES
     assert jobs['ask']['timeout-minutes'] == P.ASK_MINUTES
-    per_run = P.PLAN_MINUTES + P.MAX_PAIRS * P.ASK_MINUTES
-    assert P.MAX_PAIRS == 1 and per_run == 9
-    assert P.RUN_CAP * per_run <= P.MINUTES_BUDGET == 540
+    assert jobs['notices']['timeout-minutes'] == P.NOTICE_MINUTES
+    per_run = P.PLAN_MINUTES + P.MAX_PAIRS * P.ASK_MINUTES + P.NOTICE_MINUTES
+    assert P.MAX_PAIRS == 1 and per_run == 11
+    assert P.RUN_CAP * per_run <= P.MINUTES_BUDGET == 540 and P.RUN_CAP == 49
+
+
+def test_below_cap_does_not_disable(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP - 2)
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] and o['cap'] == '0' and not gh.disabled
+
+
+def test_the_cap_run_asks_and_disables_and_announces(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP - 1)
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}] and o['cap'] == '1' and gh.disabled
+
+
+def test_over_the_cap_asks_nothing_and_disables_again(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP)
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] == [] and o['cap'] == '0' and gh.disabled          # 안내는 상한째 실행이 한 번만
+
+
+def test_over_the_cap_refuses_dispatch(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP + 3)
+    _c, o = planned(tmp_path, gh, event='workflow_dispatch', rid=R1, sha=SHA1, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['pairs'] == [] and gh.disabled
+
+
+def test_disable_failure_still_plans_within_cap_and_is_loud(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP - 1)
+    gh.fail[f'repos/{REPO}/actions/workflows/jev.yml/disable'] = (1, 'gh: Forbidden (HTTP 403)')
+    logs = []
+    out = tmp_path / 'gho'
+    assert run_plan(gh, res=results(tmp_path, [(R1, SHA1)]), out=out, logs=logs) == 0
+    assert any(str(x).startswith('::error::') for x in logs)
+
+
+def test_current_run_is_not_counted_twice(tmp_path):
+    gh = FakeGH()
+    _runs(gh, P.RUN_CAP - 2)
+    gh.runs.append(77)
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]), run_id=77)
+    assert o['cap'] == '0' and not gh.disabled
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]), run_id=78)
+    assert o['cap'] == '1' and gh.disabled
+
+
+def test_runs_are_paginated():
+    gh = FakeGH()
+    _runs(gh, 250)
+    assert jev_gh.month_runs(REPO, '2026-12-01', run=gh) == 250
+    assert [int(q['page']) for q in gh.run_queries] == [1, 2, 3]
+    assert all(q['created'] == '%3E%3D2026-12-01' for q in gh.run_queries)
+
+
+def test_failed_result_write_still_counts(tmp_path):
+    gh = FakeGH()
+    res = results(tmp_path, [(R1, SHA1)])
+    for i in range(P.RUN_CAP - 1):
+        _c, o = planned(tmp_path, gh, res=res)
+        assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}], i
+        gh.runs.append(5000 + i)
+    _c, o = planned(tmp_path, gh, res=res)
+    assert o['cap'] == '1' and gh.disabled
 
 
 def test_month_start_is_utc_first_day():
     assert P.month_start(dt.date(2026, 12, 31)) == '2026-12-01'
 
 
-def jev_gh_month_runs(gh):
-    import jev_gh
-    return jev_gh.month_runs(REPO, '2026-12-01', run=gh)
+# ── 알림 다시 내기(v7 §2) ──────────────────────────────────────────────
 
-
-# ── 입력 검사 ───────────────────────────────────────────────────────────
-
-def test_request_before_the_start_date_is_allowed_by_hand(tmp_path):
+def test_failed_notice_is_resent_with_the_next_name(tmp_path):
     gh = FakeGH()
-    rid = 'us-2026-11-20-111111111111'
-    _c, m = planned(tmp_path, gh, rid=rid, today=dt.date(2026, 11, 22))
-    assert m == [{'rid': rid, 'sha': SHA1, 'k': 1}]
+    r = attempt(gh, R1, SHA1, 1, 'ok')
+    notice_rec(gh, r, 0, 'failed', http=0)
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['resend'] == [{'result': r, 'notice': jev_gh.notice_of(r, 1),
+                            'prev_id': '2026-12-10:jev-list:20261201-aaaaaaaaaaaa-a1', 'prev_http': 0}]
+    assert gh.graphql_calls == 1
 
 
-@pytest.mark.parametrize('rid,sha', [
-    ('us-2026-12-01-11111111111', SHA1),            # 11자리
-    ('us-2026-12-01-11111111111G', SHA1),
-    ('US-2026-12-01-111111111111', SHA1),
-    ('us-2026-12-01-111111111111\n', SHA1),
-    ('us-2026-12-01-111111111111', 'A' * 40),
-    ('us-2026-12-01-111111111111', 'a' * 39),
-    ('us-2026-12-01-111111111111;rm', SHA1),
-    ('kr-2026-12-01-111111111111', SHA1),           # review.yml 꼴은 맞지만 us 만
-    ('jp-2026-12-01-111111111111', SHA1),
-    ('us-2026-10-01-111111111111', SHA1),           # 30일 넘음
-    ('us-2026-13-45-111111111111', SHA1),           # 없는 날짜
-    ('', ''),
-])
-def test_bad_input_refused(tmp_path, rid, sha):
+def test_result_without_any_notice_is_sent(tmp_path):
     gh = FakeGH()
-    assert plan(gh, rid=rid, sha=sha) == 1 and gh.calls == []
+    r = attempt(gh, R1, SHA1, 1, 'partial')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['resend'][0]['notice'] == jev_gh.notice_of(r, 0) and o['resend'][0]['prev_id'] is None
 
 
-def test_input_regex_matches_review_yml():
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, '..', '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
-        text = fh.read()
-    assert P.DISPATCH_RID.pattern in text and P.DISPATCH_SHA.pattern in text
+def test_accepted_anywhere_in_the_chain_stops_resending(tmp_path):
+    gh = FakeGH()
+    r = attempt(gh, R1, SHA1, 1, 'ok')
+    notice_rec(gh, r, 0, 'failed')
+    notice_rec(gh, r, 1, 'accepted')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['resend'] == []
 
 
-def test_no_automatic_scan_is_left():
-    """검토 결과를 훑어 스스로 대상을 고르는 길이 없다 — 띄운 쌍 하나만 본다."""
-    assert not hasattr(P, 'candidates') and not hasattr(P, 'AUTO_FROM')
-    with pytest.raises(SystemExit):
-        P.main(['--event', 'workflow_run', '--results', 'x', '--repo', REPO], run=FakeGH(), today=TODAY)
+def test_resends_stop_after_three(tmp_path):
+    gh = FakeGH()
+    r = attempt(gh, R1, SHA1, 1, 'ok')
+    for n in range(4):
+        notice_rec(gh, r, n, 'failed')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['resend'] == []
+
+
+def test_at_most_two_resends_per_run_oldest_first(tmp_path):
+    gh = FakeGH()
+    rs = [attempt(gh, rid, sha, 1, 'ok') for rid, sha in ((R3, SHA3), (R1, SHA1), (R2, SHA2))]
+    for r in rs:
+        notice_rec(gh, r, 0, 'failed')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert [x['result'] for x in o['resend']] == [rs[1], rs[2]]
+
+
+def test_each_attempt_has_its_own_chain(tmp_path):
+    gh = FakeGH()
+    r1 = attempt(gh, R1, SHA1, 1, 'partial')
+    r2 = attempt(gh, R1, SHA1, 2, 'ok')
+    notice_rec(gh, r1, 0, 'failed')
+    notice_rec(gh, r2, 0, 'accepted')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert [x['result'] for x in o['resend']] == [r1]          # a1 의 다름이 a2 접수로 묻히지 않는다
+
+
+def test_old_results_are_not_resent(tmp_path):
+    gh = FakeGH()
+    r = attempt(gh, R1, SHA1, 1, 'ok')
+    notice_rec(gh, r, 0, 'failed')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]), today=dt.date(2027, 1, 5))
+    assert o['resend'] == []
+
+
+def test_notice_read_failure_does_not_block_planning(tmp_path):
+    gh = FakeGH()
+    r = attempt(gh, R2, SHA2, 1, 'ok')
+    notice_rec(gh, r, 0, 'failed')
+    gh.fail['graphql'] = (1, 'gh: Server Error (HTTP 502)')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1)]))
+    assert o['resend'] == [] and o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}]

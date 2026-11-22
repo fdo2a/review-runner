@@ -484,3 +484,49 @@ def test_decode_rejects_duplicate_names_and_non_finite_numbers():
                 b'{not json', b'\xff\xfe'):
         with pytest.raises(B.JevError):
             B.decode(raw)
+
+
+# ── 음수 부호 확률(codex 구현 5회 #8, v7 §5-8) ─────────────────────────────
+
+class RawJev(FakeJev):
+    """응답을 바이트로 지어 실제 해독(`decode`)을 거친다."""
+
+    def __init__(self, probs_text):
+        super().__init__()
+        self.probs_text = probs_text
+
+    def __call__(self, body, key, timeout):
+        self.requests.append((body, key))
+        ans = ','.join(f'"{q}":{{"type":"choice","choice":"same","probabilities":{self.probs_text},'
+                       f'"confidence":0.9}}' for q in body['questions'])
+        return B.decode(f'{{"model":"{B.JEV_MODEL}","answers":{{{ans}}}}}'.encode())
+
+
+@pytest.mark.parametrize('probs', [
+    '{"same":1.0,"different":-0.0,"unclear":0.0}',
+    '{"same":1.0,"different":-1e-999,"unclear":0.0}',          # -0.0 으로 읽힌다
+    '{"same":1,"different":-0,"unclear":0}',
+    '{"same":1.0,"different":-0.0e5,"unclear":0.0}',
+])
+def test_negative_signed_probability_rejects_the_batch(tmp_path, probs):
+    jev = RawJev(probs)
+    _code, res, _ = run(tmp_path, jev=jev, post=_many(3))
+    assert len(jev.requests) == 2                                # 묶음째 한 번 다시
+    assert [it['choice'] for it in res['items']] == ['error'] * 3
+
+
+@pytest.mark.parametrize('probs', [
+    '{"same":1.0,"different":0.0,"unclear":0.0}',
+    '{"same":0.99998,"different":1e-05,"unclear":1E-5}',        # 지수의 - 는 부호가 아니다
+    '{"same":1,"different":0,"unclear":0}',
+])
+def test_plain_probabilities_still_pass(tmp_path, probs):
+    _code, res, _ = run(tmp_path, jev=RawJev(probs), post=_many(2))
+    assert [it['choice'] for it in res['items']] == ['same', 'same']
+    assert all(type(it['p']) is float for it in res['items'])
+
+
+def test_negative_helper():
+    assert B.negative(-0.0) and B.negative(-1) and B.negative(B._raw_float('-0.0'))
+    assert B.negative(B._raw_int('-0'))
+    assert not B.negative(0.0) and not B.negative(B._raw_float('1e-05')) and not B.negative(True)

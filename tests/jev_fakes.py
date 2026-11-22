@@ -24,6 +24,8 @@ class FakeGH:
         self.truncated = False
         self.runs = []              # 이번 달 jev.yml 실행 id(만든 순서와 무관)
         self.run_queries = []
+        self.disabled = False
+        self.graphql_calls = 0
 
     def _resp(self, code=0, out=b'', err=''):
         return subprocess.CompletedProcess([], code, out, err.encode())
@@ -37,10 +39,14 @@ class FakeGH:
     def __call__(self, cmd, capture_output=True, input=None, timeout=None, **kw):
         assert cmd[:2] == ['gh', 'api']
         args = cmd[2:]
-        method, raw, path, i = 'GET', False, None, 0
+        method, raw, path, i, fields = 'GET', False, None, 0, {}
         while i < len(args):
             a = args[i]
-            if a == '-X':
+            if a == '-f':
+                k, _, v = args[i + 1].partition('=')
+                fields[k] = v
+                i += 2
+            elif a == '-X':
                 method = args[i + 1]
                 i += 2
             elif a == '-H':
@@ -56,6 +62,17 @@ class FakeGH:
             if path.startswith(pre):
                 return self._resp(code, b'', err)
         body = json.loads(input.decode()) if input else None
+        if path == 'graphql':
+            import re
+            self.graphql_calls += 1
+            q = fields['query']
+            assert f'repository(owner:"{REPO.split("/")[0]}",name:"{REPO.split("/")[1]}")' in q
+            out = {}
+            for alias, expr in re.findall(r'(f\d+):object\(expression:"([^"]+)"\)', q):
+                ref, _, fp = expr.partition(':')
+                assert ref == BRANCH
+                out[alias] = {'text': self.files[fp].decode()} if fp in self.files else None
+            return self._json({'data': {'repository': out}})
         base = f'repos/{REPO}/'
         assert path.startswith(base), path
         p = path[len(base):]
@@ -68,6 +85,9 @@ class FakeGH:
                 return self._404()
             return self._json({'truncated': self.truncated,
                                'tree': [{'path': f, 'type': 'blob'} for f in self.files]})
+        if route == 'actions/workflows/jev.yml/disable' and method == 'PUT':
+            self.disabled = True
+            return self._resp(0, b'')
         if route == 'actions/workflows/jev.yml/runs':
             self.run_queries.append(q)
             per, page = int(q.get('per_page', 30)), int(q.get('page', 1))

@@ -22,6 +22,7 @@ import datetime as dt
 import hashlib
 import http.client
 import json
+import math
 import os
 import re
 import ssl
@@ -104,11 +105,33 @@ def _no_const(name):
     raise ValueError('non-finite number')
 
 
+class RawFloat(float):
+    """JSON 숫자 — 원문 글자(`raw`)를 들고 다닌다(부호 검사용, codex 구현 5회 #8)."""
+    raw = ''
+
+
+class RawInt(int):
+    raw = ''
+
+
+def _raw_float(s):
+    v = RawFloat(s)
+    v.raw = s
+    return v
+
+
+def _raw_int(s):
+    v = RawInt(s)
+    v.raw = s
+    return v
+
+
 def decode(raw):
     """응답 바이트 → 객체. 같은 이름이 두 번 나오는 객체(뒤의 값이 앞의 값을 덮는다)와 NaN·Infinity 는 응답이
-    아니다 — 묶음째 다시 묻는다(codex 구현 4회 #8)."""
+    아니다 — 묶음째 다시 묻는다(codex 구현 4회 #8). 숫자는 원문 글자를 단 채로 읽는다."""
     try:
-        return json.loads(raw.decode('utf-8'), object_pairs_hook=_no_dup, parse_constant=_no_const)
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=_no_dup, parse_constant=_no_const,
+                          parse_float=_raw_float, parse_int=_raw_int)
     except ValueError as e:
         raise JevError(f'transport:{type(e).__name__}') from None
 
@@ -157,7 +180,8 @@ def parse(resp, qname, options=OPTIONS, requested=JEV_MODEL):
     if choice not in options or not isinstance(probs, dict) or set(probs) != set(options):
         raise SchemaError('labels')
     # JSON 숫자만 — 참·거짓·글자·null 은 float() 가 받아 주더라도 판정이 아니다(codex 구현 3회 #8)
-    if not isinstance(choice, str) or not all(type(v) in (int, float) for v in list(probs.values()) + [conf]):
+    if not isinstance(choice, str) or not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                              for v in list(probs.values()) + [conf]):
         raise SchemaError('numbers')
     probs = {k: float(v) for k, v in probs.items()}
     conf = float(conf)
@@ -180,6 +204,22 @@ def check_batch(resp, qnames, requested=JEV_MODEL):
         raise SchemaError('answers')
     if set(answers) != set(qnames):
         raise SchemaError('answer set')
+    for ans in answers.values():
+        probs = ans.get('probabilities') if isinstance(ans, dict) else None
+        vals = list(probs.values()) if isinstance(probs, dict) else []
+        if isinstance(ans, dict) and 'confidence' in ans:
+            vals.append(ans['confidence'])
+        for v in vals:
+            if negative(v):
+                raise SchemaError('negative')
+
+
+def negative(v):
+    """음수 부호가 붙은 숫자 — 값이 음수이거나 -0.0(`-1e-999` 는 -0.0 으로 읽힌다)이거나 원문이 `-` 로 시작한다
+    (codex 구현 5회 #8). 지수의 `-`(`1e-05`)는 부호가 아니다 — 작은 확률을 그렇게 적는 직렬화기가 흔하다."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    return math.copysign(1.0, float(v)) < 0 or str(getattr(v, 'raw', '')).lstrip().startswith('-')
 
 
 def question(qname, options=OPTIONS):
@@ -467,7 +507,7 @@ def build(rid, sha, attempt, draft_dir, key, table, cid, post_fn=post, clock=tim
 
     items, asks = [], {}
     for m in marks:
-        hit = lookup(m['ref'], table, date) if jev_marks.REF.fullmatch(m['ref']) else None
+        hit = lookup(m['ref'], table, date) if jev_marks.ref_ok(m['ref']) else None
         it = {'n': m['n'], 'ref': m['ref'][:REF_KEEP], 'shown': m['shown'][:SHOWN_KEEP],
               'desc_id': hit[0] if hit else None, 'choice': 'error', 'p': None}
         if m['bad']:
