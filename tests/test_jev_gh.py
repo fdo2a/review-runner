@@ -220,3 +220,39 @@ def test_resend_round_trip_writes_new_files_only(tmp_path):
     assert all(gh.files[k] == v for k, v in before.items())       # 앞 기록은 그대로
     # 같은 목록으로 다시 쓰면 거절(덮지 않음)
     assert g(gh, 'put-notices', '--repo', REPO, '--out', str(out)) == 1
+
+
+def test_put_retries_when_the_branch_tip_moved(monkeypatch):
+    """두 작업(ask·notices)이 같은 가지에 동시에 쓰면 contents PUT 이 409 「is at X but expected Y」 —
+    2026-11-22 둘째 손 실행(run 44998291514)에서 실측. 가지 끝이 움직였을 뿐이므로 다시 쓴다(있는 경로는 422 로 그대로 거절)."""
+    import jev_gh
+    calls = []
+
+    def fake_post(path, body, run, method='POST'):
+        calls.append(method)
+        if len(calls) == 1:
+            raise jev_gh.GhError(f'PUT {path}: gh: is at aaa but expected bbb (HTTP 409)')
+        return {}
+
+    monkeypatch.setattr(jev_gh, 'branch_exists', lambda repo, run=None: True)
+    monkeypatch.setattr(jev_gh, 'post_json', fake_post)
+    monkeypatch.setattr(jev_gh.time, 'sleep', lambda s: None)
+    jev_gh.put('o/r', 'results/x.json', b'{}')
+    assert calls == ['PUT', 'PUT']
+
+
+def test_put_does_not_retry_an_existing_path(monkeypatch):
+    import jev_gh
+    calls = []
+
+    def fake_post(path, body, run, method='POST'):
+        calls.append(method)
+        raise jev_gh.GhError(f'PUT {path}: gh: Invalid request. "sha" wasn\'t supplied. (HTTP 422)')
+
+    monkeypatch.setattr(jev_gh, 'branch_exists', lambda repo, run=None: True)
+    monkeypatch.setattr(jev_gh, 'post_json', fake_post)
+    monkeypatch.setattr(jev_gh.time, 'sleep', lambda s: None)
+    import pytest
+    with pytest.raises(jev_gh.GhError):
+        jev_gh.put('o/r', 'results/x.json', b'{}')
+    assert calls == ['PUT']

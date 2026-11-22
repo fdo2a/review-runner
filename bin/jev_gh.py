@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jev_bind  # noqa: E402
@@ -183,8 +184,17 @@ def put(repo, path, data, run=subprocess.run):
             if not branch_exists(repo, run):
                 raise
             # 그 사이 가지가 생겼다 — 아래 PUT 으로(있는 경로면 거절된다)
-    post_json(f'repos/{repo}/contents/{path}', {'message': msg, 'content': b64, 'branch': BRANCH}, run,
-              method='PUT')
+    # 같은 가지에 두 작업(ask·notices)이 동시에 쓰면 409 「is at X but expected Y」 — 가지 끝이 움직였을 뿐이라
+    # 다시 쓴다(2026-11-22 둘째 손 실행 실측). 있는 경로는 422 로 거절되고 다시 쓰지 않는다(덮지 않음 그대로).
+    for attempt in range(4):
+        try:
+            post_json(f'repos/{repo}/contents/{path}', {'message': msg, 'content': b64, 'branch': BRANCH}, run,
+                      method='PUT')
+            return
+        except GhError as e:
+            if 'but expected' not in str(e) or '(HTTP 409)' not in str(e) or attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 NOTICE = re.compile(r'results/us-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}\.[0-9a-f]{12}\.a[1-4]\.jev\.notice(?:\.r([1-3]))?\.json')
