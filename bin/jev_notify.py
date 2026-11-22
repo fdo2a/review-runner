@@ -182,11 +182,16 @@ def endpoint(base):
     return f'https://{u.netloc}{u.path.rstrip("/")}/digest'
 
 
+# Cloudflare 가 파이썬 기본 User-Agent(Python-urllib)를 1010(403)으로 막는다 — 2026-11-22 첫 손 실행에서 실측.
+USER_AGENT = 'fdo2a-jev-runner/1'
+
+
 def http_post(url, body, key, timeout=TIMEOUT):
     """→ HTTP 상태 코드 | 0(전송 실패). 본문·헤더는 남기지 않는다."""
     opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
     req = urllib.request.Request(url, data=body, method='POST',
-                                 headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
+                                 headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json',
+                                          'User-Agent': USER_AGENT})
     try:
         with opener.open(req, timeout=timeout) as r:
             r.read(4096)
