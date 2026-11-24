@@ -1,0 +1,22 @@
+{
+ "source_sha1": "7099fba7a24885455a5ca9feddbb27e3da69224b",
+ "source_sha256": "afad8aa1cf805be955b3679dbaf071890a68a7179c54e6f21bcb16f7990d55a5",
+ "rule": {
+  "source": "prepub-codex"
+ },
+ "items": [
+  {
+   "id": "C01",
+   "pid": "P030",
+   "start": 58994,
+   "end": 59404,
+   "inner_sha1": "9d68e5498a025bb7c39b962aab0e6ac9da9bb0ac",
+   "masked": "새 FRED 지표가 없어 미국 경기 국면은 성장 보합·물가 재가속인 ⟦0⟧비용압박⟦1⟧을 11일째 유지한다. 성장 점수 0.067은 보합 범위 안이고, 가용 지표 기준의 물가 점수 0.722는 재가속을 가리켜 국면이 옮겨 갈 곳이 없다. 국면을 다시 열 자료는 11월 25일 PCE 물가와 GDP다.",
+   "hint": "용어: (나) 국면 이름만으로 성장과 물가에 대한 판단이 즉시 전달되지 않는다 / 판정의 뜻을 독자가 이해할 수 있게 밝힌다.",
+   "opened": "",
+   "relax": "translationese",
+   "held": []
+  }
+ ],
+ "skipped": {}
+}

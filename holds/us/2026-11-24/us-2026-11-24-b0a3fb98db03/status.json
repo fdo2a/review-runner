@@ -1,0 +1,20 @@
+{
+ "section": "us",
+ "date": "2026-11-24",
+ "state": "facts_done",
+ "notes": true,
+ "request_id": "us-2026-11-24-b0a3fb98db03",
+ "source_html_sha256": "97c4cf6b7989ac2d0871d8aa5305ec042a280cccd13f61d82c87a4a6a6b1d872",
+ "draft_sha": "2d70c101cc589e7be093df94f6a6304ec6fa3ae9",
+ "deadline": 1795560292.8189769,
+ "auth_saved": null,
+ "facts_sha256": "afad8aa1cf805be955b3679dbaf071890a68a7179c54e6f21bcb16f7990d55a5",
+ "facts_applied": 5,
+ "facts_rejected": 4,
+ "sealed": [
+  {
+   "sha256": "afad8aa1cf805be955b3679dbaf071890a68a7179c54e6f21bcb16f7990d55a5",
+   "why": "style"
+  }
+ ]
+}
