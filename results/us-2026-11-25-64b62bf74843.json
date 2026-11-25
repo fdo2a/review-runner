@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-11-25-64b62bf74843",
+ "draft_sha": "6977444c29afb72edef3995c5324bcfa3bd66269",
+ "started_at": "2026-11-25T22:30:20Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "651ab8245fffcb05eec50d61b745a868074437ec6b9033abfd04319f03f98a57",
+ "codex_exit": 0,
+ "review": "- [오늘의 장](/home/runner/work/_temp/tree/posts/2026-11-25.html:319) / 「다음 거래일인 11월 26일은 … 휴장」은 휴장일을 거래일이라고 부른다 / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md) ②에 따르면 11월 26일은 휴장이고, 다음 거래일은 조기 폐장하는 11월 27일이다.\n- [오늘의 장](/home/runner/work/_temp/tree/posts/2026-11-25.html:319) / 아침 지표가 주식을 크게 흔들지 못했다고 단정한 것은 앞 문단에서 지표와 아시아발 매도의 영향을 나눌 수 없다고 한 설명과 맞지 않는다 / [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)에는 선물 저점 시각이 기록돼 있지만, 지표가 하락에 기여한 몫은 구분돼 있지 않다.\n- [주식](/home/runner/work/_temp/tree/posts/2026-11-25.html:367) / 「기술 업종만 되돌리지 못했다」는 유일하다는 판단을 뒷받침할 근거가 부족하다 / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md) ①의 종가 기준으로 기술 -0.83% 외에 헬스케어 -0.56%, 경기소비재 -0.20%도 하락했다. 이 수치만으로 업종별 장중 회복 여부를 가를 수도 없다.\n- [전략 코멘트: 「장기 금리가 강한 지표와 반대로」](/home/runner/work/_temp/tree/posts/2026-11-25.html:281) / 한 문단에서 장기금리 하락의 원인과 반론, 기술주 상대 약세, AI 자금 조달 비용을 함께 다뤄 판단의 흐름이 갈린다 / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md) ②·④·⑥도 각각 채권 맥락, AI 조달 우려, 시장 해석을 구분해 제시한다.\n- [최종수요 경로](/home/runner/work/_temp/tree/posts/2026-11-25.html:685) / 호르무즈 통항 차질이 이미 이어지고 있는 듯한 확인 조건을 제시한다 / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md) ⑥·⑦에는 LNG 운반선 폭발과 사우디 시설 피격이 텔레그램 요약으로 전해졌을 뿐, 실제 공급 차질은 확인되지 않았다.\n\n=== 문체 지적 ===\n- [논리·사실관계 의심] 「아침 지표는 주식을 크게 흔들지 못한 채」 — 앞에서는 지표의 영향을 분리할 수 없다고 해 판단이 어긋난다 / 확인 가능한 범위에 맞춰 판단을 정리한다.\n- [문장 구조] 「이 그룹은 매크로 국면과 따로 움직이고」 — (가) 그룹이 가격과도 따로 움직인다는 말에서 무엇이 움직였는지 불분명하다 / 판단과 관측 대상을 구분한다.\n",
+ "finished_at": "2026-11-25T22:31:14Z"
+}
