@@ -247,8 +247,25 @@ def notice_of(result_path, n):
     return f'{base}.notice.json' if n == 0 else f'{base}.notice.r{n}.json'
 
 
-def get_resend(repo, entries, out, run=subprocess.run):
-    """plan 이 고른 다시 내기 목록 → out/<i>.jev.json(시도 결과)·out/list.json. 꼴이 아닌 항목은 버린다."""
+def _draft_of(repo, result_path, data, run):
+    """시도 결과가 가리키는 초안 post.html(그 커밋에서) → 바이트 | None(404·결과 꼴이 아님 — 문장 없이 낸다).
+    그 밖의 읽기 실패는 GhError(호출자가 그 항목을 이번에 건너뛴다 — 다른 판 문장으로 내지 않게)."""
+    m = RESULT.fullmatch(result_path)
+    try:
+        obj = json.loads(data.decode('utf-8'))
+    except ValueError:
+        return None
+    rid, sha = (obj.get('rid'), obj.get('draft_sha')) if isinstance(obj, dict) else (None, None)
+    if not (isinstance(rid, str) and isinstance(sha, str) and jev_bind.RID.fullmatch(rid)
+            and jev_bind.SHA.fullmatch(sha) and rid == m.group(1) and sha[:12] == m.group(2)):
+        return None
+    return get_raw(repo, f'drafts/{rid}/post.html', sha, run)
+
+
+def get_resend(repo, entries, out, run=subprocess.run, log=print):
+    """plan 이 고른 다시 내기 목록 → out/<i>.jev.json(시도 결과)·out/<i>.post.html(Jev 가 본 초안, 있으면)·
+    out/list.json. 꼴이 아닌 항목은 버린다. 초안을 읽다 404 가 아닌 실패가 나면 그 항목만 이번에 건너뛴다
+    (기록이 안 남으니 다음 실행이 다시 잡는다 — 같은 id 에 문장 없는 본문을 내 409 를 부르지 않게)."""
     os.makedirs(out, exist_ok=True)
     keep = []
     for e in entries if isinstance(entries, list) else []:
@@ -260,8 +277,16 @@ def get_resend(repo, entries, out, run=subprocess.run):
         data = get_raw(repo, e['result'], BRANCH, run)
         if data is None:
             continue
+        try:
+            draft = _draft_of(repo, e['result'], data, run)
+        except GhError as err:
+            log(f'jev_gh: draft for {e["result"]} unreadable — not resent this run ({err})')
+            continue
         with open(os.path.join(out, f'{len(keep)}.jev.json'), 'wb') as fh:
             fh.write(data)
+        if draft is not None:
+            with open(os.path.join(out, f'{len(keep)}.post.html'), 'wb') as fh:
+                fh.write(draft)
         pid = e.get('prev_id') if isinstance(e.get('prev_id'), str) else None
         ph = e.get('prev_http') if type(e.get('prev_http')) is int else None
         keep.append({'result': e['result'], 'notice': e['notice'], 'n': n, 'prev_id': pid, 'prev_http': ph})

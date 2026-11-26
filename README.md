@@ -11,7 +11,8 @@
 - 설계·이력: 공개 레포 `../plan.md` 「2026-11-07 — 발행 전 codex 검토」(로컬), spec 은 공개 레포 docs.
 - Jev 숫자 대상 대조(`.github/workflows/jev.yml`, `bin/jev_*.py`, 설계 v7 — 맥 없이 클라우드): 발행 전 검토가
   끝날 때마다(손 재실행은 dispatch) 초안의 `data-ref` 이름표마다 문장이 말하는 대상과 칸이 같은지 Jev 에 묻고,
-  결과를 알림 서버(`ALERTS_WORKER_URL`/digest, `kind: jev-list`)에 한 통 낸다(참고용, 발행과 무관).
+  결과 자료를 알림 서버(`ALERTS_WORKER_URL`/digest, `kind: jev-data` — JSON, Worker 는 저장만 하고 글 보고서·초안
+  알림에 쓴다. 꼴은 `bin/jev_notify.py` 의 `data_obj`)에 낸다(참고용, 발행과 무관). `kind: jev-list` 는 월 상한 안내만.
   결과 `jev-results` 가지 `results/<rid>.<draft_sha 앞 12>.a<k>.jev.json`, 알림 기록 `….jev.notice.json`
   (다시 낸 것은 `.notice.r1-r3.json`) — 덮지 않음. 못 낸 알림은 다음 실행의 plan 이 한 번에 2통까지 다시 낸다.
   월 상한: 이번 달 실행 수가 `RUN_CAP`(49, 실행당 최악 11분 → 540분 이하)에 닿으면 plan 이 jev.yml 을 끄고

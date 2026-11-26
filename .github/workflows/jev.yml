@@ -1,6 +1,6 @@
 name: jev-binding
-# Jev 숫자 대상 대조 — 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는 대상이 같은지 Jev 에 묻고, 결과를 알림 서버에
-# 한 통 낸다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다. 맥은 아무것도 하지 않는다(설계 v7 — 2026-11-22).
+# Jev 숫자 대상 대조 — 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는 대상이 같은지 Jev 에 묻고, 결과 자료(kind
+# jev-data — Worker 가 저장만 하고 글 보고서·초안 알림에 쓴다)를 알림 서버에 낸다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다. 맥은 아무것도 하지 않는다(설계 v7 — 2026-11-22).
 # - 발행 전 검토(prepub-review)가 끝날 때마다 + 손 재실행. 이 파일은 main 에만 있고 main 의 파일로 돈다.
 # - 월 상한: plan 이 이번 달 실행 수를 세어 상한째 실행에서 이 워크플로를 끈다(꺼지면 workflow_run 으로도 안 뜬다).
 #   매달 1일 jev-monthly.yml 이 다시 켠다. 실행 하나의 최악 = plan 1 + ask 8 + notices 2 = 11분 → 49번 ≤ 540분.
@@ -110,7 +110,8 @@ jobs:
           JEV_SUBMIT_KEY: ${{ secrets.JEV_SUBMIT_KEY }}
           ALERTS_WORKER_URL: ${{ secrets.ALERTS_WORKER_URL }}
         run: |
-          python3 bin/jev_notify.py attempt --result "$RUNNER_TEMP/result.jev.json" --out "$RUNNER_TEMP/notice.json"
+          python3 bin/jev_notify.py attempt --result "$RUNNER_TEMP/result.jev.json" --out "$RUNNER_TEMP/notice.json" \
+            --draft "$RUNNER_TEMP/draft"
       - name: record the notice (never overwrite)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -132,7 +133,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: fetch the results to send again
+      - name: fetch the results to send again (and the drafts Jev saw)
         env:
           GH_TOKEN: ${{ github.token }}
           RESEND: ${{ needs.plan.outputs.resend }}

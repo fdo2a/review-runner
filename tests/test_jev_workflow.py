@@ -116,7 +116,7 @@ def test_notify_comes_after_the_result_is_written_and_is_recorded():
     rec = doc['jobs']['ask']['steps'][-1]
     assert 'jev_gh.py put-notice' in rec['run']
     nst = [st.get('name') for st in doc['jobs']['notices']['steps']]
-    assert nst[1:] == ['fetch the results to send again', 'notify', 'record the notices (never overwrite)']
+    assert nst[1:] == ['fetch the results to send again (and the drafts Jev saw)', 'notify', 'record the notices (never overwrite)']
 
 
 def test_checkout_is_main_without_credentials_and_never_another_repo():

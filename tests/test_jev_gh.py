@@ -159,7 +159,7 @@ def test_round_trip_bind_put_plan(tmp_path):
 
 def _notice_file(tmp, name='n.json', outcome='accepted'):
     f = tmp / name
-    f.write_text(json.dumps({'id': '2026-11-25:jev-list:20261124-cccccccccccc-a1', 'sha256': '1' * 64,
+    f.write_text(json.dumps({'id': '2026-11-25:jev-data:20261124-cccccccccccc-a1', 'sha256': '1' * 64,
                              'outcome': outcome, 'http': 202, 'at': '2026-11-24T23:30:00Z'}))
     return f
 
@@ -256,3 +256,107 @@ def test_put_does_not_retry_an_existing_path(monkeypatch):
     with pytest.raises(jev_gh.GhError):
         jev_gh.put('o/r', 'results/x.json', b'{}')
     assert calls == ['PUT']
+
+
+# ── jev-data 다시 내기 — 실제 11/24 a2 결과와 그 초안 ─────────────────────────
+FIX = os.path.join(os.path.dirname(__file__), 'fixtures')
+REAL_RID, REAL_SHA = 'us-2026-11-24-b0a3fb98db03', '2d70c101cc589e7be093df94f6a6304ec6fa3ae9'
+REAL_PATH = B.result_path(REAL_RID, REAL_SHA, 2)
+REAL_SENTENCE = '전날 반도체와 AI 하드웨어로 몰렸던 매수가 되돌려지는 사이 성장주는 1.49% 내리고 가치주는 0.52% 올랐다.'
+NOW = dt.datetime(2026, 11, 24, 23, 30, tzinfo=dt.timezone.utc)      # KST 11/25 08:30
+ENV = {'JEV_SUBMIT_KEY': 'k' * 40, 'ALERTS_WORKER_URL': 'https://a.example'}
+
+
+def _real_gh(tmp):
+    gh = FakeGH()
+    with open(os.path.join(FIX, 'jev_us-2026-11-24-b0a3fb98db03.a2.jev.json'), 'rb') as fh:
+        res = fh.read()
+    with open(os.path.join(FIX, 'draft_us-2026-11-24-b0a3fb98db03.post.html'), 'rb') as fh:
+        draft = fh.read()
+    gh.files[REAL_PATH] = res
+    gh.drafts[(REAL_SHA, f'drafts/{REAL_RID}/post.html')] = draft
+    return gh, res, draft
+
+
+def _first_attempt(tmp, res, draft, code):
+    """ask 작업의 notify 단계 그대로 — 초안 폴더를 받아 첫 알림을 낸다."""
+    import jev_notify as N
+    (tmp / 'draft').mkdir()
+    (tmp / 'draft' / 'post.html').write_bytes(draft)
+    (tmp / 'result.jev.json').write_bytes(res)
+    calls = []
+    assert N.main(['attempt', '--result', str(tmp / 'result.jev.json'), '--out', str(tmp / 'notice.json'),
+                   '--draft', str(tmp / 'draft')], env=ENV, post=lambda u, b, k: calls.append(json.loads(b)) or code,
+                  sleep=lambda s: None, now=NOW, log=lambda *_: None) == 0
+    return calls, json.loads((tmp / 'notice.json').read_text())
+
+
+def test_jev_data_first_notice_then_resend_sends_the_same_body_under_the_same_id(tmp_path):
+    import hashlib as H
+    import jev_notify as N
+    import jev_plan as P
+    gh, res, draft = _real_gh(tmp_path)
+    calls, rec = _first_attempt(tmp_path, res, draft, 500)                 # 세 번 다 500 → failed
+    assert len(calls) == 3 and rec['outcome'] == 'failed' and N.validate_notice(rec)
+    assert rec['id'] == '2026-11-25:jev-data:20261124-2d70c101cc58-a2'
+    body = calls[0]
+    assert body['kind'] == 'jev-data' and body['id'] == rec['id'] and body['date'] == '2026-11-25'
+    data = json.loads(body['text'])
+    assert data['different'][0]['sentence'] == REAL_SENTENCE and data['final'] is False
+    assert rec['sha256'] == H.sha256(body['text'].encode()).hexdigest()
+    # 기록을 올리고(put-notice) plan 이 다시 내기를 잡는다
+    (tmp_path / 'n.json').write_text(json.dumps(rec))
+    assert g(gh, 'put-notice', '--repo', REPO, '--rid', REAL_RID, '--sha', REAL_SHA, '--attempt', '2',
+             '--file', str(tmp_path / 'n.json')) == 0
+    picked = P.resend_targets(set(gh.files), dt.date(2026, 11, 25), lambda ns: G.read_texts(REPO, ns, gh))
+    assert picked == [{'result': REAL_PATH, 'notice': G.notice_of(REAL_PATH, 1), 'prev_id': rec['id'],
+                       'prev_http': 500}]
+    out = tmp_path / 'resend'
+    assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(picked), '--out', str(out)) == 0
+    assert (out / '0.post.html').read_bytes() == draft                    # Jev 가 본 초안을 그 커밋에서
+    sent = []
+    assert N.main(['batch', '--dir', str(out)], env=ENV, post=lambda u, b, k: sent.append(json.loads(b)) or 202,
+                  sleep=lambda s: None, now=NOW, log=lambda *_: None, clock=lambda: 0.0) == 0
+    assert sent[0]['id'] == rec['id'] and sent[0]['text'] == body['text']   # 같은 id·같은 본문 → 두 통 안 됨
+    r1 = json.loads((out / '0.notice.json').read_text())
+    assert r1['outcome'] == 'accepted' and r1['sha256'] == rec['sha256'] and N.validate_notice(r1)
+    assert g(gh, 'put-notices', '--repo', REPO, '--out', str(out)) == 0
+    assert G.notice_of(REAL_PATH, 1) in gh.files
+    # 이제 accepted 가 있으니 더 다시 내지 않는다
+    assert P.resend_targets(set(gh.files), dt.date(2026, 11, 25), lambda ns: G.read_texts(REPO, ns, gh)) == []
+
+
+def test_resend_after_409_takes_a_new_revision_id(tmp_path):
+    import jev_notify as N
+    gh, res, draft = _real_gh(tmp_path)
+    entries = [{'result': REAL_PATH, 'notice': G.notice_of(REAL_PATH, 1),
+                'prev_id': '2026-11-25:jev-data:20261124-2d70c101cc58-a2', 'prev_http': 409}]
+    out = tmp_path / 'resend'
+    assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(entries), '--out', str(out)) == 0
+    sent = []
+    assert N.main(['batch', '--dir', str(out)], env=ENV, post=lambda u, b, k: sent.append(json.loads(b)) or 202,
+                  sleep=lambda s: None, now=NOW, log=lambda *_: None, clock=lambda: 0.0) == 0
+    assert sent[0]['id'] == '2026-11-25:jev-data:20261124-2d70c101cc58-a2-r2'
+
+
+def test_resend_draft_404_sends_without_sentences(tmp_path):
+    import jev_notify as N
+    gh, _res, _draft = _real_gh(tmp_path)
+    gh.drafts.clear()
+    entries = [{'result': REAL_PATH, 'notice': G.notice_of(REAL_PATH, 1), 'prev_id': None, 'prev_http': 0}]
+    out = tmp_path / 'resend'
+    assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(entries), '--out', str(out)) == 0
+    assert not (out / '0.post.html').exists() and len(json.loads((out / 'list.json').read_text())) == 1
+    sent = []
+    N.main(['batch', '--dir', str(out)], env=ENV, post=lambda u, b, k: sent.append(json.loads(b)) or 202,
+           sleep=lambda s: None, now=NOW, log=lambda *_: None, clock=lambda: 0.0)
+    assert json.loads(sent[0]['text'])['different'][0]['sentence'] is None
+
+
+def test_resend_skips_an_entry_whose_draft_cannot_be_read(tmp_path):
+    gh, _res, _draft = _real_gh(tmp_path)
+    gh.fail[f'repos/{REPO}/contents/drafts/'] = (1, 'gh: Server Error (HTTP 502)')
+    entries = [{'result': REAL_PATH, 'notice': G.notice_of(REAL_PATH, 1), 'prev_id': None, 'prev_http': 0}]
+    out = tmp_path / 'resend'
+    assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(entries), '--out', str(out)) == 0
+    assert json.loads((out / 'list.json').read_text()) == [] and not (out / '0.jev.json').exists()

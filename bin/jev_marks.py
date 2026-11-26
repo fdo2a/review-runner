@@ -211,3 +211,62 @@ def marks_sha(items):
     rows = [[it['n'], it['ref'], it['shown']] for it in items]
     blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()
+
+
+# ── 다름 알림의 문장(jev-data — 알림 설계 v2 D·v3 §O) ───────────────────────
+# Jev 에 보낸 문맥(앞뒤 300자)과 따로, 사람이 읽을 **한 문장**을 뽑는다. 같은 블록 글자에서 표식이 든 문장 하나
+# (문장 끝 = `.`·`?`·`!`·`。` 뒤에 빈칸이나 블록 끝 — 소수점 「1.49」는 뒤에 빈칸이 없어 끝이 아니다). 표 칸은 그 행 전체.
+# HTML 은 없다(글자만). read_marks 의 n 과 같은 순서(같은 파서·같은 span 목록)다.
+SENTENCE_MAX = 300
+_END = re.compile(r'[.?!。](?=\s|$)')
+
+
+def _parse(text):
+    p = _Tree()
+    try:
+        p.feed(text)
+        p.close()
+    except Exception:  # noqa: BLE001 — read_marks 와 같다
+        pass
+    return p
+
+
+def sentence_parts(html_bytes, ns):
+    """→ {n: (앞, 숫자, 뒤)} — 표식 n 이 든 문장을 셋으로. 없는 n 은 빠진다."""
+    text = html_bytes.decode('utf-8', errors='replace') if isinstance(html_bytes, bytes) else html_bytes
+    p = _parse(text)
+    out = {}
+    for n in ns:
+        if type(n) is not int or not 0 <= n < len(p.spans):
+            continue
+        span = p.spans[n]
+        txt = _text(_block_of(span), target=span)
+        i, j = txt.find(_L), txt.find(_R)
+        if i < 0 or j < 0:
+            out[n] = ('', _text(span), '')
+            continue
+        start = 0
+        for m in _END.finditer(txt, 0, i):
+            start = m.end()
+        m = _END.search(txt, j + 1)
+        end = m.end() if m else len(txt)
+        clean = (lambda s: _WS.sub(' ', s.replace(_L, '').replace(_R, '')))
+        out[n] = (clean(txt[start:i]).lstrip(), clean(txt[i + 1:j]).strip(), clean(txt[j + 1:end]).rstrip())
+    return out
+
+
+def clip(parts, max_len=SENTENCE_MAX):
+    """(앞, 숫자, 뒤) → 문장 글자 ≤ max_len(+ 잘린 쪽의 「…」). 숫자는 늘 남긴다(숫자가 max_len 보다 길면 숫자만).
+    앞은 숫자 쪽으로 붙은 끝을, 뒤는 숫자 쪽으로 붙은 머리를 남긴다 — 앞에 절반까지, 남은 자리는 뒤에."""
+    before, inner, after = parts
+    if max_len <= 0:
+        return ''
+    if len(before) + len(inner) + len(after) <= max_len:
+        return (before + inner + after).strip()
+    room = max(0, max_len - len(inner))
+    keep_b = min(len(before), room // 2)
+    keep_a = min(len(after), room - keep_b)
+    keep_b = min(len(before), room - keep_a)
+    b = before[len(before) - keep_b:] if keep_b else ''
+    a = after[:keep_a]
+    return (('…' if keep_b < len(before) else '') + b + inner + a + ('…' if keep_a < len(after) else '')).strip()
