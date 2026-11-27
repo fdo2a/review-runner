@@ -317,7 +317,8 @@ def send_attempt(obj, env, today_kst, post=http_post, sleep=time.sleep, log=prin
     if text is None:
         return None
     mid = resend_id(obj, prev[0], prev[1], n, today_kst, now) if prev else attempt_id(obj, today_kst)
-    outcome, code = submit(mid, today_kst, text, env, post, sleep, log)
+    # 요청 date 는 id 의 날짜 칸 — 어제 id 를 그대로 다시 낼 때 오늘 날짜를 넣으면 Worker 가 400 id 로 거절한다
+    outcome, code = submit(mid, mid.split(':', 1)[0], text, env, post, sleep, log)
     return notice(mid, text, outcome, code, now)
 
 

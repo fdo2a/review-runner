@@ -292,6 +292,24 @@ def test_resend_reuses_a_live_id_and_renews_an_old_one(tmp_path):
     assert N.resend_id(obj, legacy, 0, 1, today, NOW) == '2026-11-25:jev-data:20261124-cccccccccccc-a1'
 
 
+def test_resend_with_yesterdays_id_sends_that_ids_date(tmp_path):
+    """codex 구현 4회차 #8 — 어제(KST) id 를 그대로 다시 낼 때 요청 date 도 그 id 의 날짜여야 한다.
+    Worker 는 id 의 날짜 칸 == date 가 아니면 400 id 로 거절한다(core.js submit)."""
+    obj = json.loads(result(tmp_path, diff_post(1)).read_text())
+    today = N.kst_today(NOW)                                         # 2026-11-25
+    live = '2026-11-24:jev-data:20261124-cccccccccccc-a1'
+    post = Post([202])
+    rec = N.send_attempt(obj, ENV, today, post, lambda *_: None, lambda *_: None, prev=(live, 403), n=1, now=NOW)
+    body = post.calls[0][1]
+    assert body['id'] == live and body['date'] == '2026-11-24' and body['id'].split(':')[0] == body['date']
+    assert rec['outcome'] == 'accepted'
+    # 새 id(오늘 날짜)로 낼 때는 오늘
+    post = Post([202])
+    N.send_attempt(obj, ENV, today, post, lambda *_: None, lambda *_: None, prev=(live, 409), n=1, now=NOW)
+    body = post.calls[0][1]
+    assert body['date'] == today and body['id'].startswith(today + ':')
+
+
 # ── 제출 ────────────────────────────────────────────────────────────────
 
 def test_submit_body_and_auth():
