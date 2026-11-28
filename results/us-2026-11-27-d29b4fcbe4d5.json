@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-11-27-d29b4fcbe4d5",
+ "draft_sha": "0637ffb6d93af411bf59922018560053a3d45456",
+ "started_at": "2026-11-28T06:28:58Z",
+ "status": "reviewed",
+ "auth_refreshed": true,
+ "auth_saved": true,
+ "manifest_sha256": "19e6066b229a0ac9cff8bfa2b2cc3bfefbc25f118f3c87442fa02fcb90ee46c3",
+ "codex_exit": 0,
+ "review": "- **원자재 / 「WTI는 개장 무렵의 84달러대가 고점이었고 오후 내내 밀려」** / 오후 내내 하락했다는 서술은 13:00 ET에 끝난 자료의 관측 시간과 맞지 않는다. / [intraday.json](/home/runner/work/_temp/tree/data/intraday.json)의 WTI 저점 시각은 12:30 ET이고, [market_data.json](/home/runner/work/_temp/tree/data/market_data.json)은 WTI 기준 시각을 13:00 ET로 적는다.\n- **전략 코멘트·주식 / 「얇은 거래」** / 거래가 얇았다고 반복해 단정하지만 거래량을 확인할 자료가 없다. / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 반일 거래였다는 사실과 별도로 거래량 자료가 정본에 없다고 밝힌다.\n- **오늘의 장 / 「미국 휴장 동안 아시아·유럽이 오른 것이 갭으로 들어왔고」** / 해외 증시 상승이 미국의 상승 출발을 만들었다는 인과는 근거가 확인하지 않는다. / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 아시아·유럽 상승과 미국 선물 기준 갭 상승을 함께 제시한다.\n\n=== 문체 지적 ===\n- [원문에 없는 관계] 「아시아·유럽이 오른 것이 갭으로 들어왔고」 — 해외 증시 상승과 미국 개장 갭 사이에 확인되지 않은 인과를 만든다 / 관측된 움직임과 인과 판단을 구분한다.\n- [문장 구조] 「얇은 반일 거래이고 기대인플레도 함께 올라」 — (나) 두 판단의 한계와 결론 시점이 한 문장에 얽혀 각각의 판단을 파악하기 어렵다 / 판단별 근거와 결론 시점을 구분한다.\n",
+ "finished_at": "2026-11-28T06:29:36Z"
+}
