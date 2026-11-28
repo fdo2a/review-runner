@@ -208,7 +208,8 @@ def test_minutes_bound_is_explicit():
     assert jobs['notices']['timeout-minutes'] == P.NOTICE_MINUTES
     per_run = P.PLAN_MINUTES + P.MAX_PAIRS * P.ASK_MINUTES + P.NOTICE_MINUTES
     assert P.MAX_PAIRS == 1 and per_run == 11
-    assert P.RUN_CAP * per_run <= P.MINUTES_BUDGET == 540 and P.RUN_CAP == 49
+    assert P.MEASURED_RUN_MINUTES <= per_run      # 실측은 최악보다 클 수 없다
+    assert P.RUN_CAP * P.MEASURED_RUN_MINUTES <= P.MINUTES_BUDGET == 540 and P.RUN_CAP == 180
 
 
 def test_below_cap_does_not_disable(tmp_path):

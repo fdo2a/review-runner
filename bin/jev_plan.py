@@ -49,7 +49,11 @@ PLAN_MINUTES = 1
 ASK_MINUTES = 8
 NOTICE_MINUTES = 2
 MINUTES_BUDGET = 540
-RUN_CAP = MINUTES_BUDGET // (PLAN_MINUTES + MAX_PAIRS * ASK_MINUTES + NOTICE_MINUTES)      # 49
+# 상한은 실측으로 센다(2026-11-28 사용자 「실측으로 올려」). 위 세 값(작업별 timeout)은 최악이라 49회였는데, 11/24-28 실제
+# 실행 8번은 작업마다 1분 올림으로 쳐서 1-3분이었다(작업 2-3개). 최댓값 3분으로 540분을 나눈다. 실행이 timeout 까지
+# 끌리는 일이 되풀이되면(일어난 적 없다) 실패 알림으로 드러나고, 그때 이 값을 다시 잰다.
+MEASURED_RUN_MINUTES = 3
+RUN_CAP = MINUTES_BUDGET // MEASURED_RUN_MINUTES      # 180
 AUTO_RETRY = frozenset({'partial', 'failed', 'no_key'})
 # 자동 대상은 이 날짜 이후 글만(v5 §2 「US 일간, 11/24 부터」). 손 재실행에는 걸지 않는다.
 AUTO_FROM = dt.date(2026, 11, 24)

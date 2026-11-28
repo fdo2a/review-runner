@@ -3,7 +3,7 @@ name: jev-binding
 # jev-data — Worker 가 저장만 하고 글 보고서·초안 알림에 쓴다)를 알림 서버에 낸다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다. 맥은 아무것도 하지 않는다(설계 v7 — 2026-11-22).
 # - 발행 전 검토(prepub-review)가 끝날 때마다 + 손 재실행. 이 파일은 main 에만 있고 main 의 파일로 돈다.
 # - 월 상한: plan 이 이번 달 실행 수를 세어 상한째 실행에서 이 워크플로를 끈다(꺼지면 workflow_run 으로도 안 뜬다).
-#   매달 1일 jev-monthly.yml 이 다시 켠다. 실행 하나의 최악 = plan 1 + ask 8 + notices 2 = 11분 → 49번 ≤ 540분.
+#   매달 1일 jev-monthly.yml 이 다시 켠다. 실행 하나 = 실측 최대 3분(11/24-28 8번, 최악은 timeout 합 11분) → 180번 ≤ 540분.
 # - 재실행(run_attempt != 1)은 아무것도 하지 않는다 — 실패한 작업만 다시 돌려 상한 밖에서 Jev·알림이 나가지 않게.
 # - 공개 레포의 코드는 받지도 돌리지도 않는다. 초안은 이 레포 drafts 가지의 자료로만, 커밋을 고정해 읽는다.
 # - 열쇠: TYPESAFE_API_KEY 는 「ask Jev」 단계에만, JEV_SUBMIT_KEY·ALERTS_WORKER_URL 은 「notify」 단계에만.

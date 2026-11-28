@@ -16,7 +16,7 @@
   알림에 쓴다. 꼴은 `bin/jev_notify.py` 의 `data_obj`)에 낸다(참고용, 발행과 무관). `kind: jev-list` 는 월 상한 안내만.
   결과 `jev-results` 가지 `results/<rid>.<draft_sha 앞 12>.a<k>.jev.json`, 알림 기록 `….jev.notice.json`
   (다시 낸 것은 `.notice.r1-r3.json`) — 덮지 않음. 못 낸 알림은 다음 실행의 plan 이 한 번에 2통까지 다시 낸다.
-  월 상한: 이번 달 실행 수가 `RUN_CAP`(49, 실행당 최악 11분 → 540분 이하)에 닿으면 plan 이 jev.yml 을 끄고
+  월 상한: 이번 달 실행 수가 `RUN_CAP`(180, 실행당 실측 3분 → 540분 이하 — 11/28 전엔 최악 11분으로 49)에 닿으면 plan 이 jev.yml 을 끄고
   상한 안내를 한 통 낸다. 매달 1일 00:05 UTC `jev-monthly.yml` 이 다시 켠다. 재실행(run_attempt ≠ 1)은 아무것도 안 한다.
   비밀값: `TYPESAFE_API_KEY`(「ask Jev」 단계만), `JEV_SUBMIT_KEY`·`ALERTS_WORKER_URL`(「notify」 단계만).
   칸 설명 표 `bin/field_desc.json`·묻는 문구·표식 읽기 판을 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을
