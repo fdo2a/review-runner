@@ -98,14 +98,18 @@ def result_paths(repo, run=subprocess.run):
 
 
 RUNS_PER_PAGE = 100
+# 뉴스 검토(us-news) 완료로 깨어나 plan 부터 건너뛴 jev.yml 실행의 이름 표시(jev.yml run-name) — 분을 쓰지 않아 세지 않는다.
+NEWS_RUN_MARK = ' us-news-'
 MAX_RUN_PAGES = 20         # 2,000 실행 — 그보다 많으면 닫힌 쪽(셀 수 없다)
 
 
 def month_runs(repo, month_start_date, exclude_id=None, run=subprocess.run):
     """이번 달(UTC) 만들어진 jev.yml 실행 수 — 이벤트·결과와 상관없이 전부(plan 만 돈 실행, 결과 쓰기에 실패한
-    실행, 시간 초과로 끝난 실행 포함). `exclude_id` 는 지금 실행(목록에 이미 있을 수 있다). 쪽을 끝까지 넘긴다.
+    실행, 시간 초과로 끝난 실행 포함). 뉴스 검토로 깨어나 건너뛴 실행(이름에 NEWS_RUN_MARK)만 뺀다(2026-11-28).
+    `exclude_id` 는 지금 실행(목록에 이미 있을 수 있다). 쪽을 끝까지 넘긴다.
     목록을 못 읽거나(404 포함) 꼴이 어긋나면 GhError — 호출자는 아무것도 잡지 않는다."""
     ids = set()
+    news = set()
     total = None
     for page in range(1, MAX_RUN_PAGES + 1):
         path = (f'repos/{repo}/actions/workflows/jev.yml/runs?created=%3E%3D{month_start_date}'
@@ -122,15 +126,16 @@ def month_runs(repo, month_start_date, exclude_id=None, run=subprocess.run):
             rid = r.get('id') if isinstance(r, dict) else None
             if type(rid) is not int:
                 raise GhError('jev.yml run without id')
-            ids.add(rid)
-        if len(rows) < RUNS_PER_PAGE or len(ids) >= total:
+            title = r.get('display_title')
+            (news if isinstance(title, str) and NEWS_RUN_MARK in title else ids).add(rid)
+        if len(rows) < RUNS_PER_PAGE or len(ids) + len(news) >= total:
             break
     else:
         raise GhError('too many jev.yml runs to count')
     mine = exclude_id is not None and exclude_id in ids
     ids.discard(exclude_id)
-    # 목록 수와 total_count 중 큰 쪽 — 쪽을 넘기는 사이에 새 실행이 끼어도 덜 세지 않는다
-    return max(len(ids), total - (1 if mine else 0))
+    # 목록 수와 total_count(뉴스 실행 뺀) 중 큰 쪽 — 쪽을 넘기는 사이에 새 실행이 끼어도 덜 세지 않는다
+    return max(len(ids), total - len(news) - (1 if mine else 0))
 
 
 def read_attempt(repo, path, run=subprocess.run):

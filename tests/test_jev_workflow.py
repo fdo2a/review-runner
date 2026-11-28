@@ -201,3 +201,18 @@ def test_untouched_files():
     got = subprocess.run(['git', '-C', ROOT, 'diff', '--stat', 'origin/main', '--', '.github/workflows/review.yml',
                           'bin/run_review.py', 'bin/assemble.py'], capture_output=True, text=True)
     assert got.returncode == 0 and got.stdout == ''
+
+
+def test_news_review_does_not_wake_jev():
+    """뉴스 검토 완료로 깨어나면 plan 부터 건너뛴다 — 이름표는 review.yml run-name 의 요청 ID(2026-11-28)."""
+    import jev_gh
+    text, doc = load()
+    assert doc['run-name'] == 'jev-binding ${{ github.event.workflow_run.display_title || inputs.request_id }}'
+    assert doc['jobs']['plan']['if'] == ("github.run_attempt == 1 && "
+                                         f"!contains(github.event.workflow_run.display_title, '{jev_gh.NEWS_RUN_MARK}')")
+    for name in ('ask', 'notices'):                  # plan 이 건너뛰면 따라 건너뛴다(always() 없음)
+        assert doc['jobs'][name]['needs'] == 'plan' and 'always()' not in doc['jobs'][name]['if']
+    with open(os.path.join(ROOT, '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
+        assert yaml.safe_load(fh)['run-name'] == 'prepub-review ${{ inputs.request_id }}'
+    assert ('prepub-review ' + 'us-news-2026-12-01-0123456789ab').find(jev_gh.NEWS_RUN_MARK) > 0
+    assert jev_gh.NEWS_RUN_MARK not in 'prepub-review us-2026-12-01-0123456789ab'

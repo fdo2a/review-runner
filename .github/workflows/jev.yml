@@ -1,4 +1,6 @@
 name: jev-binding
+# 실행 이름에 깨운 검토의 이름(요청 ID 포함)을 싣는다 — 월 실행 수가 뉴스 검토로 깨어나 건너뛴 실행을 빼고 센다.
+run-name: jev-binding ${{ github.event.workflow_run.display_title || inputs.request_id }}
 # Jev 숫자 대상 대조 — 초안의 숫자 이름표가 가리키는 칸과 문장이 말하는 대상이 같은지 Jev 에 묻고, 결과 자료(kind
 # jev-data — Worker 가 저장만 하고 글 보고서·초안 알림에 쓴다)를 알림 서버에 낸다. 참고용이다: 발행을 막지도 기다리게 하지도 않는다. 맥은 아무것도 하지 않는다(설계 v7 — 2026-11-22).
 # - 발행 전 검토(prepub-review)가 끝날 때마다 + 손 재실행. 이 파일은 main 에만 있고 main 의 파일로 돈다.
@@ -27,7 +29,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    if: github.run_attempt == 1
+    # 뉴스 검토(us-news) 완료로 깨어나면 아무것도 하지 않는다 — Jev 는 US 일간만 묻는다(2026-11-28). ask·notices 도 따라 건너뛴다.
+    if: github.run_attempt == 1 && !contains(github.event.workflow_run.display_title, ' us-news-')
     runs-on: ubuntu-latest
     timeout-minutes: 1
     permissions:

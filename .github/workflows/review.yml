@@ -1,4 +1,6 @@
 name: prepub-review
+# 실행 이름에 요청 ID 를 싣는다 — jev.yml 이 뉴스 검토(us-news) 완료를 알아보고 건너뛴다(2026-11-28 사용자 「필요없으면 꺼」).
+run-name: prepub-review ${{ inputs.request_id }}
 # 발행 전 codex 검토 — fdo2a/fdo2a.github.io 의 클라우드 루틴이 REST 로 띄운다(GraphQL 은 루틴에서 막힌다).
 # 이 워크플로는 공개 레포의 코드를 실행하지 않는다. 묶음 파일은 데이터다.
 on:

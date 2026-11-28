@@ -360,3 +360,13 @@ def test_resend_skips_an_entry_whose_draft_cannot_be_read(tmp_path):
     out = tmp_path / 'resend'
     assert g(gh, 'get-resend', '--repo', REPO, '--list', json.dumps(entries), '--out', str(out)) == 0
     assert json.loads((out / 'list.json').read_text()) == [] and not (out / '0.jev.json').exists()
+
+
+def test_month_runs_skips_news_woken_runs():
+    """뉴스 검토(us-news) 완료로 깨어나 건너뛴 실행은 세지 않는다 — US·옛 이름 실행은 그대로 센다(2026-11-28)."""
+    from jev_fakes import FakeGH
+    gh = FakeGH()
+    gh.runs.extend([1, (2, 'jev-binding prepub-review us-news-2026-12-01-0123456789ab'),
+                    (3, 'jev-binding prepub-review us-2026-12-01-0123456789ab'), (4, 'jev-binding'), (5, 'jev-binding prepub-review')])
+    assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 4
+    assert G.month_runs('fdo2a/review-runner', '2026-12-01', exclude_id=3, run=gh) == 3

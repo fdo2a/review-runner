@@ -92,7 +92,7 @@ class FakeGH:
             self.run_queries.append(q)
             per, page = int(q.get('per_page', 30)), int(q.get('page', 1))
             rows = self.runs[(page - 1) * per:page * per]
-            return self._json({'total_count': len(self.runs), 'workflow_runs': [{'id': r} for r in rows]})
+            return self._json({'total_count': len(self.runs), 'workflow_runs': [{'id': r} if isinstance(r, int) else {'id': r[0], 'display_title': r[1]} for r in rows]})
         if route == 'commits':
             if not self.branch:
                 return self._404()
