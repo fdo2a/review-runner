@@ -68,3 +68,24 @@ def test_the_writers_research_notes_come_along(tmp_path):
     out = tmp_path / 'tree'
     assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
     assert (out / 'research_notes.md').read_text() == '# notes'
+
+
+def test_a_news_brief_takes_its_evidence_from_data(tmp_path):
+    """US 뉴스·산업 브리프(2026-11-28 설계 v1.3 §2.4) — 글은 news/<D>.html, 근거는 일간과 같은 data/."""
+    r, sha = pub(tmp_path)
+    b = bundle(tmp_path, post_path='news/2026-11-25.html', data_commit=sha)
+    out = tmp_path / 'tree'
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
+    assert (out / 'news/2026-11-25.html').read_text() == '<p>draft</p>'
+    assert (out / 'data/market_data.json').exists()
+    assert not (out / 'secret.txt').exists()
+
+
+def test_other_news_paths_are_still_refused(tmp_path):
+    r, sha = pub(tmp_path)
+    for bad in ('news/../posts/2026-11-25.html', 'news/2026-11-25.json', 'kr/news/2026-11-25.html', 'news/x.html'):
+        b = tmp_path / bad.replace('/', '_')
+        b.mkdir()
+        (b / 'post.html').write_text('x')
+        (b / 'manifest.json').write_text(json.dumps({'post_path': bad, 'data_commit': sha}))
+        assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')]) == 2

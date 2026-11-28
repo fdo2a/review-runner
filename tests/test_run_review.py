@@ -178,3 +178,36 @@ def test_a_short_review_whose_finding_says_a_source_was_unreadable_is_kept(tmp_p
     body = 'cat >/dev/null; echo "- §매크로: 발표문을 읽을 수 없어 해당 수치를 확인하지 못했다."; echo "=== 문체 지적 ==="\n'
     res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
     assert res['status'] == 'reviewed'
+
+
+def test_a_news_brief_request_id_is_accepted(tmp_path, monkeypatch):
+    """사이트 bundle.request_id('us-news', D) 의 꼴(설계 v1.3 §2.4)."""
+    rid = 'us-news-2026-11-25-0123456789ab'
+    b = tmp_path / 'b'
+    b.mkdir()
+    (tmp_path / 'tree').mkdir(exist_ok=True)
+    files = {'post.html': b'<p>post</p>', 'prompt.txt': '검토해 줘'.encode()}
+    for rel, data in files.items():
+        (b / rel).write_bytes(data)
+    (b / 'manifest.json').write_text(json.dumps({'request_id': rid, 'files': {k: h(v) for k, v in files.items()}}))
+    codex = fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"; echo "=== 문체 지적 ==="; echo "없음"\n')
+    res, _ = run(tmp_path, monkeypatch, codex, b=b, rid=rid)
+    assert res['status'] == 'reviewed'
+
+
+def test_other_section_names_are_still_refused():
+    for rid in ('kr-news-2026-11-25-0123456789ab', 'us-newsx-2026-11-25-0123456789ab', 'news-2026-11-25-0123456789ab'):
+        assert not rr.REQUEST_ID.match(rid)
+
+
+def test_the_workflow_accepts_the_same_request_ids_as_run_review():
+    """review.yml 의 입력 검사와 run_review.REQUEST_ID 가 같은 꼴을 받는다."""
+    import re
+    import subprocess
+    path = os.path.join(os.path.dirname(__file__), '..', '.github', 'workflows', 'review.yml')
+    text = open(path, encoding='utf-8').read()
+    pat = re.search(r"grep -Eq '([^']+)'", text).group(1)
+    for rid in ('us-2026-11-25-0123456789ab', 'kr-2026-11-25-0123456789ab', 'jp-2026-11-25-0123456789ab',
+                'us-news-2026-11-25-0123456789ab', 'kr-news-2026-11-25-0123456789ab', 'us-2026-11-25-0123'):
+        shell = subprocess.run(['grep', '-Eq', pat], input=rid, text=True).returncode == 0
+        assert shell == bool(rr.REQUEST_ID.match(rid)), rid

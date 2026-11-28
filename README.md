@@ -2,6 +2,7 @@
 
 발행 전 codex 검토. 공개 레포 `fdo2a/fdo2a.github.io` 의 클라우드 루틴이 초안 묶음을 `review-drafts` 브랜치에
 올리고 `prepub-review` 워크플로를 REST 로 띄운다. 결과는 `results/<request_id>.json`.
+요청 ID 는 `us|kr|jp|us-news-YYYY-MM-DD-<12 hex>`(`us-news` = US 뉴스·산업 브리프 `news/<D>.html`, 근거 `data/` — 2026-11-28).
 
 - 비밀값: `CODEX_AUTH_JSON_B64`(클라우드 전용 ChatGPT 기기 인증 로그인, 실행마다 갱신본으로 덮어씀),
   `CODEX_AUTH_WRITER_PAT`(이 레포 Secrets 쓰기만, fine-grained).
