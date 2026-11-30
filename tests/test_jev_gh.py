@@ -370,3 +370,14 @@ def test_month_runs_skips_news_woken_runs():
                     (3, 'jev-binding prepub-review us-2026-12-01-0123456789ab'), (4, 'jev-binding'), (5, 'jev-binding prepub-review')])
     assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 4
     assert G.month_runs('fdo2a/review-runner', '2026-12-01', exclude_id=3, run=gh) == 3
+
+
+def test_month_runs_skips_kr_woken_runs():
+    """KR 일간·KR 뉴스 검토 완료로 깨어나 건너뛴 실행도 세지 않는다(2026-11-30 KR 설계 v1.2 §2.6)."""
+    from jev_fakes import FakeGH
+    gh = FakeGH()
+    gh.runs.extend([(1, 'jev-binding prepub-review kr-2026-12-01-0123456789ab'),
+                    (2, 'jev-binding prepub-review kr-news-2026-12-01-0123456789ab'),
+                    (3, 'jev-binding prepub-review us-news-2026-12-01-0123456789ab'),
+                    (4, 'jev-binding prepub-review us-2026-12-01-0123456789ab'), 5])
+    assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 2

@@ -208,11 +208,15 @@ def test_news_review_does_not_wake_jev():
     import jev_gh
     text, doc = load()
     assert doc['run-name'] == 'jev-binding ${{ github.event.workflow_run.display_title || inputs.request_id }}'
-    assert doc['jobs']['plan']['if'] == ("github.run_attempt == 1 && "
-                                         f"!contains(github.event.workflow_run.display_title, '{jev_gh.NEWS_RUN_MARK}')")
+    assert doc['jobs']['plan']['if'] == "github.run_attempt == 1" + ''.join(
+        f" && !contains(github.event.workflow_run.display_title, '{m}')" for m in jev_gh.SKIP_RUN_MARKS)
     for name in ('ask', 'notices'):                  # plan 이 건너뛰면 따라 건너뛴다(always() 없음)
         assert doc['jobs'][name]['needs'] == 'plan' and 'always()' not in doc['jobs'][name]['if']
     with open(os.path.join(ROOT, '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
         assert yaml.safe_load(fh)['run-name'] == 'prepub-review ${{ inputs.request_id }}'
-    assert ('prepub-review ' + 'us-news-2026-12-01-0123456789ab').find(jev_gh.NEWS_RUN_MARK) > 0
-    assert jev_gh.NEWS_RUN_MARK not in 'prepub-review us-2026-12-01-0123456789ab'
+    def skipped(title):
+        return any(m in title for m in jev_gh.SKIP_RUN_MARKS)
+    for rid in ('us-news-2026-12-01-0123456789ab', 'kr-2026-12-01-0123456789ab', 'kr-news-2026-12-01-0123456789ab'):
+        assert skipped('jev-binding prepub-review ' + rid), rid           # KR 일간·KR 뉴스도 건너뛴다(2026-11-30)
+    assert not skipped('jev-binding prepub-review us-2026-12-01-0123456789ab')
+    assert not skipped('jev-binding us-2026-12-01-0123456789ab')          # 손 재실행(inputs.request_id)
