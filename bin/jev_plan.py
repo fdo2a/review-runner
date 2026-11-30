@@ -8,8 +8,8 @@
 (발행 전 검토 결과)과 `jev-results` 가지만 읽는다. 공개 레포는 읽지 않는다.
 
 - **띄우기**: 발행 전 검토가 끝날 때마다(workflow_run) + 손 재실행(dispatch).
-  - workflow_run: 검토 결과를 훑어 대상(`us-`·draft_sha 40자·나이 규칙 안·`AUTO_FROM` 이후 글·시도 허용)을 오래된
-    것부터 한 실행에 한 쌍.
+  - workflow_run: 검토 결과를 훑어 대상(`us-`·draft_sha 40자·나이 규칙 안·`AUTO_FROM` 이후 글·시도 허용)을 한
+    실행에 한 쌍. 아직 안 물은 글을 새것부터 먼저, 없으면 다시 물을 글을 오래된 것부터(11/30).
   - dispatch: 입력 둘을 `review.yml` 과 같은 정규식으로, `us-` 만 · 나이 규칙 · main 의 검토 결과에 같은 쌍 · 시도 규칙.
     어기면 실패로 끝난다.
 - **시도 규칙**: k = 아직 없는 가장 작은 번호. `ok` 시도가 있으면 끝, 쌍마다 최대 4번. 자동은 가장 최근 시도가
@@ -227,9 +227,21 @@ def plan(event, rid, sha, results_dir, repo, today, run=subprocess.run, log=prin
             raise Refuse('an ok attempt exists or all attempts are used')
         return [{'rid': rid, 'sha': sha, 'k': k}], resend, cap
     out = []
-    for _d, r, s in candidates(results_dir, today):
+    cands = candidates(results_dir, today)
+    # 아직 한 번도 안 물은 글을 새것부터 먼저(2026-11-30 사용자 「고쳐」) — 11/28 실행에서 11/24 글의 세 번째 시도가
+    # 한 자리를 가져가 11/27 글이 끝내 물리지 않았다. 시도 파일이 없으면 k=1 이라 읽을 것도 없다.
+    for _d, r, s in reversed(cands):
         if len(out) >= MAX_PAIRS:
             break
+        if not any(jev_bind.result_path(r, s, k) in paths for k in range(1, jev_bind.MAX_ATTEMPTS + 1)):
+            out.append({'rid': r, 'sha': s, 'k': 1})
+    # 남는 자리는 다시 묻기 — 오래된 것부터(전과 같은 규칙)
+    taken = {(p['rid'], p['sha']) for p in out}
+    for _d, r, s in cands:
+        if len(out) >= MAX_PAIRS:
+            break
+        if (r, s) in taken:
+            continue
         try:
             k = next_attempt(r, s, paths, read, auto=True)
         except Unreadable as e:

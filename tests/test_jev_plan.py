@@ -64,11 +64,29 @@ def planned(tmp, gh, **kw):
 
 # ── workflow_run 훑기 ───────────────────────────────────────────────────
 
-def test_scan_plans_the_oldest_one(tmp_path):
+def test_scan_plans_the_newest_unasked_one(tmp_path):
     gh = FakeGH(branch=False)
     res = results(tmp_path, [(R3, SHA3), (R1, SHA1), (R2, SHA2)])
     code, o = planned(tmp_path, gh, res=res)
-    assert code == 0 and o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 1}] and o['cap'] == '0'
+    assert code == 0 and o['pairs'] == [{'rid': R3, 'sha': SHA3, 'k': 1}] and o['cap'] == '0'
+
+
+def test_new_post_before_retry_of_old_one(tmp_path):
+    # 11/28 실제 꼴: 앞 글이 partial 두 번(다시 물을 수 있음), 새 글은 아직 안 물음 → 새 글이 먼저
+    gh = FakeGH()
+    attempt(gh, R1, SHA1, 1, 'partial')
+    attempt(gh, R1, SHA1, 2, 'partial')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1), (R2, SHA2)]))
+    assert o['pairs'] == [{'rid': R2, 'sha': SHA2, 'k': 1}]
+
+
+def test_retry_oldest_first_when_every_post_was_asked(tmp_path):
+    gh = FakeGH()
+    attempt(gh, R1, SHA1, 1, 'partial')
+    attempt(gh, R2, SHA2, 1, 'failed')
+    attempt(gh, R3, SHA3, 1, 'ok')
+    _c, o = planned(tmp_path, gh, res=results(tmp_path, [(R1, SHA1), (R2, SHA2), (R3, SHA3)]))
+    assert o['pairs'] == [{'rid': R1, 'sha': SHA1, 'k': 2}]
 
 
 def test_scan_filters_prefix_sha_and_start_date(tmp_path):
