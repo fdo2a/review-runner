@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       request_id:
-        description: "us|kr|jp|us-news-YYYY-MM-DD-<12 hex>"
+        description: "us|kr|jp|us-news|kr-news-YYYY-MM-DD-<12 hex>"
         required: true
       draft_sha:
         description: "drafts commit (40 hex) in this repo — or, for runs submitted before 2026-11-22, review-drafts in fdo2a/fdo2a.github.io"
@@ -28,7 +28,7 @@ jobs:
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
         run: |
-          echo "$RID" | grep -Eq '^(us|kr|jp|us-news)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
+          echo "$RID" | grep -Eq '^(us|kr|jp|us-news|kr-news)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
           echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo bad draft_sha; exit 1; }
       - uses: actions/checkout@v4
         with:

@@ -183,7 +183,7 @@ def test_dispatch_regex_matches_review_yml():
     with open(os.path.join(here, '..', '.github', 'workflows', 'review.yml'), encoding='utf-8') as fh:
         text = fh.read()
     # review.yml 은 2026-11-28 부터 us-news(US 뉴스·산업 브리프)도 받는다 — Jev 는 그대로 us|kr|jp 만(설계 v1.3 §2.4).
-    # 그래서 같은 글자 대조 대신: Jev 가 받는 요청 ID 는 review.yml 도 받고, review.yml 이 더 받는 것은 us-news 뿐이다.
+    # 그래서 같은 글자 대조 대신: Jev 가 받는 요청 ID 는 review.yml 도 받고, review.yml 이 더 받는 것은 us-news·kr-news(11/30) 뿐이다.
     import re
     import subprocess
     pat = re.search(r"echo \"\$RID\" \| grep -Eq '([^']+)'", text).group(1)
@@ -192,7 +192,7 @@ def test_dispatch_regex_matches_review_yml():
                 'us-news-2026-11-25-0123456789ab', 'kr-news-2026-11-25-0123456789ab', 'us-2026-11-25-0123'):
         yml = subprocess.run(['grep', '-Eq', pat], input=rid, text=True).returncode == 0
         jev = bool(P.DISPATCH_RID.fullmatch(rid))
-        assert yml == (jev or rid.startswith('us-news-')), rid
+        assert yml == (jev or rid.startswith(('us-news-', 'kr-news-'))), rid
 
 
 def test_unknown_event_refused():

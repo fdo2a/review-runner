@@ -83,9 +83,26 @@ def test_a_news_brief_takes_its_evidence_from_data(tmp_path):
 
 def test_other_news_paths_are_still_refused(tmp_path):
     r, sha = pub(tmp_path)
-    for bad in ('news/../posts/2026-11-25.html', 'news/2026-11-25.json', 'kr/news/2026-11-25.html', 'news/x.html'):
+    for bad in ('news/../posts/2026-11-25.html', 'news/2026-11-25.json', 'kr/news/x.html', 'news/x.html',
+                'kr/news/../posts/2026-11-25.html', 'jp/news/2026-11-25.html'):
         b = tmp_path / bad.replace('/', '_')
         b.mkdir()
         (b / 'post.html').write_text('x')
         (b / 'manifest.json').write_text(json.dumps({'post_path': bad, 'data_commit': sha}))
         assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')]) == 2
+
+
+def test_a_kr_news_post_takes_its_evidence_from_kr_data(tmp_path):
+    """KR 뉴스(2026-11-30 설계 v1.2 §2.6) — 글은 kr/news/<D>.html, 근거는 KR 일간과 같은 kr/data/."""
+    r, sha = pub(tmp_path)
+    (r / 'kr/data/news').mkdir(parents=True)
+    (r / 'kr/data/news/2026-11-27.json').write_text('{"items": []}')
+    git(r, 'add', '-A')
+    git(r, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'kr')
+    sha = git(r, 'rev-parse', 'HEAD')
+    b = bundle(tmp_path, post_path='kr/news/2026-11-27.html', data_commit=sha)
+    out = tmp_path / 'tree'
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
+    assert (out / 'kr/news/2026-11-27.html').read_text() == '<p>draft</p>'
+    assert (out / 'kr/data/news/2026-11-27.json').exists()
+    assert not (out / 'data/market_data.json').exists() and not (out / 'secret.txt').exists()

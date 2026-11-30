@@ -16,10 +16,11 @@ import subprocess
 import sys
 import tarfile
 
-POST = re.compile(r'^(posts|kr/posts|japan/daily|news)/\d{4}-\d{2}-\d{2}\.html$')
+POST = re.compile(r'^(posts|kr/posts|japan/daily|news|kr/news)/\d{4}-\d{2}-\d{2}\.html$')
 SHA = re.compile(r'^[0-9a-f]{40}$')
 # news = US 뉴스·산업 브리프(2026-11-28) — 근거는 일간과 같은 data/(기사 요약·텔레그램·market_data)
-DATA_DIRS = {'posts': 'data', 'kr/posts': 'kr/data', 'news': 'data'}
+# kr/news = KR 뉴스(2026-11-30) — 근거는 KR 일간과 같은 kr/data/
+DATA_DIRS = {'posts': 'data', 'kr/posts': 'kr/data', 'news': 'data', 'kr/news': 'kr/data'}
 STYLE_REFS = ('.claude/agents/STYLE_EXEMPLARS.md',)
 SUFFIXES = ('.html', '.json', '.jsonl', '.txt', '.md')
 

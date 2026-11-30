@@ -196,7 +196,8 @@ def test_a_news_brief_request_id_is_accepted(tmp_path, monkeypatch):
 
 
 def test_other_section_names_are_still_refused():
-    for rid in ('kr-news-2026-11-25-0123456789ab', 'us-newsx-2026-11-25-0123456789ab', 'news-2026-11-25-0123456789ab'):
+    for rid in ('jp-news-2026-11-25-0123456789ab', 'us-newsx-2026-11-25-0123456789ab', 'news-2026-11-25-0123456789ab',
+                'kr-newsx-2026-11-25-0123456789ab'):
         assert not rr.REQUEST_ID.match(rid)
 
 
@@ -211,3 +212,18 @@ def test_the_workflow_accepts_the_same_request_ids_as_run_review():
                 'us-news-2026-11-25-0123456789ab', 'kr-news-2026-11-25-0123456789ab', 'us-2026-11-25-0123'):
         shell = subprocess.run(['grep', '-Eq', pat], input=rid, text=True).returncode == 0
         assert shell == bool(rr.REQUEST_ID.match(rid)), rid
+
+
+def test_a_kr_news_request_id_is_accepted(tmp_path, monkeypatch):
+    """사이트 bundle.request_id('kr-news', D) 의 꼴(2026-11-30 설계 v1.2 §2.6)."""
+    rid = 'kr-news-2026-11-27-0123456789ab'
+    b = tmp_path / 'b'
+    b.mkdir()
+    (tmp_path / 'tree').mkdir(exist_ok=True)
+    files = {'post.html': b'<p>post</p>', 'prompt.txt': '검토해 줘'.encode()}
+    for rel, data in files.items():
+        (b / rel).write_bytes(data)
+    (b / 'manifest.json').write_text(json.dumps({'request_id': rid, 'files': {k: h(v) for k, v in files.items()}}))
+    codex = fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"; echo "=== 문체 지적 ==="; echo "없음"\n')
+    res, _ = run(tmp_path, monkeypatch, codex, b=b, rid=rid)
+    assert res['status'] == 'reviewed'
