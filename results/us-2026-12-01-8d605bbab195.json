@@ -1,0 +1,12 @@
+{
+ "request_id": "us-2026-12-01-8d605bbab195",
+ "draft_sha": "78217dd221f68c7e02590aecb4618a52729411af",
+ "started_at": "2026-12-01T22:24:42Z",
+ "status": "suspicious_output",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "7bf27118275fb9d462c64ee7b5480c969baf0b3c8f01898957e1241ef637807f",
+ "codex_exit": 0,
+ "error": "검토 답에 긴 인코딩 덩어리가 있다 — 답을 버린다",
+ "finished_at": "2026-12-01T22:25:43Z"
+}
