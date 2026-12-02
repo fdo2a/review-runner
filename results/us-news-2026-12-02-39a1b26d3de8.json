@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-02-39a1b26d3de8",
+ "draft_sha": "59ce696fbf48c942326b490c0194efe72c83ba80",
+ "started_at": "2026-12-02T22:27:56Z",
+ "status": "suspicious_output",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "0b85c277bd3814933b53e2d1d18f9abd54dba6e125fe17275ced8da7bd8a45b5",
+ "codex_exit": 0,
+ "error": "검토 답에 긴 인코딩 덩어리가 있다 — 답을 버린다",
+ "finished_at": "2026-12-02T22:29:09Z"
+}
