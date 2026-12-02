@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-01-95421ceed7b9",
+ "draft_sha": "ffb41725a7188ee7130832671977c59973faec46",
+ "started_at": "2026-12-02T15:10:19Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "0908b06263732703bc42a369a6abbde550ee76065e90535bf5153997ede4065a",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스·경제 / `108561511` / 구인 건수와 예상치, 실업자 1명당 구인 수를 각각 「명」으로 표기했다. / 구인 자리는 사람 수가 아니라 **건수**이므로 774만 건, 예상 740만 건, 실업자 1명당 1.1건이다. 근거: `data/news/2026-12-01.json`의 해당 기사 제목·요약, `research_notes.md`의 JOLTS 항목.\n\n- 오늘의 뉴스·경제 / `https://fortune.com/2026/12/01/thanksgiving-airfare-prices-holiday-travel/` / 본문에 철도회사 이름을 「아멕스트랙」으로 썼다. / 영문 제목의 **Amtrak**, 기사 제목에 쓴 「암트랙」이 맞다. 근거: `data/news/2026-12-01.json`의 해당 기사 `title`.\n\n- 오늘의 뉴스·기업 / `108561777` / 하원의 핵심 절차 표결이 「2일(현지시간)」 이미 통과됐다고 썼다. 제목의 「서명 단계로」도 아직 남은 본회의 표결이 끝난 것처럼 읽힌다. / 기사는 **12월 1일 21:43 UTC**, 미국 동부시간 1일 16:43에 게시됐으며, 그때 절차 표결은 통과했고 본회의 표결은 예정 단계였다. 근거: `data/news/2026-12-01.json`의 `published`·`summary_ko`, `research_notes.md`의 전력·인허가 항목.\n\n- 오늘의 뉴스·기업 / `https://www.cbsnews.com/news/trump-administration-stakes-companies-nvidia-investment/` / 엔비디아 지분 인수를 검토 중이라고 쓴 뒤 「이번 투자는 의회 승인 없이 진행됐다」고 단정해 같은 기사 안에서 진행 상태가 어긋난다. / 해당 요약이 전하는 엔비디아 지분 인수는 **검토 단계**다. 근거: `data/news/2026-12-01.json`의 해당 기사 `title`·`summary_ko`.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-02T15:11:37Z"
+}
