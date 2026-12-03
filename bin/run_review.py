@@ -36,12 +36,37 @@ BLOB = re.compile(r'[A-Za-z0-9+/_=-]{80,}|(?:[0-9a-fA-F]{2}[\s:]?){48,}')
 _B64_TOKEN = re.compile(r'^[A-Za-z0-9+/_=-]{8,}$')
 
 
-def has_blob(text):
+def input_text(*dirs, cap=64 << 20):
+    """검토 입력(초안 묶음·검토 폴더)의 글자 — 여기 그대로 있는 덩어리는 codex 가 인용한 것이다.
+
+    2026-12-02 US 뉴스 초안의 기사 주소(`com/politics/supreme-court/…-rcna610289`, 97자)를 codex 가 인용하자
+    두 번 다 suspicious_output 으로 버려져 글이 섰다. 입력은 공개 자료뿐이라 로그인 정보가 들어 있지 않다.
+    """
+    parts, total = [], 0
+    for d in dirs:
+        for root, _, files in os.walk(d):
+            for name in files:
+                path = os.path.join(root, name)
+                try:
+                    size = os.path.getsize(path)
+                    if os.path.islink(path) or total + size > cap:
+                        continue
+                    with open(path, 'rb') as fh:
+                        parts.append(fh.read().decode('utf-8', 'ignore'))
+                    total += size
+                except OSError:
+                    continue
+    return '\n'.join(parts)
+
+
+def has_blob(text, inputs=''):
     """긴 인코딩 덩어리 — 그대로든, 공백·줄바꿈으로 잘게 나눴든(codex 구현 재검토 #1).
 
     대소문자·숫자가 섞인 base64 알파벳 조각이 공백으로만 이어져 80자를 넘으면 덩어리로 본다. 경로·파일 이름은
-    `.`·`:` 가 끼어 끊긴다.
+    `.`·`:` 가 끼어 끊긴다. 검토 입력(`inputs`)에 글자 그대로 있는 덩어리는 인용이라 덩어리로 치지 않는다.
     """
+    if inputs:
+        text = BLOB.sub(lambda m: ' ' if m.group(0) in inputs else m.group(0), text)
     if BLOB.search(text):
         return True
     run = 0
@@ -212,7 +237,7 @@ def main(argv=None):
             # codex 가 파일을 못 읽고도 0 으로 끝나며 「검토하지 못했다」고 답한다 — 검토가 아니다.
             return finish(status='sandbox_failed', codex_exit=code, error='codex 샌드박스가 파일을 못 읽었다')
         if code == 0 and stdout.strip():
-            if has_blob(stdout):
+            if has_blob(stdout, input_text(a.bundle, work)):
                 return finish(status='suspicious_output', codex_exit=0,
                               error='검토 답에 긴 인코딩 덩어리가 있다 — 답을 버린다')
             # 이유 칸에 codex 답을 옮기지 않는다 — 공개 기록까지 갈 수 있는 자리다(codex 구현 재검토 #1).

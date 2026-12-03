@@ -227,3 +227,20 @@ def test_a_kr_news_request_id_is_accepted(tmp_path, monkeypatch):
     codex = fake_codex(tmp_path, 'cat >/dev/null; echo "지적 없음"; echo "=== 문체 지적 ==="; echo "없음"\n')
     res, _ = run(tmp_path, monkeypatch, codex, b=b, rid=rid)
     assert res['status'] == 'reviewed'
+
+def test_a_long_article_url_quoted_from_the_draft_is_not_a_blob(tmp_path, monkeypatch):
+    """2026-12-02 US 뉴스 — 초안에 있는 97자 기사 주소를 인용한 답이 두 번 버려져 글이 섰다."""
+    url = 'https://www.nbcnews.com/politics/supreme-court/supreme-court-hears-major-gun-cases-challenging-bans-ar-15s-rcna610289'
+    (tmp_path / 'tree').mkdir(exist_ok=True)
+    (tmp_path / 'tree' / 'news.json').write_text(json.dumps({'url': url}))
+    body = f'cat >/dev/null; echo "- §정치: 출처 {url} 와 날짜가 다르다."; echo "=== 문체 지적 ==="\n'
+    res, _ = run(tmp_path, monkeypatch, fake_codex(tmp_path, body))
+    assert res['status'] == 'reviewed'
+
+
+def test_a_blob_not_in_the_inputs_is_still_caught_next_to_a_quoted_url():
+    url = 'com/politics/supreme-court/supreme-court-hears-major-gun-cases-challenging-bans-ar-15s-rcna610289'
+    blob = base64.b64encode(json.dumps(AUTH).encode()).decode()
+    assert not rr.has_blob(f'출처 {url}', inputs=f'<a href="https://www.nbcnews.{url}">')
+    assert rr.has_blob(f'출처 {url} {blob}', inputs=f'<a href="https://www.nbcnews.{url}">')
+    assert rr.has_blob(url)
