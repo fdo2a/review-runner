@@ -381,3 +381,12 @@ def test_month_runs_skips_kr_woken_runs():
                     (3, 'jev-binding prepub-review us-news-2026-12-01-0123456789ab'),
                     (4, 'jev-binding prepub-review us-2026-12-01-0123456789ab'), 5])
     assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 2
+
+
+def test_month_runs_skips_japan_woken_runs():
+    """일본 일간 검토 완료로 깨어나 건너뛴 실행도 세지 않는다(2026-12-03 일본 설계 v1.5 §2.6)."""
+    from jev_fakes import FakeGH
+    gh = FakeGH()
+    gh.runs.extend([(1, 'jev-binding prepub-review jp-2026-12-02-0123456789ab'),
+                    (2, 'jev-binding prepub-review us-2026-12-02-0123456789ab'), 3])
+    assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 2

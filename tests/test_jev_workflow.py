@@ -216,7 +216,8 @@ def test_news_review_does_not_wake_jev():
         assert yaml.safe_load(fh)['run-name'] == 'prepub-review ${{ inputs.request_id }}'
     def skipped(title):
         return any(m in title for m in jev_gh.SKIP_RUN_MARKS)
-    for rid in ('us-news-2026-12-01-0123456789ab', 'kr-2026-12-01-0123456789ab', 'kr-news-2026-12-01-0123456789ab'):
-        assert skipped('jev-binding prepub-review ' + rid), rid           # KR 일간·KR 뉴스도 건너뛴다(2026-11-30)
+    for rid in ('us-news-2026-12-01-0123456789ab', 'kr-2026-12-01-0123456789ab', 'kr-news-2026-12-01-0123456789ab',
+                'jp-2026-12-01-0123456789ab'):
+        assert skipped('jev-binding prepub-review ' + rid), rid           # KR 일간·KR 뉴스(11/30)·일본 일간(12/03)도 건너뛴다
     assert not skipped('jev-binding prepub-review us-2026-12-01-0123456789ab')
     assert not skipped('jev-binding us-2026-12-01-0123456789ab')          # 손 재실행(inputs.request_id)

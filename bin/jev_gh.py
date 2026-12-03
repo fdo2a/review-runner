@@ -99,14 +99,15 @@ def result_paths(repo, run=subprocess.run):
 
 RUNS_PER_PAGE = 100
 # plan 부터 건너뛴 jev.yml 실행의 이름 표시(jev.yml run-name) — 분을 쓰지 않아 세지 않는다.
-# US 뉴스 검토(us-news, 2026-11-28)와 KR 검토(kr-…·kr-news-…, 2026-11-30 — Jev 는 ^us- 만 묻는다). jev.yml plan if 와 같다.
-SKIP_RUN_MARKS = (' us-news-', ' kr-')
+# US 뉴스 검토(us-news, 2026-11-28)와 KR 검토(kr-…·kr-news-…, 2026-11-30)·일본 일간 검토(jp-…, 2026-12-03)
+# — Jev 는 ^us- 만 묻는다. jev.yml plan if 와 같다.
+SKIP_RUN_MARKS = (' us-news-', ' kr-', ' jp-')
 MAX_RUN_PAGES = 20         # 2,000 실행 — 그보다 많으면 닫힌 쪽(셀 수 없다)
 
 
 def month_runs(repo, month_start_date, exclude_id=None, run=subprocess.run):
     """이번 달(UTC) 만들어진 jev.yml 실행 수 — 이벤트·결과와 상관없이 전부(plan 만 돈 실행, 결과 쓰기에 실패한
-    실행, 시간 초과로 끝난 실행 포함). US 뉴스·KR 검토로 깨어나 건너뛴 실행(이름에 SKIP_RUN_MARKS)만 뺀다(2026-11-28·11-30).
+    실행, 시간 초과로 끝난 실행 포함). US 뉴스·KR·일본 검토로 깨어나 건너뛴 실행(이름에 SKIP_RUN_MARKS)만 뺀다(2026-11-28·11-30·12-03).
     `exclude_id` 는 지금 실행(목록에 이미 있을 수 있다). 쪽을 끝까지 넘긴다.
     목록을 못 읽거나(404 포함) 꼴이 어긋나면 GhError — 호출자는 아무것도 잡지 않는다."""
     ids = set()
