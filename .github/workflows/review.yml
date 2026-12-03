@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       request_id:
-        description: "us|kr|jp|us-news|kr-news-YYYY-MM-DD-<12 hex>"
+        description: "us|kr|jp|us-news|kr-news|us-weekly|kr-weekly|jp-weekly-YYYY-MM-DD-<12 hex>"
         required: true
       draft_sha:
         description: "drafts commit (40 hex) in this repo — or, for runs submitted before 2026-11-22, review-drafts in fdo2a/fdo2a.github.io"
@@ -28,7 +28,7 @@ jobs:
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
         run: |
-          echo "$RID" | grep -Eq '^(us|kr|jp|us-news|kr-news)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
+          echo "$RID" | grep -Eq '^(us|kr|jp|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}$' || { echo bad request_id; exit 1; }
           echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo bad draft_sha; exit 1; }
       - uses: actions/checkout@v4
         with:
@@ -51,6 +51,12 @@ jobs:
           if get manifest.json > "$RUNNER_TEMP/bundle/manifest.json" 2>/dev/null; then
             for f in post.html prompt.txt; do get "$f" > "$RUNNER_TEMP/bundle/$f" || { echo "bundle missing $f"; exit 1; }; done
             get research_notes.md > "$RUNNER_TEMP/bundle/research_notes.md" 2>/dev/null || rm -f "$RUNNER_TEMP/bundle/research_notes.md"
+            # 주간 글(2026-12-03)의 근거 — manifest 의 evidence 이름(ev01-ev24)만 받는다. 해시는 run_review 가, 놓을 자리는
+            # assemble.py 의 닫힌 경로 표가 본다. 이름 꼴이 아니면 받지 않고 멈춘다.
+            for n in $(python3 -c "import json,re,sys; e=json.load(open(sys.argv[1])).get('evidence') or []; ok=isinstance(e,list) and len(e)<=24 and all(isinstance(r,list) and len(r)==2 and isinstance(r[0],str) and re.fullmatch('ev[0-9]{2}',r[0]) for r in e); print(' '.join(r[0] for r in e) if ok else 'BAD')" "$RUNNER_TEMP/bundle/manifest.json"); do
+              [ "$n" != BAD ] || { echo "bad evidence list"; exit 1; }
+              get "$n" > "$RUNNER_TEMP/bundle/$n" || { echo "bundle missing $n"; exit 1; }
+            done
           else
             git -c protocol.version=2 fetch -q --depth 1 origin "$SHA"
             git show "FETCH_HEAD:drafts/$RID/manifest.json" > /dev/null || { echo "bundle missing"; exit 1; }

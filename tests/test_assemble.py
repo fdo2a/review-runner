@@ -47,7 +47,7 @@ def test_the_tree_holds_the_draft_and_that_commits_evidence_only(tmp_path):
 
 def test_a_path_outside_the_known_posts_is_refused(tmp_path):
     r, sha = pub(tmp_path)
-    for bad in ('../../etc/passwd', 'posts/../x.html', 'weekly/2026-W45.html'):
+    for bad in ('../../etc/passwd', 'posts/../x.html', 'weekly/2026-11-07.html', 'weekly/../2026-W45.html'):
         b = tmp_path / bad.replace('/', '_')
         b.mkdir()
         (b / 'post.html').write_text('x')
@@ -125,3 +125,58 @@ def test_a_japan_daily_post_takes_its_evidence_from_japan_data(tmp_path):
     assert (out / 'japan/data/daily/candidate/2026-12-02.json').exists()
     assert (out / 'japan/data/boj/2026-10-30.txt').exists()
     assert not (out / 'data/market_data.json').exists() and not (out / 'secret.txt').exists()
+
+
+# ── 주간 3종(2026-12-03, 공개 레포 설계 weekly_prepub v1.4 §2.6) — 근거는 묶음의 ev01…, 커밋에서는 문체 표본만 ──
+
+def weekly_bundle(tmp, post='weekly/2026-W48.html', evidence=None, files=None):
+    evidence = evidence if evidence is not None else [['ev01', 'data/weekly/2026-W48.json'],
+                                                      ['ev02', 'posts/2026-11-23.html']]
+    b = tmp / 'wb'
+    b.mkdir(parents=True)
+    (b / 'post.html').write_text('<p>weekly draft</p>')
+    for name, data in (files if files is not None else {'ev01': '{"key": "2026-W48"}', 'ev02': '<p>daily</p>'}).items():
+        (b / name).write_text(data)
+    return b
+
+
+def test_a_weekly_post_places_its_bundled_evidence_and_no_data_dir(tmp_path):
+    r, sha = pub(tmp_path)
+    for post in ('weekly/2026-W48.html', 'kr/weekly/2026-W48.html', 'japan/posts/2026-W48.html'):
+        b = weekly_bundle(tmp_path / post.replace('/', '_'), post)
+        man = {'post_path': post, 'data_commit': sha,
+               'evidence': [['ev01', 'data/weekly/2026-W48.json'], ['ev02', 'posts/2026-11-23.html']]}
+        (b / 'manifest.json').write_text(json.dumps(man))
+        out = tmp_path / ('tree_' + post.replace('/', '_'))
+        assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0, post
+        assert (out / post).read_text() == '<p>weekly draft</p>'
+        assert (out / 'data/weekly/2026-W48.json').read_text() == '{"key": "2026-W48"}'
+        assert (out / 'posts/2026-11-23.html').read_text() == '<p>daily</p>'
+        assert (out / '.claude/agents/STYLE_EXEMPLARS.md').exists()
+        assert not (out / 'data/market_data.json').exists()          # 커밋의 data/ 는 꺼내지 않는다
+
+
+def _weekly(tmp_path, evidence, post='weekly/2026-W48.html'):
+    r, sha = pub(tmp_path)
+    (tmp_path / 'case').mkdir()
+    b = weekly_bundle(tmp_path / 'case', post)
+    (b / 'manifest.json').write_text(json.dumps({'post_path': post, 'data_commit': sha, 'evidence': evidence}))
+    return assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(tmp_path / 'o')])
+
+
+def test_a_weekly_evidence_path_outside_the_closed_table_is_refused(tmp_path):
+    for i, bad in enumerate(('../secret.txt', 'secret.txt', 'data/market_data.json', 'posts/../secret.txt',
+                             '/etc/passwd', '.claude/agents/x.md')):
+        assert _weekly(tmp_path / str(i), [['ev01', bad]]) == 2, bad
+
+
+def test_a_weekly_evidence_name_must_be_evnn_and_in_the_bundle(tmp_path):
+    assert _weekly(tmp_path / 'a', [['post.html', 'data/weekly/2026-W48.json']]) == 2
+    assert _weekly(tmp_path / 'b', [['ev03', 'data/weekly/2026-W48.json']]) == 2     # 묶음에 없다
+    assert _weekly(tmp_path / 'c', []) == 2                                          # 주간인데 근거가 없다
+    assert _weekly(tmp_path / 'd', [['ev01', 'data/weekly/2026-W48.json'], ['ev01', 'posts/2026-11-23.html']]) == 2
+    assert _weekly(tmp_path / 'e', [['ev01', 'data/weekly/2026-W48.json'], ['ev02', 'data/weekly/2026-W48.json']]) == 2
+
+
+def test_a_weekly_evidence_cannot_overwrite_the_draft(tmp_path):
+    assert _weekly(tmp_path, [['ev01', 'japan/posts/2026-W48.html']], post='japan/posts/2026-W48.html') == 2

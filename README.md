@@ -2,8 +2,10 @@
 
 발행 전 codex 검토. 공개 레포 `fdo2a/fdo2a.github.io` 의 클라우드 루틴이 초안 묶음을 `review-drafts` 브랜치에
 올리고 `prepub-review` 워크플로를 REST 로 띄운다. 결과는 `results/<request_id>.json`.
-요청 ID 는 `us|kr|jp|us-news|kr-news-YYYY-MM-DD-<12 hex>`(`us-news` = US 뉴스·산업 브리프 `news/<D>.html`, 근거 `data/` — 2026-11-28;
-`kr-news` = KR 뉴스 `kr/news/<D>.html`, 근거 `kr/data/` — 2026-11-30; `jp` = 일본 일간 `japan/daily/<D>.html`, 근거 `japan/data/` — 2026-12-03).
+요청 ID 는 `us|kr|jp|us-news|kr-news|us-weekly|kr-weekly|jp-weekly-YYYY-MM-DD-<12 hex>`(`us-news` = US 뉴스·산업 브리프 `news/<D>.html`, 근거 `data/` — 2026-11-28;
+`kr-news` = KR 뉴스 `kr/news/<D>.html`, 근거 `kr/data/` — 2026-11-30; `jp` = 일본 일간 `japan/daily/<D>.html`, 근거 `japan/data/` — 2026-12-03;
+`us-weekly`·`kr-weekly`·`jp-weekly` = 주간 `weekly/`·`kr/weekly/`·`japan/posts/<KEY>.html`, 날짜 = 그 주 금요일, 근거는 커밋이 아니라 묶음의
+`ev01`…(manifest `evidence` — `assemble.py` 의 닫힌 경로 표에만 놓는다), 커밋에서는 문체 표본만 — 2026-12-03).
 
 - 비밀값: `CODEX_AUTH_JSON_B64`(클라우드 전용 ChatGPT 기기 인증 로그인, 실행마다 갱신본으로 덮어씀),
   `CODEX_AUTH_WRITER_PAT`(이 레포 Secrets 쓰기만, fine-grained).
@@ -19,7 +21,7 @@
   (다시 낸 것은 `.notice.r1-r3.json`) — 덮지 않음. 못 낸 알림은 다음 실행의 plan 이 한 번에 2통까지 다시 낸다.
   월 상한: 이번 달 실행 수가 `RUN_CAP`(180, 실행당 실측 3분 → 540분 이하 — 11/28 전엔 최악 11분으로 49)에 닿으면 plan 이 jev.yml 을 끄고
   상한 안내를 한 통 낸다. 매달 1일 00:05 UTC `jev-monthly.yml` 이 다시 켠다. 재실행(run_attempt ≠ 1)은 아무것도 안 한다.
-  US 뉴스 검토(`us-news`)·KR 검토(`kr-`·`kr-news-`, 11/30)·일본 일간 검토(`jp-`, 12/03) 완료로 깨어난 실행은 plan 부터 건너뛰고 월 실행 수에도 들지
+  US 뉴스 검토(`us-news`)·KR 검토(`kr-`·`kr-news-`, 11/30)·일본 일간 검토(`jp-`, 12/03)·주간 검토(`us-weekly-` — `kr-weekly-`·`jp-weekly-` 는 앞의 둘이 덮는다, 12/03) 완료로 깨어난 실행은 plan 부터 건너뛰고 월 실행 수에도 들지
   않는다 — `review.yml` 의 run-name 에 실린 요청 ID 로 알아본다(2026-11-28). 그 전 실행(이름에 요청 ID 없음)은 그대로 센다.
   비밀값: `TYPESAFE_API_KEY`(「ask Jev」 단계만), `JEV_SUBMIT_KEY`·`ALERTS_WORKER_URL`(「notify」 단계만).
   칸 설명 표 `bin/field_desc.json`·묻는 문구·표식 읽기 판을 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을

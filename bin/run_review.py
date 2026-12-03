@@ -25,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 
-REQUEST_ID = re.compile(r'^(us|kr|jp|us-news|kr-news)-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$')   # us-news = US 뉴스·산업 브리프, kr-news = KR 뉴스
+REQUEST_ID = re.compile(r'^(us|kr|jp|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$')   # us-news = US 뉴스·산업 브리프, kr-news = KR 뉴스, *-weekly = 주간 3종(날짜 = 그 주 금요일, 2026-12-03)
 SHA = re.compile(r'^[0-9a-f]{40}$')
 LIMIT_LINE = re.compile(r'^\s*(?:ERROR:\s*)?(?:You\W?ve|You have)\s+hit\s+your\s+usage\s+limit', re.I)
 MODEL_PINS = ('-c', 'model="gpt-6.1-terra"', '-c', 'model_reasoning_effort="high"')

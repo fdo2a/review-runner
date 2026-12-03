@@ -197,7 +197,8 @@ def test_a_news_brief_request_id_is_accepted(tmp_path, monkeypatch):
 
 def test_other_section_names_are_still_refused():
     for rid in ('jp-news-2026-11-25-0123456789ab', 'us-newsx-2026-11-25-0123456789ab', 'news-2026-11-25-0123456789ab',
-                'kr-newsx-2026-11-25-0123456789ab'):
+                'kr-newsx-2026-11-25-0123456789ab', 'weekly-2026-11-27-0123456789ab',
+                'us-weekly-2026-W48-0123456789ab'):
         assert not rr.REQUEST_ID.match(rid)
 
 
@@ -209,7 +210,9 @@ def test_the_workflow_accepts_the_same_request_ids_as_run_review():
     text = open(path, encoding='utf-8').read()
     pat = re.search(r"grep -Eq '([^']+)'", text).group(1)
     for rid in ('us-2026-11-25-0123456789ab', 'kr-2026-11-25-0123456789ab', 'jp-2026-11-25-0123456789ab',
-                'us-news-2026-11-25-0123456789ab', 'kr-news-2026-11-25-0123456789ab', 'us-2026-11-25-0123'):
+                'us-news-2026-11-25-0123456789ab', 'kr-news-2026-11-25-0123456789ab', 'us-2026-11-25-0123',
+                'us-weekly-2026-11-27-0123456789ab', 'kr-weekly-2026-11-27-0123456789ab',
+                'jp-weekly-2026-11-27-0123456789ab', 'jp-weeklyx-2026-11-27-0123456789ab'):
         shell = subprocess.run(['grep', '-Eq', pat], input=rid, text=True).returncode == 0
         assert shell == bool(rr.REQUEST_ID.match(rid)), rid
 
@@ -244,3 +247,21 @@ def test_a_blob_not_in_the_inputs_is_still_caught_next_to_a_quoted_url():
     assert not rr.has_blob(f'출처 {url}', inputs=f'<a href="https://www.nbcnews.{url}">')
     assert rr.has_blob(f'출처 {url} {blob}', inputs=f'<a href="https://www.nbcnews.{url}">')
     assert rr.has_blob(url)
+
+
+def test_a_weekly_bundle_with_evidence_verifies(tmp_path, monkeypatch):
+    """주간 3종(2026-12-03) — 묶음의 ev01… 은 manifest.files 의 해시로 맞댄다(밖의 파일은 거부)."""
+    rid = 'us-weekly-2026-11-27-0123456789ab'
+    b = tmp_path / 'b'
+    b.mkdir()
+    files = {'post.html': b'<p>post</p>', 'prompt.txt': 'x'.encode(), 'ev01': b'{}', 'ev02': b'<p>d</p>'}
+    for rel, data in files.items():
+        (b / rel).write_bytes(data)
+    (b / 'manifest.json').write_text(json.dumps({'request_id': rid, 'files': {k: h(v) for k, v in files.items()},
+                                                 'evidence': [['ev01', 'recap_us.json'], ['ev02', 'posts/2026-11-23.html']]}))
+    assert rr.verify_bundle(str(b), rid)[1] is None
+    (b / 'ev03').write_bytes(b'extra')
+    assert 'manifest 밖' in rr.verify_bundle(str(b), rid)[1]
+    (b / 'ev03').unlink()
+    (b / 'ev02').write_bytes(b'changed')
+    assert '해시' in rr.verify_bundle(str(b), rid)[1]
