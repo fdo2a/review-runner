@@ -390,3 +390,14 @@ def test_month_runs_skips_japan_woken_runs():
     gh.runs.extend([(1, 'jev-binding prepub-review jp-2026-12-02-0123456789ab'),
                     (2, 'jev-binding prepub-review us-2026-12-02-0123456789ab'), 3])
     assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 2
+
+
+def test_month_runs_skips_weekly_woken_runs():
+    """주간 검토(us-weekly·kr-weekly·jp-weekly, 2026-12-03) 완료로 깨어나 건너뛴 실행도 세지 않는다."""
+    from jev_fakes import FakeGH
+    gh = FakeGH()
+    gh.runs.extend([(1, 'jev-binding prepub-review us-weekly-2026-11-27-0123456789ab'),
+                    (2, 'jev-binding prepub-review kr-weekly-2026-11-27-0123456789ab'),
+                    (3, 'jev-binding prepub-review jp-weekly-2026-11-27-0123456789ab'),
+                    (4, 'jev-binding prepub-review us-2026-12-02-0123456789ab'), 5])
+    assert G.month_runs('fdo2a/review-runner', '2026-12-01', run=gh) == 2

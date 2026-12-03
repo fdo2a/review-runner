@@ -99,9 +99,9 @@ def result_paths(repo, run=subprocess.run):
 
 RUNS_PER_PAGE = 100
 # plan 부터 건너뛴 jev.yml 실행의 이름 표시(jev.yml run-name) — 분을 쓰지 않아 세지 않는다.
-# US 뉴스 검토(us-news, 2026-11-28)와 KR 검토(kr-…·kr-news-…, 2026-11-30)·일본 일간 검토(jp-…, 2026-12-03)
-# — Jev 는 ^us- 만 묻는다. jev.yml plan if 와 같다.
-SKIP_RUN_MARKS = (' us-news-', ' kr-', ' jp-')
+# US 뉴스 검토(us-news, 2026-11-28)와 KR 검토(kr-…·kr-news-…, 2026-11-30)·일본 일간 검토(jp-…, 2026-12-03)·주간 검토
+# (us-weekly-…, 2026-12-03 — kr-weekly·jp-weekly 는 앞의 둘이 덮는다) — Jev 는 ^us-<날짜> 만 묻는다. jev.yml plan if 와 같다.
+SKIP_RUN_MARKS = (' us-news-', ' kr-', ' jp-', ' us-weekly-')
 MAX_RUN_PAGES = 20         # 2,000 실행 — 그보다 많으면 닫힌 쪽(셀 수 없다)
 
 
