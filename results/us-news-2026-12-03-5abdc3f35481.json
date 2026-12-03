@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-03-5abdc3f35481",
+ "draft_sha": "08dbd31e83b90714935260cb0671a13ae9d0b690",
+ "started_at": "2026-12-03T22:31:34Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "81dcdfefc26dc8a0f86b32243ec68cf92d7e12ada400dcf95ff7dac93bcc9be4",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 / `108562072` / 본문에 엔비디아 CEO를 「제이슨 황」으로 적어 제목 및 다른 기사와 이름이 다르다 / `data/news/2026-12-03.json`의 영문 제목은 **Jensen Huang**이며, 같은 파일의 무라타 기사 요약과 초안 제목은 「젠슨 황」이다.\n\n- 오늘의 뉴스 / `108563363` / 인허가 개혁법이 「민주당 의원 다수의 지지」를 받았다는 서술이 같은 날 다른 기사와 충돌한다 / `data/news/2026-12-03.json`의 CBS 기사(`https://www.cbsnews.com/news/baaja-bill-vote-permitting-reform-house/`) 요약은 **민주당 의원 대다수가 반대**했다고 전한다. 어느 쪽이 맞는지는 제공된 근거만으로 확정할 수 없다.\n\n- 오늘의 뉴스 / `https://news.yahoo.co.jp/articles/0d204fe3f36fa8b9d53288fcd4ed5f74fc444381?source=rss` / 국립대 수업료를 매년 「견직하는」이라는 깨진 표현이 있다 / 같은 기사 제목과 `data/news/2026-12-03.json`의 나머지 요약상 **매년 재검토하는** 방안이다.\n\n- MLCC / `c4a54bef-31a8-370f-82a8-e2e84b8bf052` / 무라타의 현재 주가 5,949엔과 하루 상승률 5.01%가 같은 섹션의 12월 3일 종가 기준 수치와 다르다 / 기사 수치는 `data/news/2026-12-03.json` 요약에 그대로 있으나, `data/market_data.json`의 12월 3일 종가는 **5,912엔, +4.36%**다. 기사 수치의 시점이나 산출 기준은 제공된 근거로 확인되지 않는다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-03T22:32:42Z"
+}
