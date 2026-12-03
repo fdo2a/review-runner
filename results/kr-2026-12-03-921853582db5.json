@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-03-921853582db5",
+ "draft_sha": "3502f50d1a65b2a9023f1fb6ed7cb9408474fd60",
+ "started_at": "2026-12-03T12:32:35Z",
+ "status": "limit",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "01ced9ba0bad4255afed93147d4f9ce0eab4881206f2b7faf79e8e499157fe28",
+ "codex_exit": 1,
+ "error": "codex 사용 한도",
+ "finished_at": "2026-12-03T12:32:39Z"
+}
