@@ -1,0 +1,3061 @@
+{
+ "format": "jev-result/1",
+ "rid": "us-2026-12-03-07528834c339",
+ "draft_sha": "41f11cec166abd9c33cdd62b5a109dd2209296d7",
+ "post_sha256": "380ba0a3c1ce8829205aedc6e7caa4c154187d55be9d53a7c78fce277dd20342",
+ "marks_sha": "e4b707d644aff2af5e6b97b86387c7e3bb96b2ef92dbcceb11d10975f39dfd92",
+ "attempt": 1,
+ "config_id": "11d3dd388c0c",
+ "model": "jev-1.14.0",
+ "status": "partial",
+ "counts": {
+  "same": 50,
+  "different": 1,
+  "unclear": 0,
+  "error": 17,
+  "no_desc": 312,
+  "total": 380
+ },
+ "items": [
+  {
+   "n": 0,
+   "ref": "md:sectors.Technology.pct",
+   "shown": "1.84%",
+   "desc_id": "md:sectors.xlk.pct",
+   "choice": "same",
+   "p": 0.79
+  },
+  {
+   "n": 1,
+   "ref": "md:indices.SP500.pct",
+   "shown": "0.06%",
+   "desc_id": "md:indices.sp500.pct",
+   "choice": "same",
+   "p": 1.0
+  },
+  {
+   "n": 2,
+   "ref": "md:yields.2Y.bp",
+   "shown": "0.5bp",
+   "desc_id": "md:yields.2y.bp",
+   "choice": "same",
+   "p": 0.94
+  },
+  {
+   "n": 3,
+   "ref": "md:sectors.Technology.pct",
+   "shown": "1.84%",
+   "desc_id": "md:sectors.xlk.pct",
+   "choice": "same",
+   "p": 0.97
+  },
+  {
+   "n": 4,
+   "ref": "mm:indicators[Initial Jobless Claims].actual",
+   "shown": "181,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 5,
+   "ref": "ml:rows.ff_gap_m1.value",
+   "shown": "28bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 6,
+   "ref": "fb:units[semis].rank",
+   "shown": "24위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 7,
+   "ref": "ml:rows.ff_gap_6m.value",
+   "shown": "82bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 8,
+   "ref": "md:yields.2Y.level",
+   "shown": "4.873%",
+   "desc_id": "md:yields.2y.level",
+   "choice": "same",
+   "p": 0.84
+  },
+  {
+   "n": 9,
+   "ref": "md:session.global_close.asia.rows[닛케이].pct",
+   "shown": "1.61%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 10,
+   "ref": "md:session.global_close.asia.rows[항셍].pct|abs",
+   "shown": "0.56%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 11,
+   "ref": "md:session.global_close.asia.rows[상해종합].pct|abs",
+   "shown": "0.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 12,
+   "ref": "md:session.global_close.europe.rows[유로스톡스50].pct",
+   "shown": "0.17%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 13,
+   "ref": "md:session.global_close.europe.rows[DAX].pct",
+   "shown": "0.04%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 14,
+   "ref": "md:session.global_close.europe.rows[FTSE100].pct",
+   "shown": "0.02%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 15,
+   "ref": "md:memory.SKhynix.pct",
+   "shown": "3.56%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 16,
+   "ref": "md:memory.SamsungElec.pct",
+   "shown": "2.81%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 17,
+   "ref": "md:session.futures.contracts.ES.low",
+   "shown": "7,316",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 18,
+   "ref": "md:session.futures.contracts.ES.high",
+   "shown": "7,425",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 19,
+   "ref": "md:session.futures.gap.SP500|abs",
+   "shown": "0.6%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 20,
+   "ref": "md:session.futures.gap.Nasdaq|abs",
+   "shown": "0.47%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 21,
+   "ref": "md:session.futures.gap.Russell2000|abs",
+   "shown": "0.4%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 22,
+   "ref": "md:price_context.moves.VIX.change",
+   "shown": "0.08p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 23,
+   "ref": "md:price_context.levels.VIX.value",
+   "shown": "18.46",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 24,
+   "ref": "md:indices.SP500.pct",
+   "shown": "0.06%",
+   "desc_id": "md:indices.sp500.pct",
+   "choice": "same",
+   "p": 1.0
+  },
+  {
+   "n": 25,
+   "ref": "md:indices.SP500.last",
+   "shown": "7,406",
+   "desc_id": "md:indices.sp500.last",
+   "choice": "same",
+   "p": 1.0
+  },
+  {
+   "n": 26,
+   "ref": "md:indices.Nasdaq.pct",
+   "shown": "0.34%",
+   "desc_id": "md:indices.nasdaq.pct",
+   "choice": "same",
+   "p": 1.0
+  },
+  {
+   "n": 27,
+   "ref": "md:indices.Nasdaq.last",
+   "shown": "24,773",
+   "desc_id": "md:indices.nasdaq.last",
+   "choice": "same",
+   "p": 1.0
+  },
+  {
+   "n": 28,
+   "ref": "md:indices.Dow.pct|abs",
+   "shown": "0.20%",
+   "desc_id": "md:indices.dow.pct",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 29,
+   "ref": "md:indices.Dow.last",
+   "shown": "51,157",
+   "desc_id": "md:indices.dow.last",
+   "choice": "same",
+   "p": 0.82
+  },
+  {
+   "n": 30,
+   "ref": "md:indices.Russell2000.pct|abs",
+   "shown": "0.09%",
+   "desc_id": "md:indices.russell2000.pct",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 31,
+   "ref": "md:indices.Russell2000.last",
+   "shown": "2,779",
+   "desc_id": "md:indices.russell2000.last",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 32,
+   "ref": "id:S&P 500.low",
+   "shown": "7,345",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 33,
+   "ref": "id:S&P 500.high",
+   "shown": "7,422",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 34,
+   "ref": "id:Nasdaq.open_to_high_pct",
+   "shown": "1.18%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 35,
+   "ref": "id:Nvidia.open",
+   "shown": "146.12달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 36,
+   "ref": "id:Nvidia.high",
+   "shown": "152.33달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 37,
+   "ref": "md:memory.Nvidia.last",
+   "shown": "150.57달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 38,
+   "ref": "md:memory.Nvidia.pct|abs",
+   "shown": "0.76%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 39,
+   "ref": "md:price_context.sector_contribution.rows[Technology].contribution",
+   "shown": "+0.62%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 40,
+   "ref": "md:price_context.sector_contribution.rows[Communication Services].contribution",
+   "shown": "-0.22%p",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 41,
+   "ref": "md:price_context.sector_contribution.rows[Financials].contribution",
+   "shown": "-0.11%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 42,
+   "ref": "md:price_context.sector_contribution.rows[Health Care].contribution",
+   "shown": "-0.07%p",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 43,
+   "ref": "md:price_context.sector_contribution.rows[Consumer Discretionary].contribution",
+   "shown": "-0.06%p",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 44,
+   "ref": "md:price_context.sector_contribution.rows[Energy].contribution",
+   "shown": "-0.04%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 45,
+   "ref": "md:price_context.sector_contribution.rows[Industrials].contribution",
+   "shown": "+0.05%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 46,
+   "ref": "md:price_context.sector_contribution.index_change",
+   "shown": "0.06%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 47,
+   "ref": "md:price_context.sector_contribution.residual",
+   "shown": "-0.11%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 48,
+   "ref": "dv:count(md:sectors)",
+   "shown": "11개",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 49,
+   "ref": "dv:count(md:sectors,pct,>0)",
+   "shown": "여섯",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 50,
+   "ref": "md:sectors.Materials.pct",
+   "shown": "+1.24%",
+   "desc_id": "md:sectors.xlb.pct",
+   "choice": "same",
+   "p": 0.83
+  },
+  {
+   "n": 51,
+   "ref": "md:sectors.Industrials.pct",
+   "shown": "+0.83%",
+   "desc_id": "md:sectors.xli.pct",
+   "choice": "same",
+   "p": 0.94
+  },
+  {
+   "n": 52,
+   "ref": "md:sector_performance.Technology.1W",
+   "shown": "7.25%",
+   "desc_id": "md:sector_performance.xlk.1W",
+   "choice": "same",
+   "p": 0.97
+  },
+  {
+   "n": 53,
+   "ref": "md:sector_performance.Technology.1M",
+   "shown": "-5.34%",
+   "desc_id": "md:sector_performance.xlk.1M",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 54,
+   "ref": "md:yields.10Y.bp",
+   "shown": "0.5bp",
+   "desc_id": "md:yields.10y.bp",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 55,
+   "ref": "md:yields.10Y.level",
+   "shown": "5.085%",
+   "desc_id": "md:yields.10y.level",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 56,
+   "ref": "md:price_context.levels.10Y.plain.days",
+   "shown": "25일",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 57,
+   "ref": "md:yields.30Y.bp|abs",
+   "shown": "0.7bp",
+   "desc_id": "md:yields.30y.bp",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 58,
+   "ref": "md:yields.30Y.level",
+   "shown": "5.421%",
+   "desc_id": "md:yields.30y.level",
+   "choice": "same",
+   "p": 0.86
+  },
+  {
+   "n": 59,
+   "ref": "md:price_context.levels.30Y.plain.days",
+   "shown": "25일",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 60,
+   "ref": "md:yields.2Y.bp",
+   "shown": "0.5bp",
+   "desc_id": "md:yields.2y.bp",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 61,
+   "ref": "md:yields.2Y.level",
+   "shown": "4.873%",
+   "desc_id": "md:yields.2y.level",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 62,
+   "ref": "md:yields.5Y.bp",
+   "shown": "0.9bp",
+   "desc_id": "md:yields.5y.bp",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 63,
+   "ref": "md:yields.5Y.level",
+   "shown": "4.934%",
+   "desc_id": "md:yields.5y.level",
+   "choice": "same",
+   "p": 0.96
+  },
+  {
+   "n": 64,
+   "ref": "dv:diff(md:yields.2Y.level,md:yields.2Y.week_ago)",
+   "shown": "22.3bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 65,
+   "ref": "dv:diff(md:yields.5Y.level,md:yields.5Y.week_ago)",
+   "shown": "25.4bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 66,
+   "ref": "dv:diff(md:yields.10Y.level,md:yields.10Y.week_ago)",
+   "shown": "22.3bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 67,
+   "ref": "dv:diff(md:yields.30Y.level,md:yields.30Y.week_ago)",
+   "shown": "17.0bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 68,
+   "ref": "dv:diff(md:yields.30Y.week_ago,md:yields.5Y.week_ago)",
+   "shown": "57.1bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 69,
+   "ref": "md:spread_5s30s_bp",
+   "shown": "48.7bp",
+   "desc_id": "md:spread.5s30s",
+   "choice": "same",
+   "p": 0.6
+  },
+  {
+   "n": 70,
+   "ref": "dv:diff(md:yields.30Y.bp,md:yields.5Y.bp)|abs",
+   "shown": "1.6bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 71,
+   "ref": "md:spread_2s10s_bp",
+   "shown": "21.2bp",
+   "desc_id": "md:spread.2s10s",
+   "choice": "same",
+   "p": 0.74
+  },
+  {
+   "n": 72,
+   "ref": "dv:diff(md:yields.10Y.week_ago,md:yields.2Y.week_ago)",
+   "shown": "21.2bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 73,
+   "ref": "mm:indicators[Initial Jobless Claims].actual",
+   "shown": "181,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 74,
+   "ref": "md:yield_drivers.decomposition.10Y.nominal_chg_1d_bp",
+   "shown": "1bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 75,
+   "ref": "md:yield_drivers.decomposition.10Y.real_chg_1d_bp",
+   "shown": "3bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 76,
+   "ref": "md:yield_drivers.decomposition.10Y.breakeven_chg_1d_bp|abs",
+   "shown": "2bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 77,
+   "ref": "md:yield_drivers.decomposition.10Y.nominal_chg_5d_bp",
+   "shown": "16bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 78,
+   "ref": "md:yield_drivers.decomposition.10Y.real_chg_5d_bp",
+   "shown": "12bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 79,
+   "ref": "md:yield_drivers.rows.term_premium_10y.level",
+   "shown": "0.87%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 80,
+   "ref": "md:yield_drivers.rows.term_premium_10y.chg_5d_bp|abs",
+   "shown": "6bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 81,
+   "ref": "md:yield_drivers.rows.hy_spread.chg_5d_bp|abs",
+   "shown": "29bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 82,
+   "ref": "md:yield_drivers.rows.hy_spread.level",
+   "shown": "3.48%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 83,
+   "ref": "md:price_context.correlations[equity_rates].value",
+   "shown": "0.258",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 84,
+   "ref": "md:price_context.correlations[equity_rates].prior",
+   "shown": "-0.288",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 85,
+   "ref": "md:price_context.forward_5y5y.nominal",
+   "shown": "5.23%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 86,
+   "ref": "md:price_context.forward_5y5y.real",
+   "shown": "3.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 87,
+   "ref": "md:fx.USD/KRW.pct|abs",
+   "shown": "0.51%",
+   "desc_id": "md:fx.usdkrw.pct",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 88,
+   "ref": "md:fx.USD/KRW.last",
+   "shown": "1,319.01",
+   "desc_id": "md:fx.usdkrw.last",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 89,
+   "ref": "md:fx.DXY.pct",
+   "shown": "0.23%",
+   "desc_id": "md:fx.dxy.pct",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 90,
+   "ref": "md:fx.DXY.last",
+   "shown": "105.083",
+   "desc_id": "md:fx.dxy.last",
+   "choice": "same",
+   "p": 0.91
+  },
+  {
+   "n": 91,
+   "ref": "md:price_context.levels.DXY.plain.share_pct",
+   "shown": "13%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 92,
+   "ref": "md:fx.EUR/USD.pct|abs",
+   "shown": "0.24%",
+   "desc_id": "md:fx.eurusd.pct",
+   "choice": "same",
+   "p": 0.95
+  },
+  {
+   "n": 93,
+   "ref": "md:fx.EUR/USD.last",
+   "shown": "1.0815",
+   "desc_id": "md:fx.eurusd.last",
+   "choice": "same",
+   "p": 0.92
+  },
+  {
+   "n": 94,
+   "ref": "md:fx.USD/JPY.last",
+   "shown": "160.87",
+   "desc_id": "md:fx.usdjpy.last",
+   "choice": "same",
+   "p": 0.72
+  },
+  {
+   "n": 95,
+   "ref": "md:price_context.levels.USD/JPY.plain.days",
+   "shown": "30일",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 96,
+   "ref": "ml:rows.spread_de_2y.value",
+   "shown": "175bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 97,
+   "ref": "ml:rows.spread_de_2y.chg_1w",
+   "shown": "11bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 98,
+   "ref": "id:USD/JPY.high",
+   "shown": "161.04",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 99,
+   "ref": "id:USD/JPY.low",
+   "shown": "160.18",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 100,
+   "ref": "md:commodities.WTI.pct|abs",
+   "shown": "3.68%",
+   "desc_id": "md:commodities.wti.pct",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 101,
+   "ref": "md:commodities.WTI.last",
+   "shown": "84.22달러",
+   "desc_id": "md:commodities.wti.last",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 102,
+   "ref": "md:commodities.Brent.pct|abs",
+   "shown": "3.02%",
+   "desc_id": "md:commodities.brent.pct",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 103,
+   "ref": "md:commodities.Brent.last",
+   "shown": "90.09달러",
+   "desc_id": "md:commodities.brent.last",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 104,
+   "ref": "md:price_context.moves.WTI.multiple|abs",
+   "shown": "1.25배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 105,
+   "ref": "md:commodities.Gold.pct",
+   "shown": "2.15%",
+   "desc_id": "md:commodities.gold.pct",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 106,
+   "ref": "md:commodities.Gold.last",
+   "shown": "3,767.20달러",
+   "desc_id": "md:commodities.gold.last",
+   "choice": "same",
+   "p": 0.97
+  },
+  {
+   "n": 107,
+   "ref": "md:price_context.moves.Gold.multiple",
+   "shown": "1.36배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 108,
+   "ref": "md:commodities.NaturalGas.pct",
+   "shown": "4.58%",
+   "desc_id": "md:commodities.natgas.pct",
+   "choice": "same",
+   "p": 0.93
+  },
+  {
+   "n": 109,
+   "ref": "md:commodities.NaturalGas.last",
+   "shown": "3.679달러",
+   "desc_id": "md:commodities.natgas.last",
+   "choice": "same",
+   "p": 0.97
+  },
+  {
+   "n": 110,
+   "ref": "id:WTI.high",
+   "shown": "87.04달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 111,
+   "ref": "id:WTI.low",
+   "shown": "84.14달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 112,
+   "ref": "dv:diff(md:commodities.Brent.last,md:commodities.WTI.last)",
+   "shown": "5.87달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 113,
+   "ref": "dv:diff(md:commodities.Brent.prev,md:commodities.WTI.prev)",
+   "shown": "5.46달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 114,
+   "ref": "id:Gold.low",
+   "shown": "3,670달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 115,
+   "ref": "id:Gold.high",
+   "shown": "3,804달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 116,
+   "ref": "md:yield_drivers.rows.real_10y.chg_5d_bp",
+   "shown": "12bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 117,
+   "ref": "mm:growth_score",
+   "shown": "0.179",
+   "desc_id": "mm:score.growth",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 118,
+   "ref": "mm:inflation_score",
+   "shown": "0.85",
+   "desc_id": "mm:score.inflation",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 119,
+   "ref": "ml:rows.vix3m.value",
+   "shown": "20.31",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 120,
+   "ref": "ml:rows.spy_trailing_pe.value",
+   "shown": "23.52배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 121,
+   "ref": "ml:rows.ust2_minus_effr.value",
+   "shown": "98bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 122,
+   "ref": "ml:rows.move.value",
+   "shown": "92.72",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 123,
+   "ref": "ml:rows.spread_jp_2y.value",
+   "shown": "301bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 124,
+   "ref": "ml:rows.spread_gb_2y.value",
+   "shown": "-9bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 125,
+   "ref": "ml:rows.wti_m1_m6.value",
+   "shown": "5.74달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 126,
+   "ref": "ml:rows.gvz.value",
+   "shown": "28.26",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 127,
+   "ref": "ml:rows.move.value",
+   "shown": "92.72",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 128,
+   "ref": "ml:rows.move.pctile",
+   "shown": "70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 129,
+   "ref": "ml:rows.move.chg_1w",
+   "shown": "-4.82",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 130,
+   "ref": "ml:rows.move.chg_1m",
+   "shown": "-7.25",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 131,
+   "ref": "ml:rows.move.prev",
+   "shown": "89.43",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 132,
+   "ref": "ml:rows.gvz.value",
+   "shown": "28.26",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 133,
+   "ref": "ml:rows.gvz.pctile",
+   "shown": "84%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 134,
+   "ref": "ml:rows.gvz.chg_1w",
+   "shown": "-7.58",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 135,
+   "ref": "ml:rows.gvz.chg_1m",
+   "shown": "+2.81",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 136,
+   "ref": "ml:rows.gvz.prev",
+   "shown": "29.30",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 137,
+   "ref": "ml:rows.spread_de_2y.value",
+   "shown": "+175bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 138,
+   "ref": "ml:rows.spread_de_2y.chg_1w",
+   "shown": "+11bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 139,
+   "ref": "ml:rows.spread_gb_2y.value",
+   "shown": "-9bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 140,
+   "ref": "ml:rows.spread_gb_2y.chg_1w",
+   "shown": "+5bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 141,
+   "ref": "ml:rows.spread_jp_2y.value",
+   "shown": "+301bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 142,
+   "ref": "ml:rows.spread_jp_2y.chg_1w",
+   "shown": "+9bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 143,
+   "ref": "ml:rows.spread_de_10y.value",
+   "shown": "+179bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 144,
+   "ref": "ml:rows.spread_de_10y.chg_1w",
+   "shown": "+15bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 145,
+   "ref": "ml:rows.spread_gb_10y.value",
+   "shown": "-18bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 146,
+   "ref": "ml:rows.spread_gb_10y.chg_1w",
+   "shown": "+10bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 147,
+   "ref": "ml:rows.spread_jp_10y.value",
+   "shown": "+233bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 148,
+   "ref": "ml:rows.spread_jp_10y.chg_1w",
+   "shown": "+12bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 149,
+   "ref": "ml:rows.vix.value",
+   "shown": "18.46",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 150,
+   "ref": "ml:rows.vix.pctile",
+   "shown": "64%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 151,
+   "ref": "ml:rows.vix.chg_1w",
+   "shown": "-8.34",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 152,
+   "ref": "ml:rows.vix.chg_1m",
+   "shown": "-2.37",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 153,
+   "ref": "ml:rows.vix.prev",
+   "shown": "18.38",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 154,
+   "ref": "ml:rows.vix3m.value",
+   "shown": "20.31",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 155,
+   "ref": "ml:rows.vix3m.pctile",
+   "shown": "59%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 156,
+   "ref": "ml:rows.vix3m.chg_1w",
+   "shown": "-5.98",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 157,
+   "ref": "ml:rows.vix3m.chg_1m",
+   "shown": "-0.96",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 158,
+   "ref": "ml:rows.vix3m.prev",
+   "shown": "20.25",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 159,
+   "ref": "ml:rows.spy_trailing_pe.value",
+   "shown": "23.52배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 160,
+   "ref": "ml:rows.wti_m1_m6.value",
+   "shown": "+5.74달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 161,
+   "ref": "ml:rows.wti_m1_m6.chg_1w",
+   "shown": "-0.59달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 162,
+   "ref": "ml:rows.wti_m1_m6.chg_1m",
+   "shown": "-2.58달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 163,
+   "ref": "ml:rows.ovx.value",
+   "shown": "42.87",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 164,
+   "ref": "ml:rows.ovx.pctile",
+   "shown": "52%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 165,
+   "ref": "ml:rows.ovx.chg_1w",
+   "shown": "-5.17",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 166,
+   "ref": "ml:rows.ovx.chg_1m",
+   "shown": "-19.82",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 167,
+   "ref": "ml:rows.ovx.prev",
+   "shown": "43.73",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 168,
+   "ref": "ml:rows.core_pce_3m.value",
+   "shown": "3.63%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 169,
+   "ref": "ml:rows.core_pce_3m.gap",
+   "shown": "1.63%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 170,
+   "ref": "ml:rows.supercore_pce_3m.value",
+   "shown": "4.24%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 171,
+   "ref": "ml:rows.core_pce_6m.value",
+   "shown": "2.99%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 172,
+   "ref": "ml:rows.trimmed_pce_yoy.value",
+   "shown": "2.37%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 173,
+   "ref": "ml:rows.trimmed_pce_yoy.gap",
+   "shown": "0.37%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 174,
+   "ref": "ml:rows.infl_exp_1y.value",
+   "shown": "3.04%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 175,
+   "ref": "ml:rows.core_pce_3m.value",
+   "shown": "3.63%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 176,
+   "ref": "ml:rows.core_pce_3m.benchmark",
+   "shown": "2.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 177,
+   "ref": "ml:rows.core_pce_3m.gap",
+   "shown": "+1.63%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 178,
+   "ref": "ml:rows.core_pce_3m.prev",
+   "shown": "2.99%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 179,
+   "ref": "ml:rows.core_pce_6m.value",
+   "shown": "2.99%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 180,
+   "ref": "ml:rows.core_pce_6m.benchmark",
+   "shown": "2.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 181,
+   "ref": "ml:rows.core_pce_6m.gap",
+   "shown": "+0.99%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 182,
+   "ref": "ml:rows.core_pce_6m.prev",
+   "shown": "2.97%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 183,
+   "ref": "ml:rows.core_pce_yoy.value",
+   "shown": "3.26%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 184,
+   "ref": "ml:rows.core_pce_yoy.benchmark",
+   "shown": "2.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 185,
+   "ref": "ml:rows.core_pce_yoy.gap",
+   "shown": "+1.26%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 186,
+   "ref": "ml:rows.core_pce_yoy.prev",
+   "shown": "3.14%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 187,
+   "ref": "ml:rows.supercore_pce_3m.value",
+   "shown": "4.24%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 188,
+   "ref": "ml:rows.supercore_pce_3m.benchmark",
+   "shown": "2.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 189,
+   "ref": "ml:rows.supercore_pce_3m.gap",
+   "shown": "+2.24%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 190,
+   "ref": "ml:rows.supercore_pce_3m.prev",
+   "shown": "3.32%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 191,
+   "ref": "ml:rows.trimmed_pce_yoy.value",
+   "shown": "2.37%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 192,
+   "ref": "ml:rows.trimmed_pce_yoy.benchmark",
+   "shown": "2.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 193,
+   "ref": "ml:rows.trimmed_pce_yoy.gap",
+   "shown": "+0.37%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 194,
+   "ref": "ml:rows.trimmed_pce_yoy.prev",
+   "shown": "2.27%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 195,
+   "ref": "ml:rows.median_cpi.value",
+   "shown": "3.67%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 196,
+   "ref": "ml:rows.median_cpi.prev",
+   "shown": "2.81%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 197,
+   "ref": "ml:rows.infl_exp_1y.value",
+   "shown": "3.04%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 198,
+   "ref": "ml:rows.infl_exp_1y.prev",
+   "shown": "2.98%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 199,
+   "ref": "ml:rows.unrate.value",
+   "shown": "4.1%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 200,
+   "ref": "ml:rows.unrate.benchmark",
+   "shown": "4.2%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 201,
+   "ref": "ml:rows.unrate.gap|abs",
+   "shown": "0.1%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 202,
+   "ref": "ml:rows.vu_ratio.value",
+   "shown": "1.09배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 203,
+   "ref": "ml:rows.payroll_3m.value",
+   "shown": "411K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 204,
+   "ref": "ml:rows.share_pbs.value",
+   "shown": "26.28%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 205,
+   "ref": "ml:rows.share_health.value",
+   "shown": "25.33%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 206,
+   "ref": "ml:rows.share_gov.value",
+   "shown": "7.79%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 207,
+   "ref": "ml:rows.u6.prev",
+   "shown": "7.6%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 208,
+   "ref": "ml:rows.u6.value",
+   "shown": "7.9%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 209,
+   "ref": "ml:rows.quits_rate.value",
+   "shown": "2.1%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 210,
+   "ref": "mm:indicators[Initial Jobless Claims].actual",
+   "shown": "181,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 211,
+   "ref": "mm:indicators[Initial Jobless Claims].previous",
+   "shown": "191,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 212,
+   "ref": "mm:indicators[Continuing Jobless Claims].actual",
+   "shown": "1,730,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 213,
+   "ref": "mm:indicators[Initial Claims 4-wk MA].actual",
+   "shown": "194,000건",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 214,
+   "ref": "ml:rows.unrate.value",
+   "shown": "4.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 215,
+   "ref": "ml:rows.unrate.benchmark",
+   "shown": "4.20%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 216,
+   "ref": "ml:rows.unrate.gap",
+   "shown": "-0.10%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 217,
+   "ref": "ml:rows.unrate.prev",
+   "shown": "4.20%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 218,
+   "ref": "ml:rows.u_star_cbo.value",
+   "shown": "4.39%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 219,
+   "ref": "ml:rows.u_star_cbo.prev",
+   "shown": "4.39%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 220,
+   "ref": "ml:rows.u6.value",
+   "shown": "7.90%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 221,
+   "ref": "ml:rows.u6.prev",
+   "shown": "7.60%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 222,
+   "ref": "ml:rows.prime_epop.value",
+   "shown": "80.70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 223,
+   "ref": "ml:rows.prime_epop.prev",
+   "shown": "80.70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 224,
+   "ref": "ml:rows.prime_lfpr.value",
+   "shown": "83.70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 225,
+   "ref": "ml:rows.prime_lfpr.prev",
+   "shown": "83.70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 226,
+   "ref": "ml:rows.vu_ratio.value",
+   "shown": "1.09배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 227,
+   "ref": "ml:rows.vu_ratio.prev",
+   "shown": "1.06배",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 228,
+   "ref": "ml:rows.quits_rate.value",
+   "shown": "2.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 229,
+   "ref": "ml:rows.quits_rate.prev",
+   "shown": "2.20%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 230,
+   "ref": "ml:rows.hires_rate.value",
+   "shown": "3.40%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 231,
+   "ref": "ml:rows.hires_rate.prev",
+   "shown": "3.40%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 232,
+   "ref": "ml:rows.layoffs_rate.value",
+   "shown": "1.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 233,
+   "ref": "ml:rows.layoffs_rate.prev",
+   "shown": "1.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 234,
+   "ref": "ml:rows.share_pbs.value",
+   "shown": "26.28%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 235,
+   "ref": "ml:rows.share_pbs.prev",
+   "shown": "13.56%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 236,
+   "ref": "ml:rows.share_health.value",
+   "shown": "25.33%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 237,
+   "ref": "ml:rows.share_health.prev",
+   "shown": "26.40%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 238,
+   "ref": "ml:rows.share_lah.value",
+   "shown": "10.22%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 239,
+   "ref": "ml:rows.share_lah.prev",
+   "shown": "7.20%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 240,
+   "ref": "ml:rows.share_cons.value",
+   "shown": "7.30%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 241,
+   "ref": "ml:rows.share_cons.prev",
+   "shown": "21.61%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 242,
+   "ref": "ml:rows.share_gov.value",
+   "shown": "7.79%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 243,
+   "ref": "ml:rows.share_gov.prev",
+   "shown": "-5.08%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 244,
+   "ref": "ml:rows.share_mfg.value",
+   "shown": "12.90%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 245,
+   "ref": "ml:rows.share_mfg.prev",
+   "shown": "22.88%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 246,
+   "ref": "ml:rows.payroll_3m.value",
+   "shown": "+411K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 247,
+   "ref": "ml:rows.payroll_3m.prev",
+   "shown": "+236K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 248,
+   "ref": "ml:rows.real_ahe_index.value",
+   "shown": "11.260",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 249,
+   "ref": "ml:rows.real_ahe_index.prev",
+   "shown": "11.258",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 250,
+   "ref": "ml:rows.eci_wages_yoy.value",
+   "shown": "3.12%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 251,
+   "ref": "ml:rows.eci_wages_yoy.prev",
+   "shown": "3.14%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 252,
+   "ref": "ml:rows.gdpnow.value",
+   "shown": "3.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 253,
+   "ref": "mm:indicators[Real GDP Growth QoQ (ann.)].actual",
+   "shown": "4.3%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 254,
+   "ref": "ml:rows.mortgage30.value",
+   "shown": "7.21%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 255,
+   "ref": "ml:rows.permits.value",
+   "shown": "1,297K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 256,
+   "ref": "ml:rows.permits.prev",
+   "shown": "1,398K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 257,
+   "ref": "mm:indicators[Factory Orders MoM].actual",
+   "shown": "1.01%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 258,
+   "ref": "mm:indicators[Factory Orders MoM].previous",
+   "shown": "2.05%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 259,
+   "ref": "ml:rows.gdpnow.value",
+   "shown": "3.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 260,
+   "ref": "ml:rows.saving_rate.value",
+   "shown": "4.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 261,
+   "ref": "ml:rows.saving_rate.prev",
+   "shown": "3.60%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 262,
+   "ref": "ml:rows.permits.value",
+   "shown": "1,297K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 263,
+   "ref": "ml:rows.permits.prev",
+   "shown": "1,398K",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 264,
+   "ref": "ml:rows.mortgage30.value",
+   "shown": "7.21%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 265,
+   "ref": "ml:rows.mortgage30.prev",
+   "shown": "7.21%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 266,
+   "ref": "mm:indicators[Retail Sales MoM].actual",
+   "shown": "0.21%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 267,
+   "ref": "mm:indicators[Retail Sales MoM].previous",
+   "shown": "0.83%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 268,
+   "ref": "ml:rows.saving_rate.prev",
+   "shown": "3.6%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 269,
+   "ref": "ml:rows.saving_rate.value",
+   "shown": "4.1%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 270,
+   "ref": "ml:rows.real_policy_rate.value",
+   "shown": "0.85%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 271,
+   "ref": "ml:rows.r_star_sep.value",
+   "shown": "1.2%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 272,
+   "ref": "ml:rows.policy_vs_rstar.value|abs",
+   "shown": "0.35%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 273,
+   "ref": "ml:rows.nfci.value",
+   "shown": "-0.41",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 274,
+   "ref": "ml:rows.ccc_oas.chg_1w|abs",
+   "shown": "71bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 275,
+   "ref": "ml:rows.ccc_oas.value",
+   "shown": "1,346bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 276,
+   "ref": "ml:rows.sloos_cre.prev",
+   "shown": "-11.3%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 277,
+   "ref": "ml:rows.sloos_cre.value",
+   "shown": "8.8%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 278,
+   "ref": "ml:rows.sloos_ci_small.value",
+   "shown": "5.1%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 279,
+   "ref": "ml:rows.fed_target_lower.value",
+   "shown": "3.75%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 280,
+   "ref": "ml:rows.fed_target_lower.prev",
+   "shown": "3.75%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 281,
+   "ref": "ml:rows.fed_target_upper.value",
+   "shown": "4.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 282,
+   "ref": "ml:rows.fed_target_upper.prev",
+   "shown": "4.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 283,
+   "ref": "ml:rows.effr.value",
+   "shown": "3.89%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 284,
+   "ref": "ml:rows.effr.chg_1w",
+   "shown": "+0.01%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 285,
+   "ref": "ml:rows.effr.chg_1m",
+   "shown": "+0.01%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 286,
+   "ref": "ml:rows.effr.prev",
+   "shown": "3.89%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 287,
+   "ref": "ml:rows.real_policy_rate.value",
+   "shown": "0.85%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 288,
+   "ref": "ml:rows.r_star_sep.value",
+   "shown": "1.20%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 289,
+   "ref": "ml:rows.policy_vs_rstar.value",
+   "shown": "-0.35%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 290,
+   "ref": "ml:rows.ccc_oas.value",
+   "shown": "1,346bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 291,
+   "ref": "ml:rows.ccc_oas.chg_1w",
+   "shown": "-71bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 292,
+   "ref": "ml:rows.ccc_oas.chg_1m",
+   "shown": "+27bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 293,
+   "ref": "ml:rows.ccc_oas.prev",
+   "shown": "1,353bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 294,
+   "ref": "ml:rows.sloos_ci_large.value",
+   "shown": "1.70%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 295,
+   "ref": "ml:rows.sloos_ci_large.prev",
+   "shown": "0.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 296,
+   "ref": "ml:rows.sloos_ci_small.value",
+   "shown": "5.10%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 297,
+   "ref": "ml:rows.sloos_ci_small.prev",
+   "shown": "1.80%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 298,
+   "ref": "ml:rows.sloos_cre.value",
+   "shown": "8.80%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 299,
+   "ref": "ml:rows.sloos_cre.prev",
+   "shown": "-11.30%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 300,
+   "ref": "ml:rows.nfci.value",
+   "shown": "-0.41",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 301,
+   "ref": "ml:rows.nfci.prev",
+   "shown": "-0.42",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 302,
+   "ref": "ml:rows.reserves.value",
+   "shown": "2.91조 달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 303,
+   "ref": "ml:rows.reserves.prev",
+   "shown": "2.96조 달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 304,
+   "ref": "ml:rows.on_rrp.value",
+   "shown": "9억 달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 305,
+   "ref": "ml:rows.on_rrp.prev",
+   "shown": "9억 달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 306,
+   "ref": "ml:rows.fed_target_lower.value",
+   "shown": "3.75%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 307,
+   "ref": "ml:rows.fed_target_upper.value",
+   "shown": "4.00%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 308,
+   "ref": "ml:rows.ff_implied_3m.value",
+   "shown": "4.43%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 309,
+   "ref": "ml:rows.ff_implied_6m.value",
+   "shown": "4.69%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 310,
+   "ref": "ml:rows.ff_gap_3m.value",
+   "shown": "56bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 311,
+   "ref": "ml:rows.ff_gap_6m.value",
+   "shown": "82bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 312,
+   "ref": "ml:rows.ff_post_m1.value",
+   "shown": "4.15%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 313,
+   "ref": "ml:rows.ff_post_m2.value",
+   "shown": "4.34%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 314,
+   "ref": "ml:rows.ff_post_m2.chg_1w",
+   "shown": "0.07%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 315,
+   "ref": "ml:rows.ff_post_m1.value",
+   "shown": "4.15%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 316,
+   "ref": "ml:rows.ff_post_m1.chg_1w",
+   "shown": "+0.03%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 317,
+   "ref": "ml:rows.ff_post_m1.chg_1m",
+   "shown": "+0.07%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 318,
+   "ref": "ml:rows.ff_post_m2.value",
+   "shown": "4.34%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 319,
+   "ref": "ml:rows.ff_post_m2.chg_1w",
+   "shown": "+0.07%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 320,
+   "ref": "ml:rows.ff_post_m2.chg_1m",
+   "shown": "+0.20%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 321,
+   "ref": "ml:rows.ff_gap_m1.value",
+   "shown": "+28bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 322,
+   "ref": "ml:rows.ff_gap_m1.chg_1w",
+   "shown": "+3bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 323,
+   "ref": "ml:rows.ff_gap_m1.chg_1m",
+   "shown": "+7bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 324,
+   "ref": "ml:rows.ff_gap_m2.value",
+   "shown": "+47bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 325,
+   "ref": "ml:rows.ff_gap_m2.chg_1w",
+   "shown": "+7bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 326,
+   "ref": "ml:rows.ff_gap_m2.chg_1m",
+   "shown": "+20bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 327,
+   "ref": "ml:rows.ff_implied_3m.value",
+   "shown": "4.43%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 328,
+   "ref": "ml:rows.ff_implied_3m.chg_1w",
+   "shown": "+0.09%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 329,
+   "ref": "ml:rows.ff_implied_3m.chg_1m",
+   "shown": "+0.22%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 330,
+   "ref": "ml:rows.ff_implied_6m.value",
+   "shown": "4.69%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 331,
+   "ref": "ml:rows.ff_implied_6m.chg_1w",
+   "shown": "+0.17%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 332,
+   "ref": "ml:rows.ff_implied_6m.chg_1m",
+   "shown": "+0.28%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 333,
+   "ref": "ml:rows.ff_gap_3m.value",
+   "shown": "+56bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 334,
+   "ref": "ml:rows.ff_gap_3m.chg_1w",
+   "shown": "+9bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 335,
+   "ref": "ml:rows.ff_gap_3m.chg_1m",
+   "shown": "+22bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 336,
+   "ref": "ml:rows.ff_gap_6m.value",
+   "shown": "+82bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 337,
+   "ref": "ml:rows.ff_gap_6m.chg_1w",
+   "shown": "+17bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 338,
+   "ref": "ml:rows.ff_gap_6m.chg_1m",
+   "shown": "+28bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 339,
+   "ref": "ml:rows.ust2_minus_effr.value",
+   "shown": "+98bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 340,
+   "ref": "mm:indicators[Unemployment Rate].actual",
+   "shown": "4.1%",
+   "desc_id": null,
+   "choice": "error",
+   "p": null
+  },
+  {
+   "n": 341,
+   "ref": "ml:rows.move.value",
+   "shown": "92.72",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 342,
+   "ref": "ml:rows.move.chg_1w|abs",
+   "shown": "4.82",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 343,
+   "ref": "ml:rows.gvz.chg_1w|abs",
+   "shown": "7.58",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 344,
+   "ref": "ml:rows.vix3m.chg_1w|abs",
+   "shown": "5.98",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 345,
+   "ref": "ml:rows.wti_m1_m6.chg_1w|abs",
+   "shown": "0.59달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 346,
+   "ref": "ml:rows.ovx.value",
+   "shown": "42.87",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 347,
+   "ref": "ml:rows.spread_de_10y.value",
+   "shown": "179bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 348,
+   "ref": "ml:rows.spread_de_10y.chg_1w",
+   "shown": "15bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 349,
+   "ref": "ml:rows.spread_jp_10y.value",
+   "shown": "233bp",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 350,
+   "ref": "fb:market_regime.sessions_held",
+   "shown": "13거래일",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 351,
+   "ref": "fb:market_regime.inputs.close",
+   "shown": "739.18",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 352,
+   "ref": "fb:market_regime.inputs.sma200",
+   "shown": "732.18",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 353,
+   "ref": "fb:market_regime.inputs.sma50",
+   "shown": "754.68",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 354,
+   "ref": "fb:market_regime.inputs.drawdown",
+   "shown": "-5.12%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 355,
+   "ref": "fb:market_regime.rules.drawdown_pct",
+   "shown": "-5%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 356,
+   "ref": "fb:units[software].rel_3m",
+   "shown": "-0.24%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 357,
+   "ref": "fb:units[software].rel_3m_5d",
+   "shown": "-7.04%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 358,
+   "ref": "fb:units[software].rel_3m_chg_pp",
+   "shown": "+6.81%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 359,
+   "ref": "fb:units[software].rank_5d",
+   "shown": "19위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 360,
+   "ref": "fb:units[software].rank",
+   "shown": "13위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 361,
+   "ref": "fb:units[banks].rel_3m",
+   "shown": "-5.83%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 362,
+   "ref": "fb:units[banks].rel_3m_5d",
+   "shown": "+1.06%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 363,
+   "ref": "fb:units[banks].rel_3m_chg_pp",
+   "shown": "-6.88%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 364,
+   "ref": "fb:units[banks].rank_5d",
+   "shown": "11위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 365,
+   "ref": "fb:units[banks].rank",
+   "shown": "21위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 366,
+   "ref": "fb:units[semis].rel_3m",
+   "shown": "-10.94%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 367,
+   "ref": "fb:units[semis].rel_3m_chg_pp",
+   "shown": "+8.51%p",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 368,
+   "ref": "fb:units[semis].rank",
+   "shown": "24위",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 369,
+   "ref": "fb:risk.vix.level",
+   "shown": "18.46",
+   "desc_id": "fb:risk.vix.level",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 370,
+   "ref": "fb:risk.hy_spread.chg_5d_bp|abs",
+   "shown": "29bp",
+   "desc_id": "fb:risk.hy.chg_5d_bp",
+   "choice": "same",
+   "p": 0.97
+  },
+  {
+   "n": 371,
+   "ref": "fb:liquidity.net.chg_4w_bn|abs",
+   "shown": "194억 달러",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 372,
+   "ref": "md:yields.2Y.level",
+   "shown": "4.873%",
+   "desc_id": "md:yields.2y.level",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 373,
+   "ref": "ml:rows.ff_post_m2.value",
+   "shown": "4.34%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 374,
+   "ref": "md:yields.10Y.level",
+   "shown": "5.085%",
+   "desc_id": "md:yields.10y.level",
+   "choice": "same",
+   "p": 0.99
+  },
+  {
+   "n": 375,
+   "ref": "md:indices.SP500.last",
+   "shown": "7,405.98",
+   "desc_id": "md:indices.sp500.last",
+   "choice": "same",
+   "p": 0.98
+  },
+  {
+   "n": 376,
+   "ref": "md:spread_5s30s_bp",
+   "shown": "48.7bp",
+   "desc_id": "md:spread.5s30s",
+   "choice": "same",
+   "p": 0.78
+  },
+  {
+   "n": 377,
+   "ref": "md:sectors.Technology.last",
+   "shown": "167.09",
+   "desc_id": "md:sectors.xlk.last",
+   "choice": "different",
+   "p": 0.92
+  },
+  {
+   "n": 378,
+   "ref": "md:memory.Micron.pct",
+   "shown": "+5.78%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  },
+  {
+   "n": 379,
+   "ref": "md:ai_infra.Marvell.pct",
+   "shown": "+4.89%",
+   "desc_id": null,
+   "choice": "no_desc",
+   "p": null
+  }
+ ]
+}
