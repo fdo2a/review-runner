@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-02-5c4280b68152",
+ "draft_sha": "72349913cca726d891f62383796994bf0cb6758d",
+ "started_at": "2026-12-03T06:51:11Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "3869b7e0e73f33dc4870074d94f0b7da3106f2cf8695c7fbb0fd311dd01e498c",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 · 경제 · `108562327` / 10월 고용 수정치 6만 7,000명이 예상치보다 1,000명 많다고 읽힌다. / [기사 근거]( /home/runner/work/_temp/tree/data/news/2026-12-02.json )의 영문 제목과 요약상 예상치에 근접한 수치는 **11월 증가분 7만 6,000명**이다. 따라서 예상치는 7만 5,000명으로 계산된다.\n- 오늘의 뉴스 · 경제 · `https://techcrunch.com/2026/12/01/tariffs-and-taxes-push-battery-prices-up-but-maybe-not-for-long/` / “중국의 **정치 저장장치** 수요”는 대상 명칭이 잘못됐다. / [기사 근거](/home/runner/work/_temp/tree/data/news/2026-12-02.json)에도 같은 표현이 있으나, 문맥상 **정치형이 아닌 정지형(고정식) 에너지 저장장치** 수요를 뜻한다.\n- 오늘의 뉴스 · 경제 · `https://www.npr.org/2026/12/01/nx-s1-6059522/why-scott-bessent-is-seen-as-a-transformational-treasury-secretary` / “**지난해 말 기준**”은 기사 게시 시점의 연말을 전년도 말로 바꾼다. / [기사 근거](/home/runner/work/_temp/tree/data/news/2026-12-02.json)의 게시 시각은 **2026년 12월 1일**이며, 지난해 말은 2025년 말이다. 같은 요약은 그해 중간선거 이후의 상황을 다룬다.\n- 오늘의 뉴스 · 기업 · `https://abcnews.com/Business/wireStory/kenya-starts-commercial-oil-production-bid-diversify-exports-138595393` / 정유공장 회사명이 “**다angote 인더스트리**”로 깨졌다. / [기사 근거](/home/runner/work/_temp/tree/data/news/2026-12-02.json)에도 같은 깨진 표기가 있으며, **당고테(Dangote) 인더스트리**로 표기해야 한다.\n- MLCC · 산업 뉴스 · `2ad5cd22-590a-3307-93fd-41d44554b9fc` / 삼성전기 주가가 “**장 초반**” 급등했다고 한 뒤 시각을 오전 6시 23분 GMT로 제시해 서로 맞지 않는다. / [기사 근거](/home/runner/work/_temp/tree/data/news/2026-12-02.json)의 **06:23 GMT는 한국시간 15:23**이므로 장 초반이 아니다.\n- MLCC · 산업 뉴스 · `7dbeacbb-e9fc-3582-913f-a9dd490453ad` / “**젠슨 황 엔비디아 복귀**”는 복귀한 사람이 황이라는 뜻과 충돌한다. / [기사 근거](/home/runner/work/_temp/tree/data/news/2026-12-02.json)의 `108562528` 요약은 황이 사임 후 **엔비디아 CEO직에 복귀**했다고 설명한다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-03T06:52:34Z"
+}
