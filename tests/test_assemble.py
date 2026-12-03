@@ -106,3 +106,22 @@ def test_a_kr_news_post_takes_its_evidence_from_kr_data(tmp_path):
     assert (out / 'kr/news/2026-11-27.html').read_text() == '<p>draft</p>'
     assert (out / 'kr/data/news/2026-11-27.json').exists()
     assert not (out / 'data/market_data.json').exists() and not (out / 'secret.txt').exists()
+
+
+def test_a_japan_daily_post_takes_its_evidence_from_japan_data(tmp_path):
+    """일본 일간(2026-12-03 설계 v1.5 §2.6) — 글은 japan/daily/<D>.html, 근거는 그 커밋의 japan/data/ 통째."""
+    r, sha = pub(tmp_path)
+    (r / 'japan/data/daily/candidate').mkdir(parents=True)
+    (r / 'japan/data/daily/candidate/2026-12-02.json').write_text('{"session": "2026-12-02"}')
+    (r / 'japan/data/boj').mkdir(parents=True)
+    (r / 'japan/data/boj/2026-10-30.txt').write_text('원문')
+    git(r, 'add', '-A')
+    git(r, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'jp')
+    sha = git(r, 'rev-parse', 'HEAD')
+    b = bundle(tmp_path, post_path='japan/daily/2026-12-02.html', data_commit=sha)
+    out = tmp_path / 'tree'
+    assert assemble.main(['--bundle', str(b), '--pub', str(r), '--out', str(out)]) == 0
+    assert (out / 'japan/daily/2026-12-02.html').read_text() == '<p>draft</p>'
+    assert (out / 'japan/data/daily/candidate/2026-12-02.json').exists()
+    assert (out / 'japan/data/boj/2026-10-30.txt').exists()
+    assert not (out / 'data/market_data.json').exists() and not (out / 'secret.txt').exists()

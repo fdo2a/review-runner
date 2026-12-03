@@ -20,7 +20,8 @@ POST = re.compile(r'^(posts|kr/posts|japan/daily|news|kr/news)/\d{4}-\d{2}-\d{2}
 SHA = re.compile(r'^[0-9a-f]{40}$')
 # news = US 뉴스·산업 브리프(2026-11-28) — 근거는 일간과 같은 data/(기사 요약·텔레그램·market_data)
 # kr/news = KR 뉴스(2026-11-30) — 근거는 KR 일간과 같은 kr/data/
-DATA_DIRS = {'posts': 'data', 'kr/posts': 'kr/data', 'news': 'data', 'kr/news': 'kr/data'}
+# japan/daily = 일본 일간 마감브리프(2026-12-03) — 근거는 japan/data/(입력 고정이 읽은 커밋, 통째)
+DATA_DIRS = {'posts': 'data', 'kr/posts': 'kr/data', 'news': 'data', 'kr/news': 'kr/data', 'japan/daily': 'japan/data'}
 STYLE_REFS = ('.claude/agents/STYLE_EXEMPLARS.md',)
 SUFFIXES = ('.html', '.json', '.jsonl', '.txt', '.md')
 
