@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-04-1a48c409498a",
+ "draft_sha": "9afb34f8d58e5ab55cfb389c5a0e1c49266fa28f",
+ "started_at": "2026-12-04T22:36:30Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "175f423f56e0408277237894962b32acd98938f8edf1686298305f1e8d6f57f3",
+ "codex_exit": 0,
+ "review": "- **산업 / `108564546`** / 비트코인이 **12월 5일** 5만 달러 아래로 떨어졌다고 완료된 사건처럼 썼지만, 기사 게시 시각보다 뒤다. / [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-04.json)의 게시 시각은 **12월 4일 21:28 UTC**다. 해당 하락은 게시 시점 이전의 사건으로 날짜를 확인해 고쳐야 한다. [리서치 노트](/home/runner/work/_temp/tree/research_notes.md:38)에도 5만 달러 아래로 내려간 사실이 기록돼 있다.\n\n- **리포트·칼럼 / `http://www.nli-research.co.jp/report/detail/id=87467?site=nli`** / 핵심 변수를 **한미 통화정책**이라고 썼지만, 이어지는 전망은 일본은행과 미국 연준의 정책을 다룬다. / [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-04.json)의 같은 요약에서 제시한 정책 전망은 **일본·미국 통화정책**이다.\n\n- **리포트·칼럼 / `https://think.ing.com/articles/cee-cca-week-ahead-turkey-rate-decision-and-inflation-data-from-hungary-and-czech-republic/#When:11:35:00Z`** / 튀르키예 금리 결정을 **이번 주** 전망이라고 썼다. / [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-04.json)의 영문 제목은 **“week ahead”**이고 게시일은 12월 4일이므로 **다음 주 전망**이다.\n\n- **MLCC / `1944e94c-0e86-3962-aa79-b0c76eea89eb`** / 잉여현금흐름이 줄지 않고 늘어난다고 하면서 최근 **98억 엔**에서 2030년대 초 **수십억 엔**으로 올라간다고 썼다. 수십억 엔은 98억 엔보다 작아 문장 안에서 서로 맞지 않는다. / [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-04.json)의 `summary_ko`에도 같은 충돌이 있어, 제공된 근거만으로는 올바른 전망 금액을 확정할 수 없다.\n\n- **MLCC / 투자 관점, “MLCC 종목은 높은 배수를 받은 채 이날 매도를 맞았다”** / 무라타 **37.4배**, 다이요유덴 **58.1배**를 12월 4일 매도와 연결해 현재 배수처럼 제시했다. / [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-04.json)에서 각각 **12월 3일**, **12월 2일** 게시된 기사의 수치다. 두 배수의 기준 시점을 밝혀야 한다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-04T22:37:26Z"
+}
