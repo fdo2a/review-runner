@@ -1,0 +1,14 @@
+{
+ "request_id": "kr-news-2026-12-04-9cae5e98059e",
+ "section": "kr-news",
+ "date": "2026-12-04",
+ "post_path": "kr/news/2026-12-04.html",
+ "data_commit": "84e85f99a2c402689a93eabac198d92cdbabe3e7",
+ "files": {
+  "post.html": "7c1dd897390b639f015d35b2243d0d2eeb584f704a89a8d49d66e23cbad515a6",
+  "prompt.txt": "bd810b930395bed7a33a10f29321857ef9c040d922c515c02b4df0088439aada",
+  "research_notes.md": "fa12bf35da6abc4a24a5ce322583f8d59201b23965798b79ac787645eeecdbb9"
+ },
+ "source_html_sha256": "7c1dd897390b639f015d35b2243d0d2eeb584f704a89a8d49d66e23cbad515a6",
+ "created_at": "2026-12-04T20:57:13Z"
+}
