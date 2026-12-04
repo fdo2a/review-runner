@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-04-fffe3d0d793c",
+ "draft_sha": "854b0c6af61ac2aad968d8b6235f59d694a09229",
+ "started_at": "2026-12-04T20:51:38Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "7be52b9f447e836d58cc360e270fba580f8c34c5aac582a66769abecd86de54c",
+ "codex_exit": 0,
+ "review": "- **§지수 & 장중 / 「코스피는 … 코스닥은 … 6거래일 연속 상승을 끝냈다」** / 두 지수 모두 6거래일 연속 상승한 것처럼 썼다 / 코스피는 6거래일 연속 상승했지만 코스닥은 12월 1일 736.55에서 731.72로 내려 연속 상승이 끊겼다. 이후 12월 2~3일 이틀 상승했다. 근거: [kr_market.jsonl](/home/runner/work/_temp/tree/kr/data/history/kr_market.jsonl).\n\n- **§지수 & 장중 / 「반전 뒤에는 되돌림 없이 마감 직전까지 밀렸다」** / 장중 되돌림이 없었다는 서술은 관측값과 다르다 / 코스피는 13:00 5,363.06에서 13:30 5,373.16으로 올랐고, 15:00 5,229.43에서 종가 5,241.55로도 반등했다. 근거: [kr_intraday.json](/home/runner/work/_temp/tree/kr/data/kr_intraday.json).\n\n- **§업종·섹터 멀티기간 수익률 / 「오른 곳에서도 상승은 좁았다」** / 오른 업종 전체의 상승 폭이 좁았다는 일반화에 반례가 있다 / 다각화된통신서비스는 3종목 중 3종목, 담배는 1종목 중 1종목이 올랐다. 근거: [kr_industry.json](/home/runner/work/_temp/tree/kr/data/kr_industry.json).\n\n- **§수급 / 「이날 매도가 시장 전체가 아니라 코스피 대형주에 몰렸다는 해석」** / 코스닥 외국인 순매수만으로 코스피 내 매도가 대형주에 집중됐다고 판단할 수 없다 / 당일 잠정치는 코스피 외국인 -1조79억원, 코스닥 외국인 +1,247억원이며, 업종·규모별 외국인 순매매는 제시되지 않았다. 근거: [kr_flows.json](/home/runner/work/_temp/tree/kr/data/kr_flows.json), [research_notes.md](/home/runner/work/_temp/tree/research_notes.md).\n\n- **§업종·섹터 멀티기간 수익률 / 「자금이 특정 업종으로 넓게 옮겨 간 흔적은 없다」** / 상승 종목 비율만으로 업종 간 자금 이동의 부재를 단정했다 / 근거 자료에는 업종별 등락률과 상승 종목 수가 있으나 업종별 순자금 유입·유출은 없다. 근거: [kr_industry.json](/home/runner/work/_temp/tree/kr/data/kr_industry.json).\n\n- **§정책·정치 촉매 및 §향후 확인 일정 / 가상자산 과세 유예의 「최종 의결 보류」와 「본회의 처리 일정 미확정」** / 이미 본회의를 통과한 안건을 미확정으로 썼다 / 해당 기사 요약은 12월 2일 국회 본회의에서 관련 소득세법 개정안이 찬성 142명, 반대 97명, 기권 14명으로 통과됐고 시행이 2029년 1월 1일로 미뤄졌다고 한다. [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)의 보류 설명과 충돌하지만, 해당 기사의 `summary_ko`는 통과를 명시한다. 근거: [2026-12-04.json](/home/runner/work/_temp/tree/kr/data/news/2026-12-04.json).\n\n- **§환율·금리 / 「신용 가격도 움직이지 않았다」** / 신용 가격이 움직이지 않았다는 표현은 제시된 금리와 맞지 않는다 / 회사채 AA- 3년물 금리는 2.6bp 내려 4.405%가 됐고, 국고채 3년물 대비 금리차는 0.1bp 좁혀졌다. 근거: [kr_econ.json](/home/runner/work/_temp/tree/kr/data/kr_econ.json), 본문 계산 근거.\n\n=== 문체 지적 ===\n- [논리·사실관계 의심] 「두 설명은 12월 7일~11일 다섯 거래일」 — 외국인 순매수 합계만으로 하루 충격과 AI 수요 재평가라는 원인을 구분할 수 있는지 불분명하다 / 합계가 각 해석을 어떻게 뒷받침하는지 판단의 범위를 분명히 한다.\n- [번역투] 「가격에 넣었는지는 알 수 없다」 — 수요 둔화 전망이 가격에 반영됐는지를 나타내는 말이 어색하다 / 가격 반영의 뜻이 바로 읽히도록 다듬는다.\n",
+ "finished_at": "2026-12-04T20:52:35Z"
+}
