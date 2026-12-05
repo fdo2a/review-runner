@@ -1,0 +1,75 @@
+{
+ "request_id": "kr-weekly-2026-11-27-798c197c02d0",
+ "section": "kr-weekly",
+ "date": "2026-11-27",
+ "post_path": "kr/weekly/2026-W48.html",
+ "data_commit": "1aa8546846863565317a23965d19115f463fbfca",
+ "files": {
+  "post.html": "576ef3c638519b2c26a95ab660d7e650239a6d2f960d1825563b55b55278b8fd",
+  "prompt.txt": "48e9da8fc6a0938950049fe748c52583cd9503e7c451b6554419afef468eda72",
+  "ev01": "6db3a0f9d813eabe3434c63626d94863e2c0ca391c36a433adabfd47c497a777",
+  "ev02": "de8766a5401d774672134564c506b475429601fc23ccea0fabff3c5764d30ad8",
+  "ev03": "15ee14fa1b3718ca94e5c84d90000fa9d3ef5b475b868ecb7341489e3ab8d9f0",
+  "ev04": "755260a9d6b6ba7c894a1d47bd5f864c04a957627912c93530fc901b888a1dda",
+  "ev05": "98cd8e837cb23c0ccc4d92d61665e2705a20390094295a6fc28c8d4ac1ff181f",
+  "ev06": "9b1a9f666aed94ef4a3cca6e08fa50e0ce16ea6aade9f69bc03333c342f8191d",
+  "ev07": "28033665a42c3d66aae96dbc71b201e0c998a8386adf2552f1e32b5d7feb96a5",
+  "ev08": "a824b41bb6323da61923da19dd778b75af761434ab25549b760a5618890490e6",
+  "ev09": "6e9a3f5a31811f63a7b5847413f3efefc7766dd351a48f1dedbe7c251bbc368c",
+  "ev10": "6b8590a2aab53504f49346382f96e6e85313252c48d8ff5f713545680b5fcccc",
+  "ev11": "3430278c5bd3e74c50caa25195ef2b8a1ee496186886c1a1ca1e2dad7e6cd905",
+  "ev12": "2e75d8808a7bd59c1d81359faf3ce9dff4726f50462a78cf561b4f98b4fed3fd"
+ },
+ "evidence": [
+  [
+   "ev01",
+   "recap_kr.json"
+  ],
+  [
+   "ev02",
+   "kr/data/weekly/2026-W48.json"
+  ],
+  [
+   "ev03",
+   "data/period_scorecard.json"
+  ],
+  [
+   "ev04",
+   "kr/data/kr_flows.json"
+  ],
+  [
+   "ev05",
+   "kr/data/history/kr_market.jsonl"
+  ],
+  [
+   "ev06",
+   "data/history/macro.jsonl"
+  ],
+  [
+   "ev07",
+   "kr/data/weekly/2026-W47.json"
+  ],
+  [
+   "ev08",
+   "kr/posts/2026-11-23.html"
+  ],
+  [
+   "ev09",
+   "kr/posts/2026-11-24.html"
+  ],
+  [
+   "ev10",
+   "kr/posts/2026-11-25.html"
+  ],
+  [
+   "ev11",
+   "kr/posts/2026-11-26.html"
+  ],
+  [
+   "ev12",
+   "kr/posts/2026-11-27.html"
+  ]
+ ],
+ "source_html_sha256": "576ef3c638519b2c26a95ab660d7e650239a6d2f960d1825563b55b55278b8fd",
+ "created_at": "2026-12-05T13:02:58Z"
+}
