@@ -1,0 +1,154 @@
+name: Japan daily private trial
+run-name: Japan daily private trial ${{ inputs.session }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      session:
+        description: Tokyo trading day (YYYY-MM-DD)
+        required: true
+        type: string
+      source_commit:
+        description: Full SHA of trusted reporting scripts
+        required: true
+        type: string
+      data_commit:
+        description: Full SHA of the frozen Japan daily sources
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-report-auth
+  cancel-in-progress: false
+
+jobs:
+  author:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Validate dispatch inputs
+        env:
+          SESSION: ${{ inputs.session }}
+          SOURCE_SHA: ${{ inputs.source_commit }}
+          DATA_SHA: ${{ inputs.data_commit }}
+        run: |
+          [[ "$SESSION" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: ${{ inputs.source_commit }}
+          path: site
+          persist-credentials: false
+      - name: Fetch the pinned input commit
+        working-directory: site
+        env:
+          DATA_SHA: ${{ inputs.data_commit }}
+        run: git fetch --no-tags --depth 1 origin "$DATA_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned Codex CLI
+        run: npm install -g @openai/codex@0.166.0
+      - name: Enable unprivileged sandbox namespaces
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
+      - name: Generate and check the private draft
+        working-directory: site
+        env:
+          SESSION: ${{ inputs.session }}
+          DATA_SHA: ${{ inputs.data_commit }}
+          CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
+        run: |
+          umask 077
+          export CODEX_HOME="$RUNNER_TEMP/report-auth"
+          mkdir -m 700 "$CODEX_HOME"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          auth = base64.b64decode(os.environ['CODEX_REPORT_AUTH_JSON_B64'].strip(), validate=True)
+          if not json.loads(auth).get('tokens'):
+              raise SystemExit('Report Codex subscription login is missing')
+          Path(os.environ['CODEX_HOME'], 'auth.json').write_bytes(auth)
+          PY
+          unset CODEX_REPORT_AUTH_JSON_B64
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
+          python3 scripts/ci/jp_daily_shadow.py --session "$SESSION" --input-commit "$DATA_SHA" --out "$RUNNER_TEMP/trial"
+      - name: Save only a refreshed trial login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          auth="$RUNNER_TEMP/report-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
+            base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp-private-draft
+          path: ${{ runner.temp }}/trial/bundle
+          if-no-files-found: error
+          retention-days: 7
+
+  review:
+    needs: author
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: jp-private-draft
+          path: ${{ runner.temp }}/draft
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble the read-only review inputs
+        env:
+          DATA_SHA: ${{ inputs.data_commit }}
+          SESSION: ${{ inputs.session }}
+        run: |
+          [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init -q pub
+          git -C pub fetch -q --depth 1 https://github.com/fdo2a/fdo2a.github.io.git "$DATA_SHA"
+          PYTHONPATH=runner/bin python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from run_claude_review import shadow_identity
+          shadow_identity(Path(os.environ['RUNNER_TEMP'], 'draft'), os.environ['SESSION'], os.environ['DATA_SHA'])
+          PY
+          python3 runner/bin/assemble.py --bundle "$RUNNER_TEMP/draft" --pub pub --out "$RUNNER_TEMP/review-input"
+      - name: Install the pinned Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code@2.1.329
+      - name: Review independently with Claude
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          DATA_SHA: ${{ inputs.data_commit }}
+          SESSION: ${{ inputs.session }}
+        run: |
+          python3 runner/bin/run_claude_review.py --shadow-session "$SESSION" \
+            --shadow-data-commit "$DATA_SHA" --bundle "$RUNNER_TEMP/draft" \
+            --workdir "$RUNNER_TEMP/review-input" --out "$RUNNER_TEMP/review-result.json"
+          jq -e '.reviewer == "claude" and .status == "reviewed"' "$RUNNER_TEMP/review-result.json" >/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jp-private-review
+          path: ${{ runner.temp }}/review-result.json
+          if-no-files-found: ignore
+          retention-days: 7

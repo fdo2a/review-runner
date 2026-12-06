@@ -26,3 +26,11 @@
   비밀값: `TYPESAFE_API_KEY`(「ask Jev」 단계만), `JEV_SUBMIT_KEY`·`ALERTS_WORKER_URL`(「notify」 단계만).
   칸 설명 표 `bin/field_desc.json`·묻는 문구·표식 읽기 판을 바꾸면 `bin/jev_config.json` 의 `known` 에 새 판을
   덧붙이고 `current` 를 옮긴다(시험이 강제).
+
+## 일본 일간 역할 교체 비공개 시험
+
+Japan daily private trial 워크플로에 거래일과 보고서 코드·고정 수집 자료의 전체 커밋 SHA를 지정한다. Codex 작성과 기존 검사 실행, Claude 독립 검토는 별도 작업으로 돈다. 초안과 검토 결과는 이 비공개 레포의 실행 결과에서 7일간 읽을 수 있다. 이 작업으로 운영 발행 기록이나 예약을 바꾸지 않는다.
+
+- 작성자 인증은 CODEX_REPORT_AUTH_JSON_B64, 갱신 저장은 기존 CODEX_AUTH_WRITER_PAT가 맡는다.
+- 검토자는 Claude Code 구독으로 발급한 CLAUDE_CODE_OAUTH_TOKEN을 쓴다. 등록은 터미널에서 gh secret set을 실행해 입력한다.
+- Actions의 성공은 검토가 돌아왔다는 뜻이다. 검토 결과의 지적과 최종 초안을 대조한 뒤에 전환 시험의 통과 여부를 판단한다.
