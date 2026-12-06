@@ -13,21 +13,19 @@ on:
         required: true
         type: string
       data_commit:
-        description: Full SHA of the frozen Japan daily sources
+        description: Full SHA of frozen sources, or current for the timed private trial
         required: true
         type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: codex-report-auth
-  cancel-in-progress: false
-
 jobs:
-  author:
+  inputs:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 93
+    outputs:
+      data_commit: ${{ steps.manual.outputs.sha || steps.timed.outputs.sha }}
     steps:
       - name: Validate dispatch inputs
         env:
@@ -37,7 +35,66 @@ jobs:
         run: |
           [[ "$SESSION" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ || "$DATA_SHA" == current ]]
+      - name: Use the requested historical snapshot
+        id: manual
+        if: inputs.data_commit != 'current'
+        env:
+          DATA_SHA: ${{ inputs.data_commit }}
+        run: echo "sha=$DATA_SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: inputs.data_commit == 'current'
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: ${{ inputs.source_commit }}
+          path: site
+          persist-credentials: false
+      - name: Observe the regular Japan daily inputs without touching production
+        id: timed
+        if: inputs.data_commit == 'current'
+        working-directory: site
+        env:
+          SESSION: ${{ inputs.session }}
+        run: |
+          fetch_head() {
+            git fetch -q --no-tags --depth 1 origin '+refs/heads/main:refs/remotes/origin/main'
+          }
+          fetch_head
+          sessions=$(python3 scripts/ci/routine_due.py jp-session)
+          read -r picked previous <<< "$sessions"
+          if [[ "$picked" != "$SESSION" ]]; then
+            echo "The Tokyo market calendar selects $picked instead of $SESSION"
+            exit 1
+          fi
+          if bash scripts/ci/wait_for_kr.sh 4320; then
+            echo 'KR wait finished'
+          elif [[ "$?" -eq 2 ]]; then
+            echo 'KR wait reached the existing 72-minute limit'
+          else
+            exit 1
+          fi
+          deadline=$(( $(date +%s) + 900 ))
+          while true; do
+            fetch_head
+            pinned=$(git rev-parse origin/main)
+            if git show "$pinned:japan/data/daily/candidate/$SESSION.json" 2>/dev/null |
+                 jq -e --arg day "$SESSION" '.session == $day and .complete == true and .schema == 2 and .jgb_recollect == false' >/dev/null; then
+              echo "sha=$pinned" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            [[ "$(date +%s)" -lt "$deadline" ]] || { echo 'The complete snapshot did not arrive'; exit 1; }
+            sleep 60
+          done
+
+  author:
+    needs: inputs
+    if: needs.inputs.outputs.data_commit != ''
+    concurrency:
+      group: codex-report-auth
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
@@ -47,7 +104,7 @@ jobs:
       - name: Fetch the pinned input commit
         working-directory: site
         env:
-          DATA_SHA: ${{ inputs.data_commit }}
+          DATA_SHA: ${{ needs.inputs.outputs.data_commit }}
         run: git fetch --no-tags --depth 1 origin "$DATA_SHA"
       - uses: actions/setup-python@v5
         with:
@@ -65,7 +122,7 @@ jobs:
         working-directory: site
         env:
           SESSION: ${{ inputs.session }}
-          DATA_SHA: ${{ inputs.data_commit }}
+          DATA_SHA: ${{ needs.inputs.outputs.data_commit }}
           CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
         run: |
           umask 077
@@ -100,7 +157,7 @@ jobs:
           retention-days: 7
 
   review:
-    needs: author
+    needs: [inputs, author]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -120,7 +177,7 @@ jobs:
           node-version: '22'
       - name: Assemble the read-only review inputs
         env:
-          DATA_SHA: ${{ inputs.data_commit }}
+          DATA_SHA: ${{ needs.inputs.outputs.data_commit }}
           SESSION: ${{ inputs.session }}
         run: |
           [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -138,7 +195,7 @@ jobs:
       - name: Review independently with Claude
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          DATA_SHA: ${{ inputs.data_commit }}
+          DATA_SHA: ${{ needs.inputs.outputs.data_commit }}
           SESSION: ${{ inputs.session }}
         run: |
           python3 runner/bin/run_claude_review.py --shadow-session "$SESSION" \

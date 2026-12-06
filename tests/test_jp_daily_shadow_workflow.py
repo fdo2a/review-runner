@@ -20,7 +20,7 @@ def test_author_and_reviewer_use_separate_jobs_and_only_share_the_bundle():
     assert 'jp_daily_shadow.py' in author
     assert 'CLAUDE_CODE_OAUTH_TOKEN' not in author
     assert 'CODEX_REPORT_AUTH_JSON_B64' not in reviewer
-    assert 'needs: author' in reviewer
+    assert 'needs: [inputs, author]' in reviewer
     assert 'bin/assemble.py' in reviewer
     assert 'bin/run_claude_review.py' in reviewer
     assert '/trial/bundle' in author
