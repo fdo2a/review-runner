@@ -1,0 +1,14 @@
+{
+ "request_id": "jp-2026-12-07-e41196988c8c",
+ "section": "jp",
+ "date": "2026-12-07",
+ "post_path": "japan/daily/2026-12-07.html",
+ "data_commit": "ed755d8df87246ace6de3559654d4059aeec3a9a",
+ "files": {
+  "post.html": "b08e84b7eae89c5a03f13d4e0033cdc25d84d9fd1d88ec6a422155c13fc02bad",
+  "prompt.txt": "abe0d70f5a01a710a20292ec9a9c35385ad2d530c3de953eb712a0e55537453f",
+  "research_notes.md": "e6645cbd3892708c34d9117ffe28240c114729011e0f8a0e60dd8d8667708d89"
+ },
+ "source_html_sha256": "b08e84b7eae89c5a03f13d4e0033cdc25d84d9fd1d88ec6a422155c13fc02bad",
+ "created_at": "2026-12-07T09:48:03Z"
+}
