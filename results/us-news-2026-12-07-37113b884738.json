@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-07-37113b884738",
+ "draft_sha": "6a9d03c78349e666b6f7962585e619984cdbccfc",
+ "started_at": "2026-12-07T22:40:47Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "57d0d953fa589eaca0e81425a43dc1d38c30ba8127eda48b5b8eab673a488bd2",
+ "codex_exit": 0,
+ "review": "- **오늘의 뉴스 / `108565486`** / 애널리스트의 소속을 「야크빌」이라고 적었다. / [텔레그램 데이터](/home/runner/work/_temp/tree/data/telegram/2026-12-07.json)의 `kwusa/61880`과 [리서치 노트](/home/runner/work/_temp/tree/research_notes.md)는 댄 아이브스의 소속을 **요크빌 아이브스**로 적었다.\n\n- **오늘의 뉴스 / `https://news.yahoo.co.jp/articles/2f6f2a3d9120b0dc8144df24d8af737eeafadd97?source=rss`** / 비과세 한도를 모두 쓰려면 직원이 매월 1만 5,000엔 이상을 부담해야 한다고 했다. / 같은 블록과 [기사 데이터](/home/runner/work/_temp/tree/data/news/2026-12-07.json)의 `summary_ko`에 적힌 조건은 직원이 식사비의 절반 이상을 부담하고 회사 부담액이 7,500엔 이하라는 것이다. 회사 부담액 7,500엔을 채울 때 직원 부담은 **최소 7,500엔**, 양측 합계는 최소 1만 5,000엔이다.\n\n- **오늘의 뉴스 / `https://www.investing.com/analysis/economic-week-ahead-fed-decision-cpi-and-7-central-bank-meetings-in-focus-200693010`** / 11월 CPI가 「다음 날」 발표된다고 했다. 12월 7일 게시 시각을 기준으로 하면 12월 8일이다. / [리서치 노트](/home/runner/work/_temp/tree/research_notes.md)는 발표 일시를 **12월 10일 08:30 ET**로 적었다.\n\n- **오늘의 뉴스 / `https://www.pbs.org/newshour/politics/fact-checking-trumps-claims-that-there-is-no-real-inflation`** / 10월 근원 CPI 전년 대비 상승률을 3.3%로 단정했다. / [리서치 노트](/home/runner/work/_temp/tree/research_notes.md)는 2025년 10월 CPI가 미발표여서 **10월 CPI와 근원 CPI의 전년 대비 수치를 계산할 수 없고 비워 둔다**고 명시한다.\n\n- **증권사 견해·시장 의견 / `insidertracking/71164`** / AI 인프라 자금조달 부담이 커진다는 해석의 주체를 「시장」이라고 했다. / [텔레그램 데이터](/home/runner/work/_temp/tree/data/telegram/2026-12-07.json)는 이를 **해당 텔레그램 글쓴이의 해석**으로 본다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-07T22:41:49Z"
+}
