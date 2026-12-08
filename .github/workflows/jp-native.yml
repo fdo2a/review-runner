@@ -81,7 +81,7 @@ jobs:
           node-version: '22'
       - name: Install the existing subscription clients
         run: |
-          pip install requests beautifulsoup4 pypdf
+          pip install requests beautifulsoup4 "pypdf[crypto]"
           npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
@@ -130,10 +130,10 @@ jobs:
               for match in dict.fromkeys(re.findall(pattern, text)):
                   print(match)
           PY
-            if ! rg -qx 'JP_NATIVE_STAGE authoring' "$RUNNER_TEMP/report-model.log"; then
+            if ! grep -qx 'JP_NATIVE_STAGE authoring' "$RUNNER_TEMP/report-model.log"; then
               head -45 "$RUNNER_TEMP/report-model.log"
             fi
-            echo 'Japan editions did not complete all approvals'  
+            echo 'Japan editions did not complete all approvals'
             exit 1
           fi
           for name in ja.html ko.html pair.json; do
