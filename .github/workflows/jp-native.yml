@@ -118,6 +118,7 @@ jobs:
           print("Completed stages:", ", ".join(f.stem for f in sorted(p.glob("*.json")) if ".usage." not in f.name))
           PY
             rg -x 'JP_NATIVE_STAGE (frozen|collected|authoring)' "$RUNNER_TEMP/report-model.log" || true
+            grep -E '^JP_NATIVE_TRANSLATION_CHECK [[:alnum:]_,:()・通貨規模符号数値参照が変わった-]+$' "$RUNNER_TEMP/report-model.log" || true
             python3 - <<'PY'
           from pathlib import Path
           import os, re
