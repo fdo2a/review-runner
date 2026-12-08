@@ -125,7 +125,7 @@ jobs:
           allowed = (r"ModuleNotFoundError: No module named '[a-zA-Z0-9_.]+'",
                      r"資料取得 HTTP [0-9]{3}",
                      r"codex exit [0-9]+",
-                     r"(?:BojInputError|GateError|AuthExpired|ReviewFailed|BillingRisk)")
+                     r"\b(?:BojInputError|GateError|AuthExpired|ReviewFailed|BillingRisk)\b")
           for pattern in allowed:
               for match in dict.fromkeys(re.findall(pattern, text)):
                   print(match)
