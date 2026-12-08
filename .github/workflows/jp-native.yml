@@ -30,6 +30,8 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 42
+    outputs:
+      approved-artifact-id: ${{ steps.approved.outputs.artifact-id }}
     steps:
       - name: Validate immutable inputs
         env:
@@ -151,8 +153,70 @@ jobs:
             base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
           fi
       - uses: actions/upload-artifact@v4
+        id: approved
         with:
           name: jp-approved-editions
+          overwrite: true
           path: ${{ runner.temp }}/approved
           if-no-files-found: error
           retention-days: 3
+
+
+  deliver:
+    name: Deliver approved editions
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.native.outputs.approved-artifact-id }}
+          path: ${{ runner.temp }}/approved-handoff
+      - name: Package the approved files
+        id: package
+        working-directory: ${{ runner.temp }}/approved-handoff
+        run: |
+          umask 077
+          python3 - <<'PY'
+          from hashlib import sha256
+          import os
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          names = {"pair.json", "ja.html", "ko.html"}
+          if {file.name for file in Path.cwd().iterdir()} != names:
+              raise SystemExit("Unexpected files in the approval artifact")
+          limit = 5_000_000
+          out = Path(os.environ["RUNNER_TEMP"], "result.zip")
+          with ZipFile(out, "w", compression=ZIP_DEFLATED) as archive:
+              for name in sorted(names):
+                  file = Path(name)
+                  if not file.is_file() or file.is_symlink() or file.stat().st_size > limit:
+                      raise SystemExit(f"Invalid approval file: {name}")
+                  archive.write(file, name)
+          if out.stat().st_size > limit:
+              raise SystemExit("Approved ZIP is too large")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"sha256={sha256(out.read_bytes()).hexdigest()}", file=output)
+          PY
+      - name: Store approved ZIP ${{ steps.package.outputs.sha256 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          dest="$RUNNER_TEMP/result-git"
+          git init -q "$dest"
+          mv "$RUNNER_TEMP/result.zip" "$dest/result.zip"
+          git -C "$dest" add -- result.zip
+          git -C "$dest" -c user.name=review-runner-bot \
+            -c user.email=review-runner@users.noreply.github.com commit -qm "Approved Japan daily editions"
+          ref="refs/heads/jp-native-result-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for delay in 1 2 3; do
+            if git -C "$dest" push -q "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:$ref"; then
+              exit 0
+            fi
+            sleep "$delay"
+          done
+          exit 1
