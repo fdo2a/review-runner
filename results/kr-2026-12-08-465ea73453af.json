@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-08-465ea73453af",
+ "draft_sha": "ccd41d5c132867b1a285deb42c32b2e56781ad2e",
+ "started_at": "2026-12-08T09:29:07Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "87ef246e618b8c75efd2e669d446721acee77fa377d41f46f268e238ac2148e6",
+ "codex_exit": 0,
+ "review": "- 오늘의 장 「오후 내내 오름폭을 키워」 / 오후 내내 상승한 것은 아니다 / [kr_intraday.json](/home/runner/work/_temp/tree/kr/data/kr_intraday.json)에서 코스피는 12:00 5,280.57에서 12:30 5,249.41로 내린 뒤 다시 올랐다.\n\n- 반도체·업종 「SK하이닉스를 125.3만 원」 / 같은 번스타인 목표주가에 대해 근거 자료가 서로 다르지만 125만 3천원만 제시하고 종가가 목표가를 웃돌았다고 단정했다 / [kr/data/telegram/2026-12-08.json](/home/runner/work/_temp/tree/kr/data/telegram/2026-12-08.json)은 125만 3천원으로 전하지만, [kr/data/news/2026-12-08.json](/home/runner/work/_temp/tree/kr/data/news/2026-12-08.json)의 두 기사 요약은 모두 160만원이다. 종가는 [kr_technical.json](/home/runner/work/_temp/tree/kr/data/kr_technical.json) 기준 127만원이다.\n\n- 반도체·업종 「오른 이유는 확인된 재료로 설명되지 않는다」 및 특징주·대장주 「상승을 설명할 별도의 확인된 재료는 없다」 / 상승 원인에 관한 보도된 분석을 빠뜨린 채 설명할 재료가 없다고 단정했다 / [kr/data/news/2026-12-08.json](/home/runner/work/_temp/tree/kr/data/news/2026-12-08.json)의 「메모리값 정점 우려에도」 기사 요약은 SK하이닉스 자사주 매입을 위한 기타법인 순매수가 집중되며 강세로 전환했다는 분석을 전한다. 이는 보도된 분석이지 확정된 인과는 아니다.\n\n- 업종·섹터 「철강은 하루짜리 반등이 아니라 이번 주 들어 이어진 상승」 / 1주일 수익률만으로 이번 주에 상승이 이어졌다고 단정할 수 없다 / [kr_sector.json](/home/runner/work/_temp/tree/kr/data/kr_sector.json)은 철강소재의 1주 수익률 +13.1486%, 당일 +5.7439%를 제시하지만, 이번 주 각 거래일의 경로는 제시하지 않는다.\n\n- 전략적 시사점 「수출규제 관련 비용이 담기면 충격은 … AI 하드웨어 전반의 이익 문제가 된다」 / 한 회사의 비용 인식만으로 업계 전반의 이익 문제가 발생한다고 단정했다 / [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 분기보고서의 회계 수정·관련 비용 여부를 확인할 관측으로 제시하며, 업계 전반으로의 파급은 확인하지 않았다.\n\n=== 문체 지적 ===\n- [논리·사실관계 의심] 「지수가 외국인 수급을 따라가지 않는다는 점이다」 — 이틀간 외국인 순매도와 지수 반등을 일반적인 관계로 확장해 판단의 범위가 불분명하다 / 관측 기간과 판단 범위를 맞춘다.\n- [판단 세기 흐림] 「이 선을 종가로 내주면 이날 반등은 하루짜리로 끝난다」 — 5,207 아래 마감이라는 판단 기준을 실제 반등의 지속 기간에 대한 확정적 서술로 옮겼다 / 조건 충족 시 내릴 판단의 세기를 분명히 한다.\n",
+ "finished_at": "2026-12-08T09:30:07Z"
+}
