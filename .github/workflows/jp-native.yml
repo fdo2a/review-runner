@@ -117,7 +117,20 @@ jobs:
           p = Path(os.environ["RUNNER_TEMP"], "model-work")
           print("Completed stages:", ", ".join(f.stem for f in sorted(p.glob("*.json")) if ".usage." not in f.name))
           PY
-            echo 'Japan editions did not complete all approvals'
+            rg -x 'JP_NATIVE_STAGE (frozen|collected|authoring)' "$RUNNER_TEMP/report-model.log" || true
+            python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          text = Path(os.environ["RUNNER_TEMP"], "report-model.log").read_text(errors="replace")
+          allowed = (r"ModuleNotFoundError: No module named '[a-zA-Z0-9_.]+'",
+                     r"資料取得 HTTP [0-9]{3}",
+                     r"codex exit [0-9]+",
+                     r"(?:BojInputError|GateError|AuthExpired|ReviewFailed|BillingRisk)")
+          for pattern in allowed:
+              for match in dict.fromkeys(re.findall(pattern, text)):
+                  print(match)
+          PY
+            echo 'Japan editions did not complete all approvals' 
             exit 1
           fi
           for name in ja.html ko.html pair.json; do
