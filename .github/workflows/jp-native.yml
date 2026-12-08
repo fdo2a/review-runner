@@ -93,15 +93,38 @@ jobs:
           gh auth setup-git --hostname github.com
           dest="$RUNNER_TEMP/result-git"
           git init -q "$dest"
+          git -C "$dest" config core.autocrlf false
+          git -C "$dest" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           mv "$RUNNER_TEMP/result.zip" "$dest/result.zip"
           git -C "$dest" add -- result.zip
           git -C "$dest" -c user.name=review-runner-bot \
             -c user.email=review-runner@users.noreply.github.com commit -qm "Approved Japan daily editions"
           ref="refs/heads/jp-native-result-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           for delay in 1 2 3; do
-            if git -C "$dest" push -q "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:$ref"; then
+            if git -C "$dest" push -q origin "HEAD:$ref"; then
               exit 0
             fi
             sleep "$delay"
           done
           exit 1
+      - name: Prune expired private delivery branches
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: ${{ runner.temp }}/result-git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q --depth=1 --no-tags --filter=blob:none origin \
+            '+refs/heads/jp-native-result-*:refs/remotes/delivery/jp-native-result-*'
+          cutoff=$(date -u -d '3 days ago' +%s)
+          leases=()
+          deletes=()
+          while read -r oid created name; do
+            [[ "$name" =~ ^jp-native-result-[0-9]+-[0-9]+$ && "$created" =~ ^[0-9]+$ ]] || continue
+            (( created < cutoff )) || continue
+            leases+=("--force-with-lease=refs/heads/$name:$oid")
+            deletes+=(":refs/heads/$name")
+          done < <(git for-each-ref --format='%(objectname) %(committerdate:unix) %(refname:strip=3)' refs/remotes/delivery)
+          if (( ${#deletes[@]} > 0 )); then
+            git push -q --atomic "${leases[@]}" origin "${deletes[@]}"
+          fi
