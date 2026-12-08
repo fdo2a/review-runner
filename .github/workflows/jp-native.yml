@@ -81,8 +81,8 @@ jobs:
                   if not file.is_file() or file.is_symlink() or file.stat().st_size > limit:
                       raise SystemExit(f"Invalid approval file: {name}")
                   archive.write(file, name)
-          if out.stat().st_size > limit:
-              raise SystemExit("Approved ZIP is too large")
+          if out.stat().st_size > 1_000_000:
+              raise SystemExit("Approved ZIP is too large for the GitHub Contents response")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               print(f"sha256={sha256(out.read_bytes()).hexdigest()}", file=output)
           PY
