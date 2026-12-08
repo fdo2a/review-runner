@@ -130,7 +130,10 @@ jobs:
               for match in dict.fromkeys(re.findall(pattern, text)):
                   print(match)
           PY
-            echo 'Japan editions did not complete all approvals' 
+            if ! rg -qx 'JP_NATIVE_STAGE authoring' "$RUNNER_TEMP/report-model.log"; then
+              head -45 "$RUNNER_TEMP/report-model.log"
+            fi
+            echo 'Japan editions did not complete all approvals'  
             exit 1
           fi
           for name in ja.html ko.html pair.json; do
