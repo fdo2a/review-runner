@@ -1,0 +1,141 @@
+name: Japan daily approved editions
+run-name: Japan native ${{ inputs.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      request_sha:
+        required: true
+        type: string
+      site_sha:
+        required: true
+        type: string
+      data_sha:
+        required: true
+        type: string
+      trial_base_sha:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    concurrency:
+      group: codex-report-auth
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - name: Validate immutable inputs
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          REQUEST: ${{ inputs.request_sha }}
+          SITE: ${{ inputs.site_sha }}
+          DATA: ${{ inputs.data_sha }}
+          TRIAL_BASE: ${{ inputs.trial_base_sha }}
+        run: |
+          [[ "$RUN_ID" =~ ^jpd-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+-[0-9]+$ ]]
+          for ref in "$REQUEST" "$SITE" "$DATA"; do
+            [[ "$ref" =~ ^[0-9a-f]{40}$ ]]
+          done
+          [[ -z "$TRIAL_BASE" || "$TRIAL_BASE" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.request_sha }}
+          path: requests
+          persist-credentials: false
+          sparse-checkout: jp-native/${{ inputs.run_id }}
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: ${{ inputs.trial_base_sha || inputs.site_sha }}
+          path: site
+          persist-credentials: false
+      - name: Verify request and fetch frozen data
+        working-directory: site
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          SITE: ${{ inputs.site_sha }}
+          DATA: ${{ inputs.data_sha }}
+          TRIAL_BASE: ${{ inputs.trial_base_sha }}
+        run: |
+          request="../requests/jp-native/$RUN_ID/request.json"
+          jq -e --arg run "$RUN_ID" --arg code "$SITE" --arg data "$DATA" \
+            '.schedule_run_id == $run and .script_commit == $code and .input_commit == $data' "$request" >/dev/null
+          if [[ -n "$TRIAL_BASE" ]]; then
+            git fetch "../requests/jp-native/$RUN_ID/site.bundle" HEAD
+            git checkout --detach "$SITE"
+          fi
+          [[ "$(git rev-parse HEAD)" == "$SITE" ]]
+          git fetch --no-tags --depth 1 origin "$DATA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the existing subscription clients
+        run: |
+          pip install requests beautifulsoup4 pypdf
+          npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
+      - name: Generate and review both editions
+        working-directory: site
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          umask 077
+          export CODEX_HOME="$RUNNER_TEMP/report-auth"
+          export JA_CODEX_BIN="$(command -v codex)"
+          export CLAUDE_BIN="$(command -v claude)"
+          mkdir -p "$CODEX_HOME" "$RUNNER_TEMP/scratch" "$RUNNER_TEMP/approved"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          raw = base64.b64decode(os.environ["CODEX_REPORT_AUTH_JSON_B64"].strip(), validate=True)
+          if not json.loads(raw).get("tokens") or not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+              raise SystemExit("Subscription login is missing")
+          Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
+          PY
+          unset CODEX_REPORT_AUTH_JSON_B64
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
+          if ! timeout 2250 python3 -m scripts.jp_native_scheduled work \
+              --request "../requests/jp-native/$RUN_ID/request.json" \
+              --scratch "$RUNNER_TEMP/scratch" --out "$RUNNER_TEMP/model-work" \
+              > "$RUNNER_TEMP/report-model.log" 2>&1; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path(os.environ["RUNNER_TEMP"], "model-work")
+          print("Completed stages:", ", ".join(f.stem for f in sorted(p.glob("*.json")) if ".usage." not in f.name))
+          PY
+            echo 'Japan editions did not complete all approvals'
+            exit 1
+          fi
+          for name in ja.html ko.html pair.json; do
+            cp -- "$RUNNER_TEMP/model-work/$name" "$RUNNER_TEMP/approved/$name"
+          done
+      - name: Save a refreshed Codex subscription login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          auth="$RUNNER_TEMP/report-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
+            base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jp-approved-editions
+          path: ${{ runner.temp }}/approved
+          if-no-files-found: error
+          retention-days: 3
