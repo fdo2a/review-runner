@@ -1,0 +1,10 @@
+{
+  "session": "2026-12-07",
+  "schedule_run_id": "jpd-2026-12-07-1796705950-7325",
+  "input_commit": "f4f3e26f26fcdf3942380c6c42d570d699810b85",
+  "script_commit": "2d9734985bd40e35f4e61c46ec4f0d07875a8e29",
+  "research_ledger_sha256": "0341feb406b5114cf2578259924cce1ce6cbe9d49ed7a56b6a8bb0855a4988ba",
+  "research_delta": {
+    "research/jp/ledger.jsonl": ""
+  }
+}
