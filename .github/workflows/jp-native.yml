@@ -173,6 +173,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           artifact-ids: ${{ needs.native.outputs.approved-artifact-id }}
+          merge-multiple: true
           path: ${{ runner.temp }}/approved-handoff
       - name: Package the approved files
         id: package
