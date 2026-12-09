@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-09-3fb6938a99c9",
+ "draft_sha": "743a9df5fdbda4fed9f98da5a50916a67d28d291",
+ "started_at": "2026-12-09T22:42:11Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "9cd8e47dacd51f17cc71ded27e85e673016cf1f40daad92b17fb36315576e977",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스·경제 / `https://www.foxbusiness.com/economy/homebuilder-delivers-sobering-warning-about-us-housing-market` / 본문에 회사명을 「토블러스브라더스」라고 썼다. / `data/news/2026-12-09.json`의 영문 회사명은 **Toll Brothers**, 즉 「톨브라더스」다.\n\n- 오늘의 뉴스·글로벌 / `108567157` / 「12월 10일 수요일」은 날짜와 요일이 맞지 않는다. / `data/news/2026-12-09.json`의 게시일은 2026년 12월 9일이며, **2026년 12월 10일은 목요일**이다. 날짜와 요일 중 어느 쪽이 잘못됐는지는 제공된 근거만으로 확정할 수 없다.\n\n- MLCC·산업 뉴스 / `c4a54bef-31a8-370f-82a8-e2e84b8bf052` / 현재 PER 37.4배가 SWS의 적정 PER 23.3배에 「못 미친다」고 썼다. / `data/news/2026-12-09.json`의 두 수치를 비교하면 **37.4배가 23.3배보다 높다**.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-09T22:42:57Z"
+}
