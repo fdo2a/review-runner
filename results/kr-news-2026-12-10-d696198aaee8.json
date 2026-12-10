@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-news-2026-12-10-d696198aaee8",
+ "draft_sha": "e10b01f30e141e995947f14e051641ba4df1503b",
+ "started_at": "2026-12-10T09:34:43Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "2134c230f1816545cf2e9a306d75809bf16ad03502c0d81f4a64e8e8d853d0d1",
+ "codex_exit": 0,
+ "review": "지적 없음\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-10T09:35:13Z"
+}
