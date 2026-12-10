@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-10-dc08a58be611",
+ "draft_sha": "51a95032f045a3ddae3b404b61623da740dfddf9",
+ "started_at": "2026-12-10T22:38:19Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "c2ed68f446032cb5adddf45f210706669aef90955a0e2469bc91638f748cfb12",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 · 글로벌 · `108568054` / 스위스가 12월 10일 금리를 동결한 **같은 날** 미국 연준이 금리를 올렸다고 썼다. / 연준의 인상은 전날인 **12월 9일**이다. [뉴스 근거 데이터](/home/runner/work/_temp/tree/data/news/2026-12-10.json)의 CBS 기사 요약과 [리서치 노트](/home/runner/work/_temp/tree/research_notes.md)에 그렇게 기록돼 있다.\n\n- 오늘의 뉴스 · 정치 · `108568442` / 션 케언크로스를 “현재 자리에 있는” 사람이라고 하면서 이미 해임됐다고도 써 시점이 모순된다. / 같은 기사의 [요약](/home/runner/work/_temp/tree/data/news/2026-12-10.json) 자체에 두 표현이 함께 있어, 이 근거만으로는 현재 재임 여부를 확정할 수 없다.\n\n- 오늘의 뉴스 · 매크로 · `https://www.cbsnews.com/news/stocks-dow-november-inflation-cpi-fed-rate-hikes/` / 연준이 2027년 **최소 두 차례** 추가 인상을 시사했다고 썼다. / [리서치 노트](/home/runner/work/_temp/tree/research_notes.md)는 2027년 **두 차례** 인상 가이던스로 기록하며, 두 차례가 최소치라는 근거는 제시하지 않는다.\n\n- MLCC · 투자 관점 · “주가는 그 기대를 높은 배수로 받고 있다” / 12월 2~3일 기사에 나온 주가수익비율 58.1배와 37.4배를 현재 주가의 배수처럼 썼다. / [뉴스 근거 데이터](/home/runner/work/_temp/tree/data/news/2026-12-10.json)에서 이 배수는 각각 12월 2일 다이요유덴 기사와 12월 3일 무라타 기사 기준이다. [시장 데이터](/home/runner/work/_temp/tree/data/market_data.json)의 12월 10일 종가는 각각 7,521엔과 5,449엔으로, 기사에 적힌 7,590엔과 5,949엔과 다르다. 12월 10일 기준 배수는 해당 시장 데이터에 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-10T22:39:22Z"
+}
