@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-news-2026-12-11-fb2294b41713",
+ "draft_sha": "3dbe269dea029de5c34c0582d6ddf5e2ac00e53d",
+ "started_at": "2026-12-11T09:34:39Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "e55e827b43899fc605f95280e07df2dce1d45d90a4723a0712a37e20a1f6e608",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 · 산업 `008-0005454119` / 요약은 랙 소비전력이 최대 1MW라고 하면서 48V에서 전류가 1만2500A까지, 800V에서는 750A가 된다고 적었다. 두 전류는 최대 소비전력인 1MW에 해당하지 않는다. / [뉴스 근거 데이터](/home/runner/work/_temp/tree/kr/data/news/2026-12-11.json)의 요약에 나온 600kW를 기준으로 하면 각각 1만2500A와 750A다. 1MW를 기준으로 하면 각각 약 2만833A와 1250A다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-11T09:35:13Z"
+}
