@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-11-d5f930de5a2e",
+ "draft_sha": "d485398d65fe3bc109fc052ca7821062195c6504",
+ "started_at": "2026-12-11T22:36:18Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "6b445991f2e7d66ecc9f1d30fabc35627af8d0cc494b45f364deec2a36faddce",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 · 글로벌 · `108568054` / 스위스의 12월 10일 금리 동결과 같은 날 앞서 미 연준이 인상했다고 썼다. / 연준 인상일은 **12월 9일**이다. 근거: [data/news/2026-12-11.json](/home/runner/work/_temp/tree/data/news/2026-12-11.json)의 PBS 기사 요약, [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)의 ②.\n\n- 오늘의 뉴스 · 글로벌 · `https://www.theguardian.com/business/2026/dec/11/oil-prices-drop-iran-war-stock-markets-us-interest-rates` / 연준이 12월 10일 연내 두 번째 금리 인상을 단행했다고 썼다. / 인상일은 **12월 9일**이다. 근거: [data/news/2026-12-11.json](/home/runner/work/_temp/tree/data/news/2026-12-11.json)의 PBS 기사 요약, [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)의 ②.\n\n- 오늘의 뉴스 · 리포트·칼럼 · `https://think.ing.com/opinions/think-ahead-the-fed-is-getting-more-hawkish-europe-doesnt-need-to-follow/#When:13:45:00Z` / 연준의 **2026년 인상이 한 차례에 그칠 수 있다**는 전망은 같은 날 자료의 이미 발생한 인상 횟수와 어긋난다. / [data/news/2026-12-11.json](/home/runner/work/_temp/tree/data/news/2026-12-11.json)의 PBS 기사 요약과 [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 12월 9일 인상이 **올해 두 번째**라고 한다. ING 요약의 연도는 정정 근거가 없어 확인이 필요하다.\n\n- 증권사 견해·시장 의견 · `aethersemiconductor/27645` / 3분기 미공개 취약점이 전년 대비 3배로 늘었다는 수치까지 브래드 스미스가 전한 것으로 귀속했다. / [data/telegram/2026-12-11.json](/home/runner/work/_temp/tree/data/telegram/2026-12-11.json)은 스미스의 발언과 해당 수치를 별도 문장으로 제시하며, 수치의 발언자를 스미스로 밝히지 않는다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-11T22:37:05Z"
+}
