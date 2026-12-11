@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-11-66e5c9249e5c",
+ "draft_sha": "c202f7f2ffb5ec8a2993330a4e08171af7dde0da",
+ "started_at": "2026-12-11T09:27:53Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "99ce5f827f0bc5f1c6bdefee671a5448e2626a60f34db3425db5ac9a67c612f2",
+ "codex_exit": 0,
+ "review": "- **「오늘의 장」 / 「오후 내내 밀려」** — 오후에 계속 하락한 것은 아니다. / [kr_intraday.json](/home/runner/work/_temp/tree/kr/data/kr_intraday.json)의 코스피는 12:00 5,103.82에서 12:30 5,125.37로, 13:00 5,108.16에서 13:30 5,120.34로 올랐다.\n\n- **「오늘의 장」 / 미국 선물이 소폭 하락하는 데 그쳐 장중 새 악재가 더해지지 않았다는 단정** — 선물의 두 시점 사이 변화만으로 새 악재의 부재를 확인할 수 없다. / [kr_session.json](/home/runner/work/_temp/tree/kr/data/kr_session.json)은 한국장 시간대 ES -0.17%, NQ -0.13%를 기록한다. [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 이를 장중 새 재료보다 전날 미국 급락과 외국인 매도에 무게를 두는 해석으로 제시한다.\n\n- **「환율·금리」 / 국내 채권시장이 미국 긴축을 성장 둔화 신호로 받아들였다는 단정** — 금리 하락의 원인을 특정할 근거가 부족하며, 앞의 「성장 기대 하향 때문인지 안전자산 수요 때문인지는 가리지 못한다」는 설명과도 충돌한다. / [kr_econ.json](/home/runner/work/_temp/tree/kr/data/kr_econ.json)의 국고채 3년·10년 금리는 각각 7.3bp, 8.8bp 하락했고, [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)는 이를 위험회피 속 채권 강세로 설명한다.\n\n- **「오늘의 장」 / 「아시아에서 낙폭이 가장 컸다」** — 자료에 없는 아시아 전체 시장까지 비교 범위를 넓혔다. / [kr_session.json](/home/runner/work/_temp/tree/kr/data/kr_session.json)에서 비교한 네 지수는 대만가권 -5.31%, 닛케이 -3.76%, 항셍 -0.88%, 상해종합 -0.65%다. 코스피 -5.36%는 **이 네 지수보다** 더 내렸다.\n\n=== 문체 지적 ===\n- [판단 세기 흐림] 「장중에 미국에서 새 악재가 더해지지는 않았다」 — 선물의 소폭 변동을 새 악재의 부재로 확정한다. / 관측이 뒷받침하는 수준으로 판단의 세기를 낮춘다.\n- [판단 세기 흐림] 「성장 둔화 신호로 받아들였다」 — 금리 하락의 원인을 확정해, 원인을 가리지 못한다는 앞의 설명과 충돌한다. / 가능한 해석의 수준을 분명히 한다.\n- [용어] 「주식에서 뺀 돈을 잠시 두는 수요일 수 있지만」 — (다) 「수요일」이 무엇을 가리키는지 알 수 없다. / 잘못 쓰인 낱말을 확인한다.\n",
+ "finished_at": "2026-12-11T09:28:44Z"
+}
