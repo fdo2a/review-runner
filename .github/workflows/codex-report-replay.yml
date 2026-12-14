@@ -1,4 +1,4 @@
-name: Codex private report replay
+name: Private Codex author and Claude review
 run-name: Report replay ${{ inputs.kind }} ${{ inputs.key }} ${{ inputs.slot }}
 
 on:
@@ -57,13 +57,13 @@ jobs:
         env:
           COMMIT: ${{ inputs.commit }}
         run: |
-          npm install -g @openai/codex@0.166.0
+          npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
           pip install requests beautifulsoup4 pypdf playwright
           python3 -m playwright install --with-deps chromium
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
           git fetch --no-tags --depth 1 origin "$COMMIT"
-      - name: Write and review in separate Codex sessions
+      - name: Write with Codex and review with Claude
         working-directory: site
         env:
           KIND: ${{ inputs.kind }}
@@ -72,6 +72,7 @@ jobs:
           SLOT: ${{ inputs.slot }}
           REPLAY_AUTH: ${{ secrets.CODEX_REPLAY_AUTH_JSON_B64 }}
           REPORT_AUTH: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           umask 077
           if [[ -z "$SLOT" ]]; then
@@ -80,6 +81,8 @@ jobs:
           unset REPORT_AUTH
           export CODEX_HOME="$RUNNER_TEMP/replay-auth"
           export JA_CODEX_BIN="$(command -v codex)"
+          export CLAUDE_BIN="$(command -v claude)"
+          test -n "$CLAUDE_CODE_OAUTH_TOKEN"
           mkdir -p "$CODEX_HOME"
           python3 - <<'PY'
           import base64, json, os
