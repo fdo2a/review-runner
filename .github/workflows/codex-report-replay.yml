@@ -1,0 +1,120 @@
+name: Codex private report replay
+run-name: Report replay ${{ inputs.kind }} ${{ inputs.key }} ${{ inputs.slot }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        required: true
+        type: string
+      key:
+        required: true
+        type: string
+      commit:
+        required: true
+        type: string
+      slot:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ inputs.slot != '' && 'codex-private-replay-auth' || 'codex-report-auth' }}
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate frozen replay inputs
+        env:
+          KIND: ${{ inputs.kind }}
+          KEY: ${{ inputs.key }}
+          COMMIT: ${{ inputs.commit }}
+          SCRIPT: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+        run: |
+          [[ "$KIND" =~ ^(us|kr|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)$ ]]
+          [[ "$KEY" =~ ^[0-9]{4}-(W[0-9]{2}|[0-9]{2}-[0-9]{2})$ ]]
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$SCRIPT" =~ ^[0-9a-f]{40}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          fetch-depth: 1
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Set up the isolated CLI and evidence
+        working-directory: site
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          npm install -g @openai/codex@0.166.0
+          pip install requests beautifulsoup4 pypdf playwright
+          python3 -m playwright install --with-deps chromium
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
+          git fetch --no-tags --depth 1 origin "$COMMIT"
+      - name: Write and review in separate Codex sessions
+        working-directory: site
+        env:
+          KIND: ${{ inputs.kind }}
+          KEY: ${{ inputs.key }}
+          COMMIT: ${{ inputs.commit }}
+          SLOT: ${{ inputs.slot }}
+          REPLAY_AUTH: ${{ secrets.CODEX_REPLAY_AUTH_JSON_B64 }}
+          REPORT_AUTH: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
+        run: |
+          umask 077
+          if [[ -z "$SLOT" ]]; then
+            export REPLAY_AUTH="$REPORT_AUTH"
+          fi
+          unset REPORT_AUTH
+          export CODEX_HOME="$RUNNER_TEMP/replay-auth"
+          export JA_CODEX_BIN="$(command -v codex)"
+          mkdir -p "$CODEX_HOME"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          raw = base64.b64decode(os.environ["REPLAY_AUTH"].strip(), validate=True)
+          if not json.loads(raw).get("tokens"):
+              raise SystemExit("The private replay subscription login is missing")
+          Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
+          PY
+          unset REPLAY_AUTH
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/replay-auth.sha256"
+          python3 -m scripts.ci.codex_report_replay --kind "$KIND" --key "$KEY" \
+            --commit "$COMMIT" --out "$RUNNER_TEMP/replay-output"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-replay
+          path: |
+            ${{ runner.temp }}/replay-output/draft.html
+            ${{ runner.temp }}/replay-output/author.txt
+            ${{ runner.temp }}/replay-output/review.json
+            ${{ runner.temp }}/replay-output/checks.log
+            ${{ runner.temp }}/replay-output/replay.json
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Save refreshed replay authentication
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+          SLOT: ${{ inputs.slot }}
+        run: |
+          auth="$RUNNER_TEMP/replay-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/replay-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/replay-auth.sha256"; then
+            secret=CODEX_REPLAY_AUTH_JSON_B64
+            [[ -n "$SLOT" ]] || secret=CODEX_REPORT_AUTH_JSON_B64
+            base64 -w0 "$auth" | gh secret set "$secret" --repo "$GITHUB_REPOSITORY"
+          fi
