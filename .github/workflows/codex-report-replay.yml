@@ -41,7 +41,7 @@ jobs:
           COMMIT: ${{ inputs.commit }}
           DELIVERY: ${{ inputs.delivery_id }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: ${{ inputs.delivery_id && 'bb457502c7261bda5de9d31f17f8b3c93762d529' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: ${{ inputs.delivery_id && '1c19a26abaf1764752eb6706a6a3f0722faabae4' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && "$KIND" == kr-news && -z "$SLOT" ]]
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ inputs.delivery_id && 'bb457502c7261bda5de9d31f17f8b3c93762d529' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: ${{ inputs.delivery_id && '1c19a26abaf1764752eb6706a6a3f0722faabae4' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
           fetch-depth: 1
           path: site
           persist-credentials: false
