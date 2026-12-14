@@ -27,7 +27,7 @@ concurrency:
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - name: Validate frozen replay inputs
         env:
@@ -98,10 +98,10 @@ jobs:
         with:
           name: private-replay
           path: |
-            ${{ runner.temp }}/replay-output/draft.html
-            ${{ runner.temp }}/replay-output/author.txt
-            ${{ runner.temp }}/replay-output/review.json
-            ${{ runner.temp }}/replay-output/checks.log
+            ${{ runner.temp }}/replay-output/attempt-*/draft.html
+            ${{ runner.temp }}/replay-output/attempt-*/author.txt
+            ${{ runner.temp }}/replay-output/attempt-*/review.json
+            ${{ runner.temp }}/replay-output/attempt-*/checks.log
             ${{ runner.temp }}/replay-output/replay.json
           if-no-files-found: ignore
           retention-days: 3
