@@ -8,14 +8,15 @@ import pytest
 
 
 @pytest.mark.parametrize("problem", ["missing", "extra", "symlink", "oversize", "unapproved", "ok"])
-def test_package_only_complete_private_weekly(tmp_path, problem):
+@pytest.mark.parametrize("kind", ["kr-weekly", "jp-weekly"])
+def test_package_only_complete_private_weekly(tmp_path, problem, kind):
     folder = tmp_path / "input"
     attempt = folder / "attempt-1"
     attempt.mkdir(parents=True)
     for file in ("draft.html", "checks.log", "author.txt", "review.json"):
         (attempt / file).write_text("private")
     (folder / "replay.json").write_text(json.dumps(dict(
-        attempt=1, kind="kr-weekly", input_commit="a"*40, key="2026-W50",
+        attempt=1, kind=kind, input_commit="a"*40, key="2026-W50",
         mode="private_weekly_preflight", published=False,
         review="approved" if problem != "unapproved" else "changes_required")))
     if problem == "missing":
@@ -29,7 +30,7 @@ def test_package_only_complete_private_weekly(tmp_path, problem):
         (attempt / "review.json").write_bytes(b"1"*5000001)
     script = Path(__file__).resolve().parents[1] / "bin/weekly_delivery.py"
     out = tmp_path / "result.zip"
-    result = subprocess.run([sys.executable, script, folder, out, "d"*32, "2026-W50", "a"*40, "kr-weekly"])
+    result = subprocess.run([sys.executable, script, folder, out, "d"*32, "2026-W50", "a"*40, kind])
     if problem == "ok":
         assert result.returncode == 0
         with ZipFile(out) as z:
@@ -105,3 +106,8 @@ def test_korean_news_author_pin():
 def test_us_weekly_relay_check_pin():
     flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
     assert flow.count("inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c'") == 2
+
+def test_japan_uses_only_the_reviewed_author_for_delivery():
+    flow = (Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml").read_text()
+    assert flow.count("inputs.delivery_id && inputs.kind == 'jp-weekly' && 'ffadb2812e853215c853ce4152720b1ae6931873'") == 2
+    assert '"$KIND" =~ ^(kr|us|jp)-weekly$' in flow

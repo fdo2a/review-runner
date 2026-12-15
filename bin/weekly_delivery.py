@@ -36,7 +36,7 @@ def package(root, target, delivery, day, pin, kind, research=""):
         if (research or proof["mode"] != "private_news_preflight"
                 or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)):
             raise ValueError("Unexpected news handoff")
-    elif (kind not in ("us-weekly", "kr-weekly") or research
+    elif (kind not in ("us-weekly", "kr-weekly", "jp-weekly") or research
           or not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", day) or proof["mode"] != "private_weekly_preflight"):
         raise ValueError("Unexpected weekly input")
     if (type(n) is not int or n not in (1, 2) or not re.fullmatch("[0-9a-f]{32}", delivery)

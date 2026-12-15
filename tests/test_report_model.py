@@ -28,13 +28,13 @@ sys.exit(int(os.environ["EXIT_CODE"]))
                RUNNER_TEMP=str(tmp_path), EXIT_CODE=str(exit_code))
     result = subprocess.run(["bash", "-euc", setup + '\nexec "$JA_CODEX_BIN" "$@"', "launch", *args],
                             input="draft or correction", capture_output=True, text=True, env=env)
-    if kind != "jp-weekly" and result.stdout:
+    if result.stdout:
         # permission_args recognizes @openai/codex only from the resolved executable.
         assert len(list(cli.parent.glob("report-codex.*"))) == 1
     return result
 
 
-@pytest.mark.parametrize("kind", ["us", "kr", "us-news", "kr-news", "us-weekly", "kr-weekly"])
+@pytest.mark.parametrize("kind", ["us", "kr", "us-news", "kr-news", "us-weekly", "kr-weekly", "jp-weekly"])
 def test_pinned_author(tmp_path, kind):
     args = FLAGS + HIGH + ['-o', 'result file', '-']
     result = launch(tmp_path, kind, args, exit_code=17)
@@ -54,9 +54,3 @@ def test_pinned_author(tmp_path, kind):
 def test_refuse_unpinned_invocation(tmp_path, args):
     result = launch(tmp_path, "us", args)
     assert result.returncode != 0 and not result.stdout
-
-
-def test_japan_keeps_direct_cli(tmp_path):
-    result = launch(tmp_path, "jp-weekly", ["exec", "-"])
-    assert result.returncode == 0
-    assert json.loads(result.stdout)[0] == ["exec", "-"]

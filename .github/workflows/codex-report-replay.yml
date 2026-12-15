@@ -45,7 +45,7 @@ jobs:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c' || inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'jp-weekly' && 'ffadb2812e853215c853ce4152720b1ae6931873' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c' || inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && -z "$SLOT" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
@@ -54,7 +54,7 @@ jobs:
             elif [[ "$KIND" =~ ^(us|kr)-news$ ]]; then
               [[ -z "$RESEARCH" && "$KEY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
             else
-              [[ -z "$RESEARCH" && "$KIND" =~ ^(kr|us)-weekly$ && "$KEY" =~ ^[0-9]{4}-W[0-9]{2}$ ]]
+              [[ -z "$RESEARCH" && "$KIND" =~ ^(kr|us|jp)-weekly$ && "$KEY" =~ ^[0-9]{4}-W[0-9]{2}$ ]]
             fi
           else
             [[ -z "$RESEARCH" ]]
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c' || inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'jp-weekly' && 'ffadb2812e853215c853ce4152720b1ae6931873' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c' || inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -119,7 +119,7 @@ jobs:
           REPORT_CODEX_CLI="$(command -v codex)"
           export REPORT_CODEX_CLI
           export JA_CODEX_BIN="$REPORT_CODEX_CLI"
-          if [[ "$KIND" =~ ^(us|kr)(-news|-weekly)?$ ]]; then
+          if [[ "$KIND" =~ ^(us|kr)(-news|-weekly)?$ || "$KIND" == jp-weekly ]]; then
             # All frozen authors use this executable for both drafts and corrections.
             # permission_args discovers the npm runtime from the resolved executable's parent.
             cli_dir="$(dirname "$(realpath "$REPORT_CODEX_CLI")")"
