@@ -121,7 +121,9 @@ jobs:
           export JA_CODEX_BIN="$REPORT_CODEX_CLI"
           if [[ "$KIND" =~ ^(us|kr)(-news|-weekly)?$ ]]; then
             # All frozen authors use this executable for both drafts and corrections.
-            export JA_CODEX_BIN="$RUNNER_TEMP/report-codex"
+            # permission_args discovers the npm runtime from the resolved executable's parent.
+            cli_dir="$(dirname "$(realpath "$REPORT_CODEX_CLI")")"
+            JA_CODEX_BIN="$(mktemp "$cli_dir/report-codex.XXXXXXXX")"
             cat > "$JA_CODEX_BIN" <<'PYTHON'
           #!/usr/bin/env python3
           import os
