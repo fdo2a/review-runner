@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-news-2026-12-15-d0570d0d0200",
+ "draft_sha": "902424a33bcca89294adfd9966e5968c3cb44428",
+ "started_at": "2026-12-15T09:37:04Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "de56e64a1bcb08d61abaefe5a132867fbdd20fb8b8fac62517a0ee206f27447f",
+ "codex_exit": 0,
+ "review": "- **오늘의 뉴스 · 정치 · `011-0004693130` 제목** / 국민의힘이 국정조사를 요구했다고 당 전체의 요구로 귀속했다. / [뉴스 근거 데이터](kr/data/news/2026-12-15.json)의 해당 기사 `summary_ko`에 따르면 당은 답변 차단 기준 공개와 전면 재검증을 요구했고, **국정조사가 필요하다고 주장한 사람은 박수영 의원**이다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-15T09:37:42Z"
+}
