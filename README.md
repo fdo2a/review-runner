@@ -34,3 +34,10 @@ Japan daily private trial 워크플로에 거래일과 보고서 코드·고정 
 - 작성자 인증은 CODEX_REPORT_AUTH_JSON_B64, 갱신 저장은 기존 CODEX_AUTH_WRITER_PAT가 맡는다.
 - 검토자는 Claude Code 구독으로 발급한 CLAUDE_CODE_OAUTH_TOKEN을 쓴다. 등록은 터미널에서 gh secret set을 실행해 입력한다.
 - Actions의 성공은 검토가 돌아왔다는 뜻이다. 검토 결과의 지적과 최종 초안을 대조한 뒤에 전환 시험의 통과 여부를 판단한다.
+
+## 일본어판 발행
+
+- `ja-cloud.yml`은 미국 일간과 뉴스의 발행 직후 호출한다. 한국 시각 0시 17분부터 네 시간 간격으로 누락분을 확인한다. `trial=true`는 12월 14일판을 승인된 번역으로 재조립하고 Git 전송을 모의 실행한다. `cache_only=true`면 모델 호출 없이 검토가 끝난 번역만 발행한다. 실제 발행에는 `JA_LIVE=true`와 사이트 설정 `executor: cloud`가 모두 필요하다.
+- `ja-state` 브랜치에 번역 기억과 사용량을 저장한다. `in-progress`가 남으면 그 안의 실행 번호로 작업 로그를 확인한다. 사용량을 복구하기 전에 표식을 지우지 않는다. 기록이 없으면 해당 기간의 잔여 한도를 소진한 것으로 처리한 후 표식을 제거한다. 인증 오류나 작업 중단은 Actions에서 확인한다.
+- 사이트의 일본어판 모듈을 바꾸면 검토한 공개 커밋으로 code 체크아웃의 ref를 갱신하고 trial을 실행한다. 실행 중 main이 바뀌면 발행을 포기하고 다음 실행에서 저장한 번역을 다시 조립한다.
+- Mac으로 복구할 때는 JA_LIVE를 false로 바꾸고 진행 중인 작업 종료를 확인한다. ja-state의 cache를 Mac 캐시에 복원하고 사이트 설정을 executor local과 기존 시간대에 맞춰 반영한 뒤 launchd를 다시 켠다.

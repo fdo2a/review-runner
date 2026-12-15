@@ -1,0 +1,167 @@
+name: Japanese translations
+run-name: Japanese translations (${{ inputs.trial && 'trial' || 'live' }})
+on:
+  workflow_dispatch:
+    inputs:
+      trial:
+        type: boolean
+        default: false
+        description: Replay an approved page without calling models or publishing
+      cache_only:
+        type: boolean
+        default: false
+        description: Publish already reviewed translations without model calls
+  schedule:
+    # KST 00:17, 04:17, 08:17, 12:17, 16:17, 20:17
+    - cron: '17 3,7,11,15,19,23 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ inputs.trial && 'ja-cloud-trial' || 'ja-cloud' }}
+  queue: max
+
+jobs:
+  translate:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private && (inputs.trial || vars.JA_LIVE == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 49
+    permissions:
+      contents: write
+    concurrency:
+      group: ${{ (inputs.trial || inputs.cache_only) && 'ja-no-model' || 'codex-report-auth' }}
+      queue: max
+    outputs:
+      changed: ${{ steps.bundle.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          persist-credentials: false
+          sparse-checkout: bin
+      - uses: actions/checkout@v4
+        with:
+          ref: ja-state
+          path: state
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: main
+          fetch-depth: 100
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: 03d7195799ff1523cfb8853426efb85e9e01709f
+          path: code
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .claude/skills/ai-writing-review
+            config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check code and Linux dependencies
+        run: |
+          for path in code/scripts/ja/*.py; do cmp "$path" "site/${path#code/}"; done
+          pip install requests beautifulsoup4 matplotlib numpy
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
+          PYTHONPATH="$PWD/code" python3 -c 'from scripts.ja.chart import pick_font; assert pick_font()[0]'
+      - name: Mark run in progress
+        id: reserve
+        if: inputs.trial != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash runner/bin/ja_state.sh start
+      - name: Reassemble without subscription access
+        if: inputs.trial || inputs.cache_only
+        env:
+          MODE: ${{ inputs.trial && 'trial' || 'cached' }}
+        run: PYTHONPATH="$PWD/code" python3 -u runner/bin/ja_cloud.py prepare "$MODE"
+      - name: Translate and check meaning
+        if: inputs.trial != true && inputs.cache_only != true
+        env:
+          MODE: ${{ inputs.trial && 'trial' || 'live' }}
+          CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          umask 077
+          export CODEX_HOME="$RUNNER_TEMP/report-auth"
+          export JA_CODEX_BIN="$(command -v codex)"
+          export CLAUDE_BIN="$(command -v claude)"
+          mkdir "$CODEX_HOME"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          raw = base64.b64decode(os.environ["CODEX_REPORT_AUTH_JSON_B64"].strip(), validate=True)
+          if not json.loads(raw).get("tokens") or not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+              raise SystemExit("Subscription login missing")
+          Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
+          PY
+          unset CODEX_REPORT_AUTH_JSON_B64
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
+          PYTHONPATH="$PWD/code" timeout -k 20s 2220s python3 -u runner/bin/ja_cloud.py prepare "$MODE"
+      - name: Save counters and translation memory
+        if: always() && steps.reserve.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 runner/bin/ja_cloud.py save
+          bash runner/bin/ja_state.sh finish
+      - name: Save refreshed subscription login
+        if: always() && inputs.trial != true && inputs.cache_only != true
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          auth="$RUNNER_TEMP/report-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
+            base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
+          fi
+      - id: bundle
+        run: |
+          if [[ -s delivery/changes.patch ]]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        if: inputs.trial || steps.bundle.outputs.changed == 'yes'
+        with:
+          name: ja-patch-${{ github.run_attempt }}
+          path: delivery
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: translate
+    if: inputs.trial || (vars.JA_LIVE == 'true' && needs.translate.outputs.changed == 'yes')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          persist-credentials: false
+          sparse-checkout: bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: ja-patch-${{ github.run_attempt }}
+          path: delivery
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.JA_SITE_DEPLOY_KEY }}
+      - name: Check snapshot, paths and file modes before pushing
+        env:
+          MODE: ${{ inputs.trial && 'trial' || 'live' }}
+        run: |
+          git -C site config user.name github-actions
+          git -C site config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 -I runner/bin/ja_cloud.py deliver "$MODE"
