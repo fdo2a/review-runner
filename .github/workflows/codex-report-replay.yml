@@ -1,5 +1,5 @@
 name: Private Codex author and Claude review
-run-name: Report replay ${{ inputs.kind }} ${{ inputs.key }} ${{ inputs.slot }}
+run-name: ${{ inputs.delivery_id && format('Weekly {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || format('Report replay {0} {1} {2}', inputs.kind, inputs.key, inputs.slot) }}
 
 on:
   workflow_dispatch:
@@ -12,6 +12,9 @@ on:
         type: string
       commit:
         required: true
+        type: string
+      delivery_id:
+        required: false
         type: string
       slot:
         required: false
@@ -28,21 +31,29 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    outputs:
+      artifact: ${{ steps.store.outputs.artifact-id }}
     steps:
       - name: Validate frozen replay inputs
         env:
           KIND: ${{ inputs.kind }}
           KEY: ${{ inputs.key }}
           COMMIT: ${{ inputs.commit }}
-          SCRIPT: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          DELIVERY: ${{ inputs.delivery_id }}
+          SLOT: ${{ inputs.slot }}
+          SCRIPT: ${{ inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
         run: |
+          if [[ -n "$DELIVERY" ]]; then
+            [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && "$KIND" =~ ^(kr|us)-weekly$ && "$KEY" =~ ^[0-9]{4}-W[0-9]{2}$ && -z "$SLOT" ]]
+            [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          fi
           [[ "$KIND" =~ ^(us|kr|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)$ ]]
           [[ "$KEY" =~ ^[0-9]{4}-(W[0-9]{2}|[0-9]{2}-[0-9]{2})$ ]]
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$SCRIPT" =~ ^[0-9a-f]{40}$ ]]
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: ${{ inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -70,6 +81,7 @@ jobs:
           KEY: ${{ inputs.key }}
           COMMIT: ${{ inputs.commit }}
           SLOT: ${{ inputs.slot }}
+          DELIVERY: ${{ inputs.delivery_id }}
           REPLAY_AUTH: ${{ secrets.CODEX_REPLAY_AUTH_JSON_B64 }}
           REPORT_AUTH: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -94,9 +106,12 @@ jobs:
           PY
           unset REPLAY_AUTH
           sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/replay-auth.sha256"
-          python3 -m scripts.ci.codex_report_replay --kind "$KIND" --key "$KEY" \
+          flags=()
+          if [[ -n "$DELIVERY" ]]; then flags+=(--weekly-preflight); fi
+          python3 -m scripts.ci.codex_report_replay "${flags[@]}" --kind "$KIND" --key "$KEY" \
             --commit "$COMMIT" --out "$RUNNER_TEMP/replay-output"
       - uses: actions/upload-artifact@v4
+        id: store
         if: always()
         with:
           name: private-replay
@@ -121,3 +136,45 @@ jobs:
             [[ -n "$SLOT" ]] || secret=CODEX_REPORT_AUTH_JSON_B64
             base64 -w0 "$auth" | gh secret set "$secret" --repo "$GITHUB_REPOSITORY"
           fi
+
+  deliver:
+    if: inputs.delivery_id != '' && needs.replay.result == 'success' && github.run_attempt == '1'
+    needs: replay
+    runs-on: ubuntu-latest
+    name: Deliver private weekly
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: bin
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.replay.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/input
+      - name: Package private candidate
+        id: package
+        env:
+          KIND: ${{ inputs.kind }}
+          DELIVERY: ${{ inputs.delivery_id }}
+          KEY: ${{ inputs.key }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          umask 077
+          python3 bin/weekly_delivery.py "$RUNNER_TEMP/input" "$RUNNER_TEMP/result.zip" "$DELIVERY" "$KEY" "$COMMIT" "$KIND" >> "$GITHUB_OUTPUT"
+      - name: Store weekly ZIP ${{ steps.package.outputs.sha256 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          dest="$RUNNER_TEMP/result-git"
+          git init -q "$dest"
+          git -C "$dest" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          mv "$RUNNER_TEMP/result.zip" "$dest/result.zip"
+          git -C "$dest" add -- result.zip
+          git -C "$dest" -c user.name=review-runner-bot -c user.email=review-runner@users.noreply.github.com commit -qm "Private weekly candidate"
+          git -C "$dest" push -q origin "HEAD:refs/heads/weekly-result-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
