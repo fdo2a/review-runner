@@ -34,15 +34,15 @@ jobs:
           KIND: ${{ inputs.kind }}
           KEY: ${{ inputs.key }}
           COMMIT: ${{ inputs.commit }}
-          SCRIPT: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: 'e17277170fea111e73d41304966042cf7daf1946'
         run: |
-          [[ "$KIND" =~ ^(us|kr|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)$ ]]
+          [[ "$KIND" =~ ^(us|kr)$ ]]
           [[ "$KEY" =~ ^[0-9]{4}-(W[0-9]{2}|[0-9]{2}-[0-9]{2})$ ]]
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$SCRIPT" =~ ^[0-9a-f]{40}$ ]]
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: 'e17277170fea111e73d41304966042cf7daf1946'
           fetch-depth: 1
           path: site
           persist-credentials: false
