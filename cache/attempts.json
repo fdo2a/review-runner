@@ -1,0 +1,65 @@
+{
+ "japan/daily/2026-11-24.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "2ca64f84e96d2f0c",
+  "n": 0,
+  "reason": "대기"
+ },
+ "japan/daily/2026-12-04.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "4b85dd781335e5b0",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-11-30.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "690139f0ec923148",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-04.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "94cee5412424acee",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-08.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "2c641f155b9df44d",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-09.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "a80c53be0482a8ed",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-10.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "c86e1c4b86403e55",
+  "n": 0,
+  "reason": "대기"
+ },
+ "posts/2026-12-09.html": {
+  "code": "deferred",
+  "day": "2026-12-15",
+  "fp": "73f08eafd1111768",
+  "n": 0,
+  "reason": "대기"
+ },
+ "posts/2026-12-10.html": {
+  "code": "review_cap",
+  "day": "2026-12-15",
+  "fp": "4127b965eb15df8d",
+  "n": 1,
+  "reason": "하루 검토 상한"
+ }
+}
