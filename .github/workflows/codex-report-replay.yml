@@ -41,7 +41,7 @@ jobs:
           COMMIT: ${{ inputs.commit }}
           DELIVERY: ${{ inputs.delivery_id }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: ${{ inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: ${{ inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && "$KIND" =~ ^(kr|us)-weekly$ && "$KEY" =~ ^[0-9]{4}-W[0-9]{2}$ && -z "$SLOT" ]]
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: ${{ inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
           fetch-depth: 1
           path: site
           persist-credentials: false
