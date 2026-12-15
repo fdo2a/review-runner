@@ -100,3 +100,8 @@ def test_korean_news_author_pin():
     flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
     assert flow.count("inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69'") == 2
     assert flow.count("inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2'") == 2
+
+
+def test_us_weekly_relay_check_pin():
+    flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
+    assert flow.count("inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c'") == 2
