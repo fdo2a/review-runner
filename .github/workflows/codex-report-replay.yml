@@ -34,15 +34,15 @@ jobs:
           KIND: ${{ inputs.kind }}
           KEY: ${{ inputs.key }}
           COMMIT: ${{ inputs.commit }}
-          SCRIPT: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb'
         run: |
-          [[ "$KIND" =~ ^(us|kr|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)$ ]]
+          [[ "$KIND" =~ ^(us-weekly|kr-weekly)$ ]]
           [[ "$KEY" =~ ^[0-9]{4}-(W[0-9]{2}|[0-9]{2}-[0-9]{2})$ ]]
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$SCRIPT" =~ ^[0-9a-f]{40}$ ]]
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb'
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -94,7 +94,7 @@ jobs:
           PY
           unset REPLAY_AUTH
           sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/replay-auth.sha256"
-          python3 -m scripts.ci.codex_report_replay --kind "$KIND" --key "$KEY" \
+          python3 -m scripts.ci.codex_report_replay --weekly-preflight --kind "$KIND" --key "$KEY" \
             --commit "$COMMIT" --out "$RUNNER_TEMP/replay-output"
       - uses: actions/upload-artifact@v4
         if: always()
