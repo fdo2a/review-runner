@@ -45,3 +45,11 @@ def test_unchanged_base_and_no_symlinks(tmp_path):
     git("add", "ja")
     with pytest.raises(RuntimeError):
         cloud.check_index(tmp_path, base)
+
+
+def test_no_model_mode_keeps_authentication_out_of_step():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
+    cached, rest = workflow.split("- name: Reassemble without subscription access")[1].split("- name: Translate and check meaning")
+    assert "secrets." not in cached
+    assert "inputs.trial != true && inputs.cache_only != true" in rest.split("env:")[0]
+    assert "JA_SITE_DEPLOY_KEY" not in workflow.split("  publish:")[0]

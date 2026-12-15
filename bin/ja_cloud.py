@@ -53,7 +53,7 @@ def check_index(root, base):
             raise RuntimeError("Only regular files may be published")
 
 
-def prepare(trial):
+def prepare(trial, cached=False):
     from scripts.ja import pipeline, review, runner
     from scripts.review.runner import is_claude_limit  # noqa: F401
 
@@ -76,13 +76,14 @@ def prepare(trial):
         raise RuntimeError("Corrupt state")
     print("KST", now.date(), "weekly tokens", runner.budget_used(loc, now, cfg),
           "daily reviews", runner.review_calls(loc, now), flush=True)
-    if trial:
+    if trial or cached:
         cfg.max_pages_per_tick = 0
+    if trial:
         sample = "posts/2026-12-14.html"
         path = SITE / "ja" / sample
         approved = path.read_bytes()
         path.unlink()
-    elif not token:
+    elif not cached and not token:
         raise RuntimeError("Claude subscription missing")
 
     def verify(units, scope):
@@ -141,6 +142,8 @@ if __name__ == "__main__":
         save()
     elif action == "seed":
         copy_state(Path(sys.argv[2]), STATE)
+    elif action == "prepare" and sys.argv[2] == "cached":
+        prepare(False, cached=True)
     elif action in ("prepare", "deliver"):
         if sys.argv[2] not in ("trial", "live"):
             raise SystemExit("Unknown mode")
