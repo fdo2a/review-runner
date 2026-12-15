@@ -116,7 +116,33 @@ jobs:
           fi
           unset REPORT_AUTH
           export CODEX_HOME="$RUNNER_TEMP/replay-auth"
-          export JA_CODEX_BIN="$(command -v codex)"
+          REPORT_CODEX_CLI="$(command -v codex)"
+          export REPORT_CODEX_CLI
+          export JA_CODEX_BIN="$REPORT_CODEX_CLI"
+          if [[ "$KIND" =~ ^(us|kr)(-news|-weekly)?$ ]]; then
+            # All frozen authors use this executable for both drafts and corrections.
+            export JA_CODEX_BIN="$RUNNER_TEMP/report-codex"
+            cat > "$JA_CODEX_BIN" <<'PYTHON'
+          #!/usr/bin/env python3
+          import os
+          import sys
+
+          args = sys.argv[1:]
+          if args[:1] != ["exec"] or "--ignore-user-config" not in args:
+              sys.exit("Expected an isolated Codex exec")
+          if any(a.startswith(("-m", "--model", "-p", "--profile", "--oss", "--config"))
+                 or (a.startswith("-c") and a != "-c") for a in args):
+              sys.exit("Unexpected Codex model or configuration override")
+          settings = [v for k, v in zip(args, args[1:]) if k == "-c"]
+          model_settings = [v for v in settings
+                            if v.lstrip(" \t'\"").startswith(("model", "profile"))]
+          if model_settings != ['model_reasoning_effort="high"']:
+              sys.exit("Expected exactly one high reasoning setting")
+          cli = os.environ["REPORT_CODEX_CLI"]
+          os.execv(cli, [cli, "exec", "--model", "gpt-6.3-astra", *args[1:]])
+          PYTHON
+            chmod 700 "$JA_CODEX_BIN"
+          fi
           export CLAUDE_BIN="$(command -v claude)"
           test -n "$CLAUDE_CODE_OAUTH_TOKEN"
           mkdir -p "$CODEX_HOME"
