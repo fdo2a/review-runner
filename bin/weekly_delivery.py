@@ -8,7 +8,7 @@ import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
-def package(root, target, delivery, day, pin, kind):
+def package(root, target, delivery, day, pin, kind, research=""):
     files = {}
     for path in root.rglob("*"):
         if path.is_symlink():
@@ -20,10 +20,19 @@ def package(root, target, delivery, day, pin, kind):
         files[path.relative_to(root).as_posix()] = path
     proof = json.loads(files["replay.json"].read_bytes())
     n = proof["attempt"]
+    if kind == "us":
+        if (not re.fullmatch("[a-f0-9]{64}", research) or proof["inputs"]["research_sha256"] != research
+                or proof["mode"] != "private_us_daily_preflight"
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)
+                or json.loads(proof["writer"]["macro_next.json"])["report_date"] != day):
+            raise ValueError("Unverified daily inputs or macro book")
+    elif (kind not in ("us-weekly", "kr-weekly") or research
+          or not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", day) or proof["mode"] != "private_weekly_preflight"):
+        raise ValueError("Unexpected weekly input")
     if (type(n) is not int or n not in (1, 2) or not re.fullmatch("[0-9a-f]{32}", delivery)
-            or kind not in ("us-weekly", "kr-weekly") or proof["kind"] != kind
-            or not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", day) or proof["key"] != day or proof["input_commit"] != pin
-            or proof["mode"] != "private_weekly_preflight" or proof["published"] is not False
+            or proof["kind"] != kind
+            or proof["key"] != day or proof["input_commit"] != pin
+            or proof["published"] is not False
             or proof["review"] != "approved"):
         raise ValueError("Unexpected candidate")
     expected = {"replay.json"} | {f"attempt-{i}/{name}" for i in range(1, n+1)

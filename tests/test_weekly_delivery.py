@@ -37,3 +37,29 @@ def test_package_only_complete_private_weekly(tmp_path, problem):
             assert z.read("delivery.txt") == b"d"*32
     else:
         assert result.returncode != 0 and not out.exists()
+
+
+@pytest.mark.parametrize("problem", ["wrong_mode", "no_book", "stale", "wrong_digest", "ok"])
+def test_us_daily_approved_and_bound_to_research(tmp_path, problem):
+    folder = tmp_path / "input"
+    attempt = folder / "attempt-1"
+    attempt.mkdir(parents=True)
+    for file in ("draft.html", "checks.log", "review.json", "author.txt"):
+        (attempt/file).write_text("private")
+    day = "2026-12-14"
+    info = dict(research_sha256="c"*64)
+    book = json.dumps({"report_date": day if problem != "stale" else "2026-12-11"})
+    proof = dict(attempt=1, kind="us", key=day, input_commit="a"*40, published=False,
+                 mode="private_us_daily_preflight", review="approved", inputs=info,
+                 writer={"macro_next.json": book})
+    if problem == "wrong_mode":
+        proof.pop("mode")
+    if problem == "no_book":
+        proof.pop("writer")
+    if problem == "wrong_digest":
+        info["research_sha256"] = "e"*64
+    (folder/"replay.json").write_text(json.dumps(proof))
+    script = Path(__file__).resolve().parents[1] / "bin/weekly_delivery.py"
+    target = tmp_path/"result.zip"
+    result = subprocess.run([sys.executable, script, folder, target, "d"*32, day, "a"*40, "us", "c"*64])
+    assert (result.returncode == 0) == (problem == "ok") == target.exists()
