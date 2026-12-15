@@ -22,14 +22,45 @@ concurrency:
   queue: max
 
 jobs:
-  translate:
+  quota:
     if: github.ref == 'refs/heads/main' && github.event.repository.private && (inputs.trial || vars.JA_LIVE == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      cached: ${{ steps.meter.outputs.cached }}
+    steps:
+      - id: meter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO_MODEL: ${{ inputs.trial || inputs.cache_only }}
+        shell: bash
+        run: |
+          # This only selects a queue. The worker independently checks all limits.
+          cached=false
+          if [[ "$NO_MODEL" == true ]]; then
+            cached=true
+          else
+            day=$(TZ=Asia/Seoul date +%F)
+            used=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/cache/review_calls.json?ref=ja-state" | jq -er --arg d "$day" '.[$d] // 0') || used=unknown
+            cap=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+              'repos/fdo2a/fdo2a.github.io/contents/ja/config.json?ref=main' | jq -er '.max_review_calls_per_day') || cap=unknown
+            if [[ "$used" =~ ^[0-9]+$ && "$cap" =~ ^[0-9]+$ ]]; then
+              if (( used >= cap )); then cached=true; fi
+            else
+              echo "::warning::Queue hint unavailable. Worker will check the actual counters."
+            fi
+          fi
+          echo "cached=$cached" >> "$GITHUB_OUTPUT"
+
+  translate:
+    needs: quota
     runs-on: ubuntu-latest
     timeout-minutes: 49
     permissions:
       contents: write
     concurrency:
-      group: ${{ (inputs.trial || inputs.cache_only) && 'ja-no-model' || 'codex-report-auth' }}
+      group: ${{ needs.quota.outputs.cached == 'true' && 'ja-no-model' || 'codex-report-auth' }}
       queue: max
     outputs:
       changed: ${{ steps.bundle.outputs.changed }}
@@ -82,12 +113,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash runner/bin/ja_state.sh start
       - name: Reassemble without subscription access
-        if: inputs.trial || inputs.cache_only
+        if: needs.quota.outputs.cached == 'true'
         env:
           MODE: ${{ inputs.trial && 'trial' || 'cached' }}
         run: PYTHONPATH="$PWD/code" python3 -u runner/bin/ja_cloud.py prepare "$MODE"
       - name: Translate and check meaning
-        if: inputs.trial != true && inputs.cache_only != true
+        if: needs.quota.outputs.cached == 'false'
         env:
           MODE: ${{ inputs.trial && 'trial' || 'live' }}
           CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
@@ -117,7 +148,7 @@ jobs:
           python3 runner/bin/ja_cloud.py save
           bash runner/bin/ja_state.sh finish
       - name: Save refreshed subscription login
-        if: always() && inputs.trial != true && inputs.cache_only != true
+        if: always() && needs.quota.outputs.cached == 'false'
         env:
           GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
         run: |

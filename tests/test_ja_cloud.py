@@ -51,5 +51,14 @@ def test_no_model_mode_keeps_authentication_out_of_step():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
     cached, rest = workflow.split("- name: Reassemble without subscription access")[1].split("- name: Translate and check meaning")
     assert "secrets." not in cached
-    assert "inputs.trial != true && inputs.cache_only != true" in rest.split("env:")[0]
+    assert "needs.quota.outputs.cached == 'false'" in rest.split("env:")[0]
     assert "JA_SITE_DEPLOY_KEY" not in workflow.split("  publish:")[0]
+
+
+def test_saturated_day_does_not_wait_for_subscription():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
+    assert "needs: quota" in workflow and "needs.quota.outputs.cached == 'true' && 'ja-no-model'" in workflow
+    assert "if: needs.quota.outputs.cached == 'true'" in workflow
+    assert "if: needs.quota.outputs.cached == 'false'" in workflow
+    assert "always() && needs.quota.outputs.cached == 'false'" in workflow
+    assert "Asia/Seoul" in workflow and ".max_review_calls_per_day" in workflow
