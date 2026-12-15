@@ -63,3 +63,34 @@ def test_us_daily_approved_and_bound_to_research(tmp_path, problem):
     target = tmp_path/"result.zip"
     result = subprocess.run([sys.executable, script, folder, target, "d"*32, day, "a"*40, "us", "c"*64])
     assert (result.returncode == 0) == (problem == "ok") == target.exists()
+
+
+@pytest.mark.parametrize("kind", ["kr", "us-news", "kr-news"])
+@pytest.mark.parametrize("case", ["mode", "wrong_market", "research", "ok"])
+def test_other_regular_delivery(tmp_path, kind, case):
+    folder = tmp_path/"input"
+    attempt = folder/"attempt-1"
+    attempt.mkdir(parents=True)
+    for file in ("draft.html","checks.log","review.json","author.txt"):
+        (attempt/file).write_text("private")
+    day="2026-12-14"
+    proof=dict(attempt=1, kind=kind, key=day, input_commit="a"*40, published=False,
+               review="approved", mode="private_news_preflight", inputs={})
+    if kind=="kr":
+        proof.update(mode="private_kr_daily_preflight", inputs=dict(research_sha256="c"*64),
+                     writer={"kr_stance_next.json":json.dumps({"date":day})})
+    if case=="mode":
+        proof["mode"]="private_weekly_preflight"
+    if case=="wrong_market":
+        proof["kind"]="us"
+    (folder/"replay.json").write_text(json.dumps(proof))
+    script = Path(__file__).resolve().parents[1]/"bin/weekly_delivery.py"
+    target=tmp_path/"result.zip"
+    digest="d"*64 if case=="research" else ("c"*64 if kind=="kr" else "")
+    result=subprocess.run([sys.executable,script,folder,target,"d"*32,day,"a"*40,kind,digest])
+    assert (result.returncode==0)==target.exists()==(case=="ok")
+
+
+def test_us_daily_author_pin_is_preserved():
+    flow=(Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
+    assert flow.count("inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8'")==2

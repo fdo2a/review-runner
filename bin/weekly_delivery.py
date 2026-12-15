@@ -26,6 +26,16 @@ def package(root, target, delivery, day, pin, kind, research=""):
                 or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)
                 or json.loads(proof["writer"]["macro_next.json"])["report_date"] != day):
             raise ValueError("Unverified daily inputs or macro book")
+    elif kind == "kr":
+        if (not re.fullmatch("[a-f0-9]{64}", research) or proof["inputs"]["research_sha256"] != research
+                or proof["mode"] != "private_kr_daily_preflight"
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)
+                or json.loads(proof["writer"]["kr_stance_next.json"])["date"] != day):
+            raise ValueError("Unverified Korean research or stance")
+    elif kind in ("us-news", "kr-news"):
+        if (research or proof["mode"] != "private_news_preflight"
+                or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day)):
+            raise ValueError("Unexpected news handoff")
     elif (kind not in ("us-weekly", "kr-weekly") or research
           or not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", day) or proof["mode"] != "private_weekly_preflight"):
         raise ValueError("Unexpected weekly input")

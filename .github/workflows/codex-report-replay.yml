@@ -1,5 +1,5 @@
 name: Private Codex author and Claude review
-run-name: ${{ inputs.delivery_id && inputs.kind == 'us' && format('US daily {0} {1}', inputs.key, inputs.delivery_id) || inputs.delivery_id && format('Weekly {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || format('Report replay {0} {1} {2}', inputs.kind, inputs.key, inputs.slot) }}
+run-name: ${{ inputs.delivery_id && inputs.kind == 'us' && format('US daily {0} {1}', inputs.key, inputs.delivery_id) || inputs.delivery_id && !endsWith(inputs.kind, '-weekly') && format('Report {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || inputs.delivery_id && format('Weekly {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || format('Report replay {0} {1} {2}', inputs.kind, inputs.key, inputs.slot) }}
 
 on:
   workflow_dispatch:
@@ -45,12 +45,14 @@ jobs:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          SCRIPT: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && -z "$SLOT" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-            if [[ "$KIND" == us ]]; then
+            if [[ "$KIND" == us || "$KIND" == kr ]]; then
               [[ "$RESEARCH" =~ ^[0-9a-f]{64}$ && "$KEY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+            elif [[ "$KIND" =~ ^(us|kr)-news$ ]]; then
+              [[ -z "$RESEARCH" && "$KEY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
             else
               [[ -z "$RESEARCH" && "$KIND" =~ ^(kr|us)-weekly$ && "$KEY" =~ ^[0-9]{4}-W[0-9]{2}$ ]]
             fi
@@ -63,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && 'c6e220d148ef821f9ff33b2f98112aa81b03e2bb' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
+          ref: ${{ inputs.delivery_id && inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8' || inputs.delivery_id && inputs.kind == 'kr-weekly' && '187b2bc4aa742422857635b6d610b0e603949915' || inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2' || vars.CODEX_REPORT_REPLAY_SCRIPT }}
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -73,16 +75,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Check the frozen US research packet
-        if: inputs.kind == 'us' && inputs.delivery_id != ''
+      - name: Check the frozen daily research packet
+        if: (inputs.kind == 'us' || inputs.kind == 'kr') && inputs.delivery_id != ''
         env:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
+          KIND: ${{ inputs.kind }}
           GH_TOKEN: ${{ github.token }}
         run: |
           umask 077
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/input.json?ref=us-input-$DELIVERY" > "$RUNNER_TEMP/us-input.json"
-          printf '%s  %s\n' "$RESEARCH" "$RUNNER_TEMP/us-input.json" | sha256sum -c --status
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/input.json?ref=$KIND-input-$DELIVERY" > "$RUNNER_TEMP/daily-input.json"
+          printf '%s  %s\n' "$RESEARCH" "$RUNNER_TEMP/daily-input.json" | sha256sum -c --status
       - name: Set up the isolated CLI and evidence
         working-directory: site
         env:
@@ -129,9 +132,9 @@ jobs:
           sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/replay-auth.sha256"
           flags=()
           if [[ -n "$DELIVERY" ]]; then
-            if [[ "$KIND" == us ]]; then
-              flags+=(--us-research "$RUNNER_TEMP/us-input.json" --research-sha256 "$RESEARCH")
-            else
+            if [[ "$KIND" == us || "$KIND" == kr ]]; then
+              flags+=(--us-research "$RUNNER_TEMP/daily-input.json" --research-sha256 "$RESEARCH")
+            elif [[ "$KIND" == *-weekly ]]; then
               flags+=(--weekly-preflight)
             fi
           fi
@@ -168,7 +171,7 @@ jobs:
     if: inputs.delivery_id != '' && needs.replay.result == 'success' && github.run_attempt == '1'
     needs: replay
     runs-on: ubuntu-latest
-    name: ${{ inputs.kind == 'us' && 'Deliver private US daily' || 'Deliver private weekly' }}
+    name: ${{ inputs.kind == 'us' && 'Deliver private US daily' || endsWith(inputs.kind, '-weekly') && 'Deliver private weekly' || 'Deliver private report' }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -194,12 +197,12 @@ jobs:
         run: |
           umask 077
           python3 bin/weekly_delivery.py "$RUNNER_TEMP/input" "$RUNNER_TEMP/result.zip" "$DELIVERY" "$KEY" "$COMMIT" "$KIND" "$RESEARCH" >> "$GITHUB_OUTPUT"
-      - name: Store ${{ inputs.kind == 'us' && 'daily' || 'weekly' }} ZIP ${{ steps.package.outputs.sha256 }}
+      - name: Store ${{ inputs.kind == 'us' && 'daily' || endsWith(inputs.kind, '-weekly') && 'weekly' || 'report' }} ZIP ${{ steps.package.outputs.sha256 }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh auth setup-git --hostname github.com
-          series="${{ inputs.kind == 'us' && 'daily' || 'weekly' }}"
+          series="${{ inputs.kind == 'us' && 'daily' || endsWith(inputs.kind, '-weekly') && 'weekly' || 'report' }}"
           dest="$RUNNER_TEMP/result-git"
           git init -q "$dest"
           git -C "$dest" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
