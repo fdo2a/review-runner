@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: ${{ inputs.slot != '' && 'codex-private-replay-auth' || 'codex-report-auth' }}
-  queue: max
+  cancel-in-progress: false
 
 jobs:
   replay:

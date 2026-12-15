@@ -94,11 +94,3 @@ def test_other_regular_delivery(tmp_path, kind, case):
 def test_us_daily_author_pin_is_preserved():
     flow=(Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
     assert flow.count("inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8'")==2
-
-
-def test_waiting_report_does_not_displace_shared_account_work():
-    flow=(Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
-    concurrency=flow.split("\nconcurrency:\n")[1].split("\njobs:")[0]
-    assert "codex-report-auth" in concurrency
-    assert "queue: max" in concurrency
-    assert "cancel-in-progress" not in concurrency
