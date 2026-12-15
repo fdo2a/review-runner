@@ -102,3 +102,9 @@ def test_waiting_report_does_not_displace_shared_account_work():
     assert "codex-report-auth" in concurrency
     assert "queue: max" in concurrency
     assert "cancel-in-progress" not in concurrency
+
+
+def test_korean_news_author_pin():
+    flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
+    assert flow.count("inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69'") == 2
+    assert flow.count("inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2'") == 2
