@@ -109,5 +109,5 @@ def test_us_weekly_relay_check_pin():
 
 def test_japan_uses_only_the_reviewed_author_for_delivery():
     flow = (Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.delivery_id && inputs.kind == 'jp-weekly' && 'ffadb2812e853215c853ce4152720b1ae6931873'") == 2
+    assert flow.count("inputs.delivery_id && inputs.kind == 'jp-weekly' && '6a172b8e62f489a053e1a8a80a6f8f3be3785789'") == 2
     assert '"$KIND" =~ ^(kr|us|jp)-weekly$' in flow
