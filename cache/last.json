@@ -1,9 +1,9 @@
 {
- "at": "2026-12-15T18:36:25+09:00",
+ "at": "2026-12-16T15:37:48+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
-  "하루 검토 상한(19/16)"
+  "한글 발행 누락(us:2026-12-15)"
  ],
  "corrupt": [],
  "errors": [],
@@ -16,7 +16,9 @@
   "news/2026-12-08.html": "deferred",
   "news/2026-12-09.html": "deferred",
   "news/2026-12-10.html": "deferred",
-  "posts/2026-12-09.html": "deferred"
+  "news/2026-12-14.html": "reassembled",
+  "posts/2026-12-09.html": "deferred",
+  "posts/2026-12-14.html": "reassembled"
  },
  "publish": "",
  "reasons": {
