@@ -68,3 +68,69 @@ def test_translation_code_pin_includes_the_shared_model_argument():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
     assert "ref: 4c2e03f0fe947a68a15ba5b2c0cc6b3e294e6beb\n          path: code" in workflow
     assert 'cmp "$path" "site/${path#code/}"' in workflow
+
+
+def test_refresh_only_after_live_save_and_before_upload():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
+    step = workflow.split("bash runner/bin/ja_state.sh finish")[1].split("- id: bundle")[0]
+    refresh = step.split("- name: Refresh changed site once")[1]
+    assert "if: inputs.trial != true" in refresh
+    assert 'PYTHONPATH="$PWD/code" python3 runner/bin/ja_cloud.py refresh' in refresh
+    assert "secrets." not in refresh and "GH_TOKEN" not in refresh
+
+
+@pytest.mark.parametrize("case", ["same", "advanced", "code", "failed", "empty", "counter"])
+def test_refresh_uses_fresh_snapshot_and_saved_cache(tmp_path, monkeypatch, case):
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "source"
+    source.mkdir()
+    def git(*args):
+        return cloud.git(source, *args)
+    git("init", "-q", "-b", "main")
+    git("config", "user.name", "test")
+    git("config", "user.email", "test@example.org")
+    code = Path("code/scripts/ja/translate.py")
+    for path in (code, source/"scripts/ja/translate.py"):
+        path.parent.mkdir(parents=True)
+        path.write_text("approved")
+    git("add", ".")
+    git("commit", "-qm", "original")
+    base = git("rev-parse", "HEAD")
+    for path in (cloud.OUT, cloud.STATE, Path("runner/bin")):
+        path.mkdir(parents=True)
+    for name in ("budget.json", "review_calls.json", "attempts.json"):
+        (cloud.STATE/name).write_text("{}")
+    (cloud.OUT/"changes.patch").write_text("old")
+    (cloud.OUT/"base").write_text(base)
+    monkeypatch.setattr(cloud, "PUBLIC_SITE", source.as_uri())
+    if case != "same":
+        (source/"unrelated").write_text("updated")
+        if case == "code":
+            (source/"scripts/ja/translate.py").write_text("changed")
+        git("add", ".")
+        git("commit", "-qm", "other collection")
+    # Exercise a real subprocess without loading the subscription clients.
+    worker = Path("runner/bin/ja_cloud.py").resolve()
+    monkeypatch.setattr(cloud, "__file__", str(worker))
+    worker.write_text(f"""
+import subprocess, sys
+from pathlib import Path
+assert sys.argv[1:] == ["prepare", "cached"]
+assert Path("site/unrelated").read_text() == "updated"
+assert Path("state/cache/budget.json").read_text() == "{{}}"
+if {case!r} == "failed": raise SystemExit(1)
+Path("work").mkdir()
+Path("work/budget.json").write_text("bad" if {case!r} == "counter" else "{{}}")
+Path("work/review_calls.json").write_text("{{}}")
+Path("delivery").mkdir()
+Path("delivery/base").write_text(subprocess.check_output(["git","-C","site","rev-parse","HEAD"], text=True).strip())
+Path("delivery/changes.patch").write_text("" if {case!r} == "empty" else "new")
+""")
+    if case in ("failed", "code", "counter"):
+        with pytest.raises((RuntimeError, subprocess.CalledProcessError)):
+            cloud.refresh()
+    else:
+        cloud.refresh()
+    assert (cloud.STATE/"budget.json").read_text() == "{}"
+    assert (cloud.OUT/"changes.patch").read_text() == {"advanced":"new","empty":""}.get(case, "old")
+    assert (cloud.OUT/"base").read_text() == (git("rev-parse","HEAD") if case in ("empty","advanced") else base)

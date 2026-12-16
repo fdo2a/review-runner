@@ -157,6 +157,9 @@ jobs:
           if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
             base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
           fi
+      - name: Refresh changed site once
+        if: inputs.trial != true
+        run: PYTHONPATH="$PWD/code" python3 runner/bin/ja_cloud.py refresh
       - id: bundle
         run: |
           if [[ -s delivery/changes.patch ]]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi

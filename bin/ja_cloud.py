@@ -17,6 +17,7 @@ CACHE = re.compile(rf"(?:(?:attempts|budget|review_calls|ko_limit|ko_missing|lim
 STATE = Path("state/cache")
 SITE = Path("site").resolve()
 OUT = Path("delivery")
+PUBLIC_SITE = "https://github.com/fdo2a/fdo2a.github.io.git"
 
 
 def git(root, *args):
@@ -94,6 +95,8 @@ def prepare(trial, cached=False):
                       translate=pipeline.real_translate(), review=verify)
     print("model pages", rep.model_pages, "tokens", rep.tokens, "pages", rep.pages,
           "brakes", rep.brakes, "signals", rep.signals, "errors", len(rep.errors))
+    if cached and (rep.model_pages or any(rep.tokens.values())):
+        raise RuntimeError("Unexpected model usage during reassembly")
     if rep.corrupt or rep.skipped or rep.publish.startswith("보류"):
         raise RuntimeError("Incomplete run")
     if trial:
@@ -120,6 +123,33 @@ def save():
         Path("next-cache").rename(STATE)
 
 
+def refresh():
+    """Reassemble once from saved approvals if another publisher moved main."""
+    if not (OUT / "changes.patch").stat().st_size:
+        return
+    current = git(".", "ls-remote", "--exit-code", PUBLIC_SITE, "refs/heads/main").split()[0]
+    if current == (OUT / "base").read_text():
+        return
+    print("Site advanced. Reassembling approved translations on the latest snapshot.")
+    fresh = Path("refresh")
+    fresh.mkdir()
+    git(fresh, "clone", "--quiet", "--depth", "100", "--single-branch", "--branch", "main",
+        PUBLIC_SITE, "site")
+    for path in Path("code/scripts/ja").glob("*.py"):
+        live = fresh / "site" / path.relative_to("code")
+        if live.is_symlink() or live.read_bytes() != path.read_bytes():
+            raise RuntimeError("Translation code changed during the run")
+    check_state(STATE)
+    copy_state(STATE, fresh / STATE)
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "prepare", "cached"],
+                   cwd=fresh, check=True)
+    for name in ("budget.json", "review_calls.json"):
+        if (fresh / "work" / name).read_bytes() != (STATE / name).read_bytes():
+            raise RuntimeError("Usage changed during reassembly")
+    OUT.rename("previous-delivery")
+    (fresh / OUT).rename(OUT)
+
+
 def deliver(trial):
     base = (OUT / "base").read_text()
     check_index(SITE, base)
@@ -140,6 +170,8 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action == "save":
         save()
+    elif action == "refresh":
+        refresh()
     elif action == "seed":
         copy_state(Path(sys.argv[2]), STATE)
     elif action == "prepare" and sys.argv[2] == "cached":
