@@ -1,0 +1,12 @@
+{
+ "section": "us",
+ "date": "2026-12-16",
+ "state": "reviewed",
+ "notes": true,
+ "request_id": "us-2026-12-16-adf2cbbd200c",
+ "source_html_sha256": "5f3a77e6c566475a0eb3d44edd1c07f27a3719d160d8a72ee0a15839708be5aa",
+ "draft_sha": "4a29b5e1bbec52f837b238c05c5c7284f4ed4d88",
+ "reviewer": "claude",
+ "deadline": 1797463918.4577987,
+ "auth_saved": null
+}
