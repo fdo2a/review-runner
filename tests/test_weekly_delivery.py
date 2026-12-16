@@ -94,7 +94,7 @@ def test_other_regular_delivery(tmp_path, kind, case):
 
 def test_us_daily_author_pin_is_preserved():
     flow=(Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.kind == 'us' && '7b744ddab94a5639ee8d21b00085c587def4d4a8'")==2
+    assert flow.count("inputs.kind == 'us' && '62c6f0a54aa590f341bbb320258ea94fdd826483'")==2
 
 
 def test_korean_news_author_pin():
