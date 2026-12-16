@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-16-de13ab14f6fc",
+ "draft_sha": "c29afca4f6c0554dc4d633951bbb5e819b55459f",
+ "started_at": "2026-12-16T15:34:23Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "a56cee3434f20118129a3aec1940f963f9a60378df887e415d36b4ff8647634d",
+ "codex_exit": 0,
+ "review": "- 아시아 세션 유닛 관측, 「한국 메모리주와 미국 나스닥100 선물의 동반 상승은 … 우호적이다」 / 두 가격의 동반 상승만으로 미국 반도체·AI 하드웨어주에 미칠 영향을 단정했다. / [kr_session.json](/home/runner/work/_temp/tree/kr/data/kr_session.json)은 한국장 시간대 나스닥100 선물이 1.35% 올랐다는 관측이고, [kr_stock_moves.json](/home/runner/work/_temp/tree/kr/data/kr_stock_moves.json)은 SK하이닉스 +1.82%, 삼성전자 +1.34%라는 종가 등락이다. 이 값들만으로 미국 개별 종목의 반응은 확인할 수 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-16T15:35:11Z"
+}
