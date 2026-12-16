@@ -62,3 +62,9 @@ def test_saturated_day_does_not_wait_for_subscription():
     assert "if: needs.quota.outputs.cached == 'false'" in workflow
     assert "always() && needs.quota.outputs.cached == 'false'" in workflow
     assert "Asia/Seoul" in workflow and ".max_review_calls_per_day" in workflow
+
+
+def test_translation_code_pin_includes_the_shared_model_argument():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
+    assert "ref: 4c2e03f0fe947a68a15ba5b2c0cc6b3e294e6beb\n          path: code" in workflow
+    assert 'cmp "$path" "site/${path#code/}"' in workflow
