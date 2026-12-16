@@ -48,6 +48,13 @@
   "n": 0,
   "reason": "대기"
  },
+ "news/2026-12-15.html": {
+  "code": "deferred",
+  "day": "2026-12-16",
+  "fp": "47ef61a4ce3590ec",
+  "n": 0,
+  "reason": "대기"
+ },
  "posts/2026-12-09.html": {
   "code": "deferred",
   "day": "2026-12-15",
