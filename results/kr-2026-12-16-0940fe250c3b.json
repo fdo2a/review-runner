@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-16-0940fe250c3b",
+ "draft_sha": "7a717336a1ad3e70dfd7bcd7d7b9efd9e9f22301",
+ "started_at": "2026-12-16T15:38:09Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "1385e4962c9ce70381822cfd54a51fa93ce63b423e8cdc29f20fbc4c6da13b3a",
+ "codex_exit": 0,
+ "review": "- **시장 판단 및 전략, 「12월 15일 코스피의 장 막판 회복」 문단 / 문단에 두 주제가 섞였다 / 기존 코스피 판단과 외국인 수급을 복기하다가 별도 설명 없이 SK하이닉스 자사주 매입 종료 공시와 마이크론 실적 발표 일정으로 넘어간다.** 앞부분의 판단 기준은 [kr_stance.json](/home/runner/work/_temp/tree/kr/data/kr_stance.json)의 5,105이며, 두 일정의 확인 맥락은 [research_notes.md](/home/runner/work/_temp/tree/research_notes.md)에 각각 나와 있다.\n\n- **아시아 세션 유닛 관측, 「한국 메모리주와 미국 나스닥100 선물의 동반 상승」 / 동반 상승이 미국 반도체·AI 하드웨어주에 우호적이라고 단정할 근거가 부족하다 / [kr_fund_view.json](/home/runner/work/_temp/tree/kr/data/kr_fund_view.json)은 한국 관련 종목과 미국 선물의 관측을 제시하며, 본문 표 아래에도 한국 업종·종목의 미국 지수 예측력은 검증하지 않았다고 적혀 있다.**\n\n=== 문체 지적 ===\n- [용어] 「아시아 세션 유닛 관측」 — (다) ‘유닛’이 무엇을 가리키는지 설명이 없다 / 관측 대상을 알 수 있도록 용어를 풀어 쓸 방향.\n",
+ "finished_at": "2026-12-16T15:39:03Z"
+}
