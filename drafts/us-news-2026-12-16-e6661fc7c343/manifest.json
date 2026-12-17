@@ -1,0 +1,14 @@
+{
+ "request_id": "us-news-2026-12-16-e6661fc7c343",
+ "section": "us-news",
+ "date": "2026-12-16",
+ "post_path": "news/2026-12-16.html",
+ "data_commit": "8a1ecb26cddb5660fb331ed0c87821f2273ca643",
+ "files": {
+  "post.html": "448ae0aee85e50b2cc0228d416bec42f07509ae5bc8cd4116d7131f0998d07f8",
+  "prompt.txt": "943ab2fe44eeb058896d855ba120d250390b89f89d817cc1f03193d6cbfbc0c0",
+  "research_notes.md": "1e13dff344f38dbdbf0ec81a8319f6cab98bc500b1f463e8ee5886a7e71e0ebd"
+ },
+ "source_html_sha256": "448ae0aee85e50b2cc0228d416bec42f07509ae5bc8cd4116d7131f0998d07f8",
+ "created_at": "2026-12-17T18:49:57Z"
+}
