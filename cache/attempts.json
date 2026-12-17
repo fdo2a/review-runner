@@ -21,10 +21,10 @@
   "reason": "대기"
  },
  "news/2026-12-04.html": {
-  "code": "deferred",
-  "day": "2026-12-15",
+  "code": "names",
+  "day": "2026-12-18",
   "fp": "94cee5412424acee",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "확인 안 된 인명: 야마다 츠토무"
  }
 }
