@@ -1,0 +1,14 @@
+{
+ "request_id": "us-2026-12-16-f59a4d45d10f",
+ "section": "us",
+ "date": "2026-12-16",
+ "post_path": "posts/2026-12-16.html",
+ "data_commit": "5c44cbfc5c8ce6efc8c3dff3c8785bb45ac369b6",
+ "files": {
+  "post.html": "a454683938a7e8438f3663033f0784bd671b694a20ebf964a018ff08b93ac76a",
+  "prompt.txt": "0612748c372cf2c456c67f2df5216df699b44a9109de10da9b15726d010f2e28",
+  "research_notes.md": "6f8f9bbddbf63b097dbf133f3105a9ffcef0865ec2c8bd6b1237ac7e1255a616"
+ },
+ "source_html_sha256": "a454683938a7e8438f3663033f0784bd671b694a20ebf964a018ff08b93ac76a",
+ "created_at": "2026-12-17T18:30:31Z"
+}
