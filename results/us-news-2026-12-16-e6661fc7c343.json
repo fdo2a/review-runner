@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-16-e6661fc7c343",
+ "draft_sha": "890be68ead4aad126487877bbca6739ef8b17063",
+ "started_at": "2026-12-17T18:50:22Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "fbd05c84b8e98485f59ed012616536c94a1b16247b5643737a2e709fa379fd6c",
+ "codex_exit": 0,
+ "review": "- 오늘의 뉴스 → 리포트·칼럼, `https://think.ing.com/snaps/benign-uk-inflation-data-suggests-december-hike-will-be-the-last/#When:08:10:00Z` / 「근원 서비스 물가는 11월 4%에서 3.6%로 떨어졌다」는 문장은 11월 수치가 4%인지 3.6%인지 모순된다. / [기사 근거 데이터](/home/runner/work/_temp/tree/data/news/2026-12-16.json)의 해당 요약에도 같은 문제가 있으며, 게시 시각은 12월 16일이다. 근거에 두 수치의 정확한 기준월이 없어 어느 달이 4%였는지는 확정할 수 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-17T18:51:10Z"
+}
