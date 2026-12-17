@@ -26,19 +26,5 @@
   "fp": "94cee5412424acee",
   "n": 0,
   "reason": "대기"
- },
- "news/2026-12-08.html": {
-  "code": "deferred",
-  "day": "2026-12-15",
-  "fp": "2c641f155b9df44d",
-  "n": 0,
-  "reason": "대기"
- },
- "news/2026-12-09.html": {
-  "code": "deferred",
-  "day": "2026-12-15",
-  "fp": "a80c53be0482a8ed",
-  "n": 0,
-  "reason": "대기"
  }
 }
