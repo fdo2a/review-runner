@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T03:53:00+09:00",
+ "at": "2026-12-18T07:52:07+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
@@ -7,23 +7,20 @@
  ],
  "corrupt": [],
  "errors": [],
- "model_pages": 2,
+ "model_pages": 0,
  "pages": {
   "japan/daily/2026-11-24.html": "deferred",
-  "news/2026-11-30.html": "deferred",
-  "news/2026-12-04.html": "held",
-  "news/2026-12-16.html": "published"
+  "news/2026-11-30.html": "deferred"
  },
  "publish": "",
  "reasons": {
   "japan/daily/2026-11-24.html": "대기",
-  "news/2026-11-30.html": "대기",
-  "news/2026-12-04.html": "확인 안 된 인명: 야마다 츠토무"
+  "news/2026-11-30.html": "대기"
  },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 76109,
-  "out": 12775
+  "in": 0,
+  "out": 0
  }
 }
