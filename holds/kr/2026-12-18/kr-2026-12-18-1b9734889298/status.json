@@ -1,0 +1,16 @@
+{
+ "section": "kr",
+ "date": "2026-12-18",
+ "state": "facts_done",
+ "notes": true,
+ "request_id": "kr-2026-12-18-1b9734889298",
+ "source_html_sha256": "d6e0b4e9ebbba022eaecc8c931c2d081b720997599bd160f1436bc0f1f9e9135",
+ "draft_sha": "b2dd9b68c3a6b8d29618ea53723b3bcf0ba4c33a",
+ "reviewer": "claude",
+ "deadline": 1797617968.6068974,
+ "auth_saved": null,
+ "facts_sha256": "d6e0b4e9ebbba022eaecc8c931c2d081b720997599bd160f1436bc0f1f9e9135",
+ "facts_applied": 0,
+ "facts_rejected": 6,
+ "sealed": []
+}
