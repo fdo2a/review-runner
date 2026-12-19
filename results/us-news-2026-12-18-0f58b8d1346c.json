@@ -1,0 +1,12 @@
+{
+ "request_id": "us-news-2026-12-18-0f58b8d1346c",
+ "draft_sha": "150183f26efa9d5eb4c7779fdda8cdb8dff0447f",
+ "started_at": "2026-12-19T05:26:51Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "36a1b479184204941a42ade80db53af68bc01da226f3afa3418e54e5fffaeeb2",
+ "codex_exit": 0,
+ "review": "- **오늘의 뉴스 · `108574826`** / Zipline을 반복해서 「징클라인」으로 적었다. / [뉴스 데이터](/home/runner/work/_temp/tree/data/news/2026-12-18.json)의 영문 제목과 사명은 **Zipline**, 「집라인」이다.\n\n- **오늘의 뉴스 · `https://techcrunch.com/2026/12/18/anthropic-wants-to-pace-ai-development-wall-street-is-betting-on-acceleration/`** / 기사에서 앤트로픽이 시가총액 기록을 세운 날이라고 썼지만, 해당 기사는 장 마감 전 게시됐다. / [뉴스 데이터](/home/runner/work/_temp/tree/data/news/2026-12-18.json)에 기록된 TechCrunch 기사 시각은 **12월 18일 20:48 UTC**이고, 같은 파일의 CNBC 기사 `108575009`는 **21:44 UTC**에 시가총액 2조 달러 돌파 *마감*을 보도했다.\n\n- **오늘의 뉴스 · `https://www.pbs.org/newshour/economy/average-u-s-30-year-mortgage-rate-eased-to-7-15-lowest-level-since-mid-november`** / 12월 대상 매매계약이 전월과 전년 대비 감소했다고 확정적으로 썼지만, 기사는 12월 17일에 게시됐다. 12월 전체 수치는 그 시점에 확정될 수 없다. / [뉴스 데이터](/home/runner/work/_temp/tree/data/news/2026-12-18.json)의 게시 시각은 **2026-12-17 17:27:14 -05:00**이며, 제공된 근거만으로는 해당 감소 수치의 올바른 대상 월을 확인할 수 없다.\n\n- **오늘의 뉴스 · `https://www.pbs.org/newshour/politics/house-democratic-leader-jeffries-unveils-agenda-for-first-100-hours-of-the-new-congress`** / 기사 매체를 「AP」로 표시했다. / [뉴스 데이터](/home/runner/work/_temp/tree/data/news/2026-12-18.json)의 `source`는 **PBS NewsHour**다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-19T05:27:51Z"
+}
