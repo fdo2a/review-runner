@@ -1,0 +1,12 @@
+{
+ "request_id": "kr-2026-12-18-f45fc090ee50",
+ "draft_sha": "6974668b463e8c4a78efd17bf1f1e2fb72f4086b",
+ "started_at": "2026-12-19T05:48:48Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "11f6028f583e3328869bc70e9e5ce6c726945652933bb2eccb21c305c2e94a72",
+ "codex_exit": 0,
+ "review": "- **거래대금 상위 종목** / 「상위 10 안에 레버리지·인버스 상품은 없었다」는 합산된 ETF 구성원을 놓쳤다 / 3위 반도체 테마 ETF 29종에는 KODEX 반도체레버리지와 TIGER 반도체TOP10레버리지가 포함된다. ([kr_top_value.json](/home/runner/work/_temp/tree/kr/data/kr_top_value.json))\n\n- **기술적 분석 & 트레이딩 전략** / 「위로는 볼린저 밴드 상단 5,562와 60일선 5,617까지 계산된 저항이 없다」는 바로 앞 표와도 모순된다 / 코스피 종가 5,150.48 바로 위에 일목 전환선 5,154.05가 있다. ([kr_technical.json](/home/runner/work/_temp/tree/kr/data/kr_technical.json))\n\n- **환율·금리** / 「두 만기가 같은 폭으로 올라」라는 서술은 뒤이은 금리차 축소 설명과 맞지 않는다 / 3년물은 3.3bp, 10년물은 3.2bp 올라 상승 폭이 0.1bp 달랐다. ([research_notes.md](/home/runner/work/_temp/tree/research_notes.md))\n\n- **업종·섹터 멀티기간 수익률** / 자동차부품 148종목 중 81종목이 올랐다는 사실만으로 「현대모비스 한 종목의 비중이 컸다」고 단정할 수 없다 / 자료는 업종 상승률 +3.26%와 상승 종목 수를 제시하지만, 현대모비스의 업종 지수 기여도는 제시하지 않는다. ([kr_industry.json](/home/runner/work/_temp/tree/kr/data/kr_industry.json))\n\n=== 문체 지적 ===\n- [논리·사실관계 의심] 「두 만기가 같은 폭으로 올라」 — 이어지는 0.1bp 금리차 축소와 맞지 않는다 / 두 만기의 실제 상승 폭과 비교 관계를 분명히 한다.\n- [문장 구조] 「두 관측 모두 직전 미국장과 같은 날의」 — (가) 무엇이 어떤 움직임과 겹쳤다는 것인지 문장 구조상 분명하지 않다 / 관측과 비교 대상의 관계를 분리해 밝힌다.\n",
+ "finished_at": "2026-12-19T05:49:35Z"
+}
