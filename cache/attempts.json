@@ -33,19 +33,5 @@
   "fp": "617efdeacba2c9de",
   "n": 1,
   "reason": "기계 검사 1단위(#42)"
- },
- "news/2026-12-18.html": {
-  "code": "review_failed",
-  "day": "2026-12-19",
-  "fp": "cea45ad5a8fd4c2f",
-  "n": 1,
-  "reason": "검토 실패(Claude 응답)"
- },
- "posts/2026-12-18.html": {
-  "code": "review_failed",
-  "day": "2026-12-19",
-  "fp": "51b14d4489310aac",
-  "n": 1,
-  "reason": "검토 실패(Claude 응답)"
  }
 }

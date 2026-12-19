@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T15:51:24+09:00",
+ "at": "2026-12-19T16:11:28+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
@@ -9,23 +9,18 @@
  "pages": {
   "japan/daily/2026-11-24.html": "deferred",
   "news/2026-11-30.html": "deferred",
-  "news/2026-12-17.html": "held",
-  "news/2026-12-18.html": "deferred",
-  "posts/2026-12-17.html": "published",
-  "posts/2026-12-18.html": "deferred"
+  "news/2026-12-18.html": "published",
+  "posts/2026-12-18.html": "published"
  },
  "publish": "",
  "reasons": {
   "japan/daily/2026-11-24.html": "대기",
-  "news/2026-11-30.html": "대기",
-  "news/2026-12-17.html": "기계 검사 1단위(#42)",
-  "news/2026-12-18.html": "대기",
-  "posts/2026-12-18.html": "대기"
+  "news/2026-11-30.html": "대기"
  },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 250211,
-  "out": 43723
+  "in": 18204,
+  "out": 468
  }
 }
