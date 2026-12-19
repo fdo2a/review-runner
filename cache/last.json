@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T14:17:53+09:00",
+ "at": "2026-12-19T14:30:34+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
@@ -11,6 +11,7 @@
  "pages": {
   "japan/daily/2026-11-24.html": "deferred",
   "news/2026-11-30.html": "deferred",
+  "news/2026-12-18.html": "deferred",
   "posts/2026-12-17.html": "deferred",
   "posts/2026-12-18.html": "deferred"
  },
@@ -18,6 +19,7 @@
  "reasons": {
   "japan/daily/2026-11-24.html": "대기",
   "news/2026-11-30.html": "대기",
+  "news/2026-12-18.html": "대기",
   "posts/2026-12-17.html": "대기",
   "posts/2026-12-18.html": "대기"
  },

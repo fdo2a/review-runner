@@ -27,6 +27,13 @@
   "n": 1,
   "reason": "확인 안 된 인명: 야마다 츠토무"
  },
+ "news/2026-12-18.html": {
+  "code": "deferred",
+  "day": "2026-12-19",
+  "fp": "f644d421081272ee",
+  "n": 0,
+  "reason": "대기"
+ },
  "posts/2026-12-17.html": {
   "code": "deferred",
   "day": "2026-12-18",
@@ -37,7 +44,7 @@
  "posts/2026-12-18.html": {
   "code": "deferred",
   "day": "2026-12-19",
-  "fp": "e2e045b1e53e12d8",
+  "fp": "ec3fa05be813fb38",
   "n": 0,
   "reason": "대기"
  }
