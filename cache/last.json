@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T16:11:28+09:00",
+ "at": "2026-12-19T16:21:14+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
@@ -8,19 +8,18 @@
  "model_pages": 2,
  "pages": {
   "japan/daily/2026-11-24.html": "deferred",
-  "news/2026-11-30.html": "deferred",
-  "news/2026-12-18.html": "published",
-  "posts/2026-12-18.html": "published"
+  "news/2026-11-30.html": "held",
+  "news/2026-12-17.html": "published"
  },
  "publish": "",
  "reasons": {
   "japan/daily/2026-11-24.html": "대기",
-  "news/2026-11-30.html": "대기"
+  "news/2026-11-30.html": "확인 안 된 인명: 마스"
  },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 18204,
-  "out": 468
+  "in": 34797,
+  "out": 1248
  }
 }

@@ -14,11 +14,11 @@
   "reason": "확인 안 된 인명: 시라카와"
  },
  "news/2026-11-30.html": {
-  "code": "deferred",
-  "day": "2026-12-15",
+  "code": "names",
+  "day": "2026-12-19",
   "fp": "690139f0ec923148",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "확인 안 된 인명: 마스"
  },
  "news/2026-12-04.html": {
   "code": "names",
