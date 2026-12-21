@@ -102,6 +102,34 @@ def verify_japan(day, parent, rev, bridge):
             raise ValueError("Native editions changed after review")
 
 
+def verify_author(bridge, section, digest):
+    # Get the approved bytes directly from the private job, outside the offline checkout.
+    from scripts.ci import regular_delivery, us_daily_delivery, weekly_delivery as wire
+    unpacker = (us_daily_delivery if section == 'us' else
+                wire if section.endswith('-weekly') else regular_delivery).unpack_result
+    for job in bridge.jobs.values():
+        if (job.get('conclusion')!='success' or job.get('run_attempt')!=1
+                or job.get('path')!='.github/workflows/codex-report-replay.yml'
+                or job.get('event')!='workflow_dispatch'):
+            continue
+        tag=job['display_title'].split()[-1]
+        inputs=bridge.dispatched[tag]['inputs']
+        if inputs.get('kind')!=section:
+            continue
+        req=dict(kind=section,key=bridge.key,delivery=tag,pin=inputs['commit'],
+                 research=inputs.get('research_sha256'),since=job['created_at'],workflow=job['head_sha'])
+        if job['display_title']!=wire.title(req):
+            continue
+        files=wire.receive(job,req,unpacker=unpacker)
+        proof=json.loads(files['replay.json'])
+        html=files[f"attempt-{proof['attempt']}/draft.html"]
+        if (proof.get('review')=='approved' and proof.get('reviewer')=='codex'
+                and proof.get('review_model')==MODEL and not any(proof['checks'].values())
+                and proof['draft_sha256']==digest==sha256(html).hexdigest()):
+            return
+    raise ValueError("No approved private author output for this publication")
+
+
 def publish(path, name, bridge):
     # Import only a bounded bundle into the trusted checkout. Never use model git config or hooks.
     with tempfile.TemporaryDirectory() as temp:
@@ -122,6 +150,7 @@ def publish(path, name, bridge):
                     or row.get('review_model')!=MODEL
                     or bridge.approved.get(row.get('request_id'))!=(row['draft_sha'],row['final_sha256'])):
                 raise ValueError("No independent review for this draft")
+            verify_author(bridge, section, row['final_sha256'])
     lock('renew',name)
     # Recheck the remote snapshot, never force an update or publish stale evidence.
     if git('ls-remote','origin','refs/heads/main').split()[0].decode()!=bridge.base:

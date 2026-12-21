@@ -92,22 +92,10 @@ def test_other_regular_delivery(tmp_path, kind, case):
     assert (result.returncode==0)==target.exists()==(case=="ok")
 
 
-def test_us_daily_author_pin_is_preserved():
-    flow=(Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.kind == 'us' && '50a9a8d429e9d8a0df142bd51fcd5b69a922acae'")==2
-
-
-def test_korean_news_author_pin():
-    flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.delivery_id && inputs.kind == 'kr-news' && 'f3cb8f4443bb5219d815aa99ef7cead98c8b5f69'") == 2
-    assert flow.count("inputs.delivery_id && '84bff30eefbc99b0c06b2076ad271344a6a8eca2'") == 2
-
-
-def test_us_weekly_relay_check_pin():
-    flow = (Path(__file__).resolve().parents[1]/".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.delivery_id && inputs.kind == 'us-weekly' && 'ea43b972cc8d6062887f2d4bf36c9cf0fd1aff6c'") == 2
-
-def test_japan_uses_only_the_reviewed_author_for_delivery():
+def test_all_deliveries_use_the_same_reviewed_astra_code():
     flow = (Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml").read_text()
-    assert flow.count("inputs.delivery_id && inputs.kind == 'jp-weekly' && '6a172b8e62f489a053e1a8a80a6f8f3be3785789'") == 2
+    pin = "82ad00156d5084f5a45b2c5c58a177731b7bee75"
+    assert f"          SCRIPT: {pin}\n" in flow
+    assert f"          ref: {pin}\n" in flow
     assert '"$KIND" =~ ^(kr|us|jp)-weekly$' in flow
+    assert 'vars.CODEX_REPORT_REPLAY_SCRIPT' not in flow
