@@ -119,7 +119,7 @@ jobs:
           p = Path(os.environ["RUNNER_TEMP"], "model-work")
           print("Completed stages:", ", ".join(f.stem for f in sorted(p.glob("*.json")) if ".usage." not in f.name))
           PY
-            rg -x 'JP_NATIVE_STAGE (frozen|collected|authoring)' "$RUNNER_TEMP/report-model.log" || true
+            grep -Ex 'JP_NATIVE_STAGE (frozen|collected|authoring)' "$RUNNER_TEMP/report-model.log" || true
             grep -E '^JP_NATIVE_TRANSLATION_CHECK [[:alnum:]_,:()・通貨規模符号数値参照が変わった-]+$' "$RUNNER_TEMP/report-model.log" || true
             python3 - <<'PY'
           from pathlib import Path
@@ -127,8 +127,8 @@ jobs:
           text = Path(os.environ["RUNNER_TEMP"], "report-model.log").read_text(errors="replace")
           allowed = (r"ModuleNotFoundError: No module named '[a-zA-Z0-9_.]+'",
                      r"資料取得 HTTP [0-9]{3}",
-                     r"codex exit [0-9]+",
-                     r"\b(?:BojInputError|GateError|AuthExpired|ReviewFailed|BillingRisk)\b")
+                     r"codex exit [0-9]+", r"codex timeout",
+                     r"\b(?:BojInputError|GateError|AuthExpired|ReviewFailed|BillingRisk|LimitReached|ModelError|TimeoutExpired|Invalid|ReviewError|JSONDecodeError)\b")
           for pattern in allowed:
               for match in dict.fromkeys(re.findall(pattern, text)):
                   print(match)
