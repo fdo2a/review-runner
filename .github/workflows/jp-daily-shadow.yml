@@ -157,6 +157,9 @@ jobs:
           retention-days: 7
 
   review:
+    concurrency:
+      group: codex-auth
+      queue: max
     needs: [inputs, author]
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -186,22 +189,29 @@ jobs:
           PYTHONPATH=runner/bin python3 - <<'PY'
           import os
           from pathlib import Path
-          from run_claude_review import shadow_identity
+          from shadow_review import shadow_identity
           shadow_identity(Path(os.environ['RUNNER_TEMP'], 'draft'), os.environ['SESSION'], os.environ['DATA_SHA'])
           PY
           python3 runner/bin/assemble.py --bundle "$RUNNER_TEMP/draft" --pub pub --out "$RUNNER_TEMP/review-input"
-      - name: Install the pinned Claude Code CLI
-        run: npm install -g @anthropic-ai/claude-code@2.1.329
-      - name: Review independently with Claude
+      - name: Install the pinned Codex CLI
+        run: |
+          npm install -g @openai/codex@0.166.0
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+      - name: Independent subscription review
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
           DATA_SHA: ${{ needs.inputs.outputs.data_commit }}
           SESSION: ${{ inputs.session }}
         run: |
-          python3 runner/bin/run_claude_review.py --shadow-session "$SESSION" \
-            --shadow-data-commit "$DATA_SHA" --bundle "$RUNNER_TEMP/draft" \
-            --workdir "$RUNNER_TEMP/review-input" --out "$RUNNER_TEMP/review-result.json"
-          jq -e '.reviewer == "claude" and .status == "reviewed"' "$RUNNER_TEMP/review-result.json" >/dev/null
+          python3 runner/bin/shadow_review.py "$RUNNER_TEMP/draft" "$SESSION" "$DATA_SHA" \
+            "$RUNNER_TEMP/review-input" "$RUNNER_TEMP/review-result.json" "$RUNNER_TEMP/renew.b64"
+          jq -e '.reviewer == "codex" and .model == "gpt-6.3-astra" and .status == "reviewed"' "$RUNNER_TEMP/review-result.json" >/dev/null
+      - name: Save renewed login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          test ! -s "$RUNNER_TEMP/renew.b64" || gh secret set CODEX_AUTH_JSON_B64 < "$RUNNER_TEMP/renew.b64"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

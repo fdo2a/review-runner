@@ -28,7 +28,7 @@ import tempfile
 REQUEST_ID = re.compile(r'^(us|kr|jp|us-news|kr-news|us-weekly|kr-weekly|jp-weekly)-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$')   # us-news = US 뉴스·산업 브리프, kr-news = KR 뉴스, *-weekly = 주간 3종(날짜 = 그 주 금요일, 2026-12-03)
 SHA = re.compile(r'^[0-9a-f]{40}$')
 LIMIT_LINE = re.compile(r'^\s*(?:ERROR:\s*)?(?:You\W?ve|You have)\s+hit\s+your\s+usage\s+limit', re.I)
-MODEL_PINS = ('-c', 'model="gpt-6.1-terra"', '-c', 'model_reasoning_effort="high"')
+MODEL_PINS = ('-c', 'model="gpt-6.3-astra"', '-c', 'model_reasoning_effort="high"')
 REVIEW_CAP = 60_000
 # 검토 답에 긴 base64·hex 덩어리가 나올 일은 없다 — 있으면 인증 정보를 인코딩해 빼내려는 출력일 수 있다
 # (공개 초안·뉴스에 숨은 지시, codex 구현 검토 #1). 리터럴 치환만으로는 인코딩을 못 잡는다.
@@ -164,7 +164,7 @@ def main(argv=None):
     ap.add_argument('--timeout', type=int, default=1500)
     ap.add_argument('--auth-out', default=None, help='갱신된 auth.json(base64)을 쓸 자리')
     a = ap.parse_args(argv)
-    result = {'request_id': a.request_id, 'draft_sha': a.draft_sha, 'started_at': now(),
+    result = {'reviewer': 'codex', 'model': 'gpt-6.3-astra', 'request_id': a.request_id, 'draft_sha': a.draft_sha, 'started_at': now(),
               'status': 'failed', 'auth_refreshed': False, 'auth_saved': None}
 
     def finish(**kw):
@@ -186,6 +186,8 @@ def main(argv=None):
     try:
         auth_bytes = base64.b64decode(raw, validate=False)
         auth = json.loads(auth_bytes)
+        if auth.get('OPENAI_API_KEY') or not auth.get('tokens'):
+            raise ValueError('Subscription required')
     except Exception:  # noqa: BLE001 — 값은 찍지 않는다
         return finish(status='auth_missing', error='CODEX_AUTH_JSON_B64 를 못 풀었다')
     secrets = secrets_in(auth)
@@ -203,11 +205,14 @@ def main(argv=None):
             prompt = fh.read()
         work = a.workdir
         env = dict(os.environ, CODEX_HOME=home)
-        env.pop('CODEX_AUTH_JSON_B64', None)
+        for key in ('CODEX_AUTH_JSON_B64','OPENAI_API_KEY','CODEX_API_KEY','OPENAI_BASE_URL','ANTHROPIC_API_KEY','CLAUDE_CODE_OAUTH_TOKEN'):
+            env.pop(key, None)
         env.pop('GH_TOKEN', None)
         env.pop('GITHUB_TOKEN', None)
         try:
-            out = subprocess.run([a.codex, *MODEL_PINS, 'exec', '--sandbox', 'read-only',
+            out = subprocess.run([a.codex, *MODEL_PINS, 'exec', '--sandbox', 'read-only', '--ephemeral',
+                                  '--ignore-user-config','--ignore-rules','--disable','hooks','--disable','plugins',
+                                  '-c','forced_login_method="chatgpt"','-c','web_search="disabled"',
                                   '--skip-git-repo-check', '-C', work, '-'],
                                  input=prompt, capture_output=True, text=True,
                                  timeout=a.timeout, env=env)

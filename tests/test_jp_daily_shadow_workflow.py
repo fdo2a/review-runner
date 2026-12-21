@@ -10,8 +10,8 @@ def test_private_trial_has_no_periodic_trigger_or_repository_write_permission():
     assert 'contents: read' in text
     assert 'contents: write' not in text
     assert 'git push' not in text
-    assert 'CODEX_AUTH_JSON_B64' not in text
-    assert 'CLAUDE_CODE_OAUTH_TOKEN' in text
+    assert 'CODEX_AUTH_JSON_B64' in text
+    assert 'CLAUDE_CODE_OAUTH_TOKEN' not in text
 
 
 def test_author_and_reviewer_use_separate_jobs_and_only_share_the_bundle():
@@ -22,6 +22,6 @@ def test_author_and_reviewer_use_separate_jobs_and_only_share_the_bundle():
     assert 'CODEX_REPORT_AUTH_JSON_B64' not in reviewer
     assert 'needs: [inputs, author]' in reviewer
     assert 'bin/assemble.py' in reviewer
-    assert 'bin/run_claude_review.py' in reviewer
+    assert 'bin/shadow_review.py' in reviewer
     assert '/trial/bundle' in author
     assert '/trial/author' not in author

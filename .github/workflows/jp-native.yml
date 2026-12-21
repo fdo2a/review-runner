@@ -84,7 +84,7 @@ jobs:
       - name: Install the existing subscription clients
         run: |
           pip install requests beautifulsoup4 "pypdf[crypto]"
-          npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
+          npm install -g @openai/codex@0.166.0
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
       - name: Generate and review both editions
@@ -92,18 +92,16 @@ jobs:
         env:
           RUN_ID: ${{ inputs.run_id }}
           CODEX_REPORT_AUTH_JSON_B64: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           umask 077
           export CODEX_HOME="$RUNNER_TEMP/report-auth"
           export JA_CODEX_BIN="$(command -v codex)"
-          export CLAUDE_BIN="$(command -v claude)"
           mkdir -p "$CODEX_HOME" "$RUNNER_TEMP/scratch" "$RUNNER_TEMP/approved"
           python3 - <<'PY'
           import base64, json, os
           from pathlib import Path
           raw = base64.b64decode(os.environ["CODEX_REPORT_AUTH_JSON_B64"].strip(), validate=True)
-          if not json.loads(raw).get("tokens") or not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+          if not json.loads(raw).get("tokens") or json.loads(raw).get("OPENAI_API_KEY"):
               raise SystemExit("Subscription login is missing")
           Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
           PY

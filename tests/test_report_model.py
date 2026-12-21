@@ -14,7 +14,7 @@ FLAGS = ['exec', '--skip-git-repo-check', '--ignore-user-config', '-c', 'web_sea
 
 def launch(tmp_path, kind, args, exit_code=0):
     step = WORKFLOW.read_text().split('          export CODEX_HOME=', 1)[1].split('\n', 1)[1]
-    setup = dedent(step.split('          export CLAUDE_BIN=', 1)[0])
+    setup = dedent(step.split('          mkdir -p "$CODEX_HOME"', 1)[0])
     cli = tmp_path / "node_modules/@openai/codex/bin/codex.js"
     cli.parent.mkdir(parents=True)
     (tmp_path / "codex").symlink_to(cli)

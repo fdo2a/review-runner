@@ -1,4 +1,4 @@
-name: Private Codex author and Claude review
+name: Private Codex author and independent Codex review
 run-name: ${{ inputs.delivery_id && inputs.kind == 'us' && format('US daily {0} {1}', inputs.key, inputs.delivery_id) || inputs.delivery_id && !endsWith(inputs.kind, '-weekly') && format('Report {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || inputs.delivery_id && format('Weekly {0} {1} {2}', inputs.kind, inputs.key, inputs.delivery_id) || format('Report replay {0} {1} {2}', inputs.kind, inputs.key, inputs.slot) }}
 
 on:
@@ -91,13 +91,13 @@ jobs:
         env:
           COMMIT: ${{ inputs.commit }}
         run: |
-          npm install -g @openai/codex@0.166.0 @anthropic-ai/claude-code@2.1.329
+          npm install -g @openai/codex@0.166.0
           pip install requests beautifulsoup4 pypdf playwright
           python3 -m playwright install --with-deps chromium
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
           git fetch --no-tags --depth 1 origin "$COMMIT"
-      - name: Write with Codex and review with Claude
+      - name: Write with Codex and review in a fresh Codex session
         working-directory: site
         env:
           KIND: ${{ inputs.kind }}
@@ -108,7 +108,6 @@ jobs:
           RESEARCH: ${{ inputs.research_sha256 }}
           REPLAY_AUTH: ${{ secrets.CODEX_REPLAY_AUTH_JSON_B64 }}
           REPORT_AUTH: ${{ secrets.CODEX_REPORT_AUTH_JSON_B64 }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           umask 077
           if [[ -z "$SLOT" ]]; then
@@ -145,14 +144,12 @@ jobs:
           PYTHON
             chmod 700 "$JA_CODEX_BIN"
           fi
-          export CLAUDE_BIN="$(command -v claude)"
-          test -n "$CLAUDE_CODE_OAUTH_TOKEN"
           mkdir -p "$CODEX_HOME"
           python3 - <<'PY'
           import base64, json, os
           from pathlib import Path
           raw = base64.b64decode(os.environ["REPLAY_AUTH"].strip(), validate=True)
-          if not json.loads(raw).get("tokens"):
+          if not json.loads(raw).get("tokens") or json.loads(raw).get("OPENAI_API_KEY"):
               raise SystemExit("The private replay subscription login is missing")
           Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
           PY

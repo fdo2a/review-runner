@@ -1,0 +1,108 @@
+name: Subscription report retry
+run-name: Astra retry ${{ inputs.kind }} ${{ inputs.key }} probe=${{ inputs.probe }}
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [us, kr, jp_daily, japan, weekly]
+        required: true
+      key:
+        type: string
+      released:
+        type: string
+      probe:
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: report-retry-${{ inputs.kind }}-${{ inputs.key }}
+  cancel-in-progress: false
+jobs:
+  retry:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    concurrency:
+      group: codex-auth
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: inputs.probe
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: main
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: "!inputs.probe"
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.JA_SITE_DEPLOY_KEY }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare isolated CLI
+        run: |
+          npm install -g @openai/codex@0.166.0
+          pip install requests beautifulsoup4 pypdf numpy pandas playwright matplotlib
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+      - name: Prepare publication checks
+        if: "!inputs.probe"
+        run: |
+          python3 -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Recheck session and run isolated Codex
+        working-directory: site
+        env:
+          KIND: ${{ inputs.kind }}
+          KEY: ${{ inputs.key }}
+          PROBE: ${{ inputs.probe }}
+          RELEASED: ${{ inputs.released }}
+          GH_TOKEN: ${{ github.token }}
+          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
+        run: |
+          umask 077
+          export RETRY_PRIVATE_CLONE="$GITHUB_WORKSPACE/runner"
+          git -C "$RETRY_PRIVATE_CLONE" config credential.https://github.com.helper '!gh auth git-credential'
+          git config user.name report-retry
+          git config user.email report-retry@users.noreply.github.com
+          export CODEX_HOME="$RUNNER_TEMP/report-auth"
+          export JA_CODEX_BIN="$(command -v codex)"
+          mkdir "$CODEX_HOME"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          raw = base64.b64decode(os.environ["CODEX_AUTH_JSON_B64"].strip(), validate=True)
+          auth = json.loads(raw)
+          if not auth.get("tokens") or auth.get("OPENAI_API_KEY"):
+              raise SystemExit("Subscription required")
+          Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
+          PY
+          unset CODEX_AUTH_JSON_B64
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
+          PYTHONPATH="$PWD:$PWD/scripts" python3 ../runner/bin/astra_retry.py
+      - name: Persist renewed login under the shared lock
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          auth="$RUNNER_TEMP/report-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
+            jq -e '(.tokens.access_token | type == "string" and length > 0) and (.tokens.refresh_token | type == "string" and length > 0) and (.OPENAI_API_KEY | not)' "$auth" >/dev/null
+            base64 -w0 "$auth" | gh secret set CODEX_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
+          fi

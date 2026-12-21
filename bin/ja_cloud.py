@@ -56,7 +56,6 @@ def check_index(root, base):
 
 def prepare(trial, cached=False):
     from scripts.ja import pipeline, review, runner
-    from scripts.review.runner import is_claude_limit  # noqa: F401
 
     cfg = runner.load_config(SITE)
     if not cfg.enabled or cfg.executor != "cloud":
@@ -68,7 +67,6 @@ def prepare(trial, cached=False):
         published = SITE / "ja/_tm" / p.relative_to(work / "tm")
         if published.is_file() and p.read_bytes() == published.read_bytes():
             p.unlink()
-    token = os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", "")
     now = datetime.now(runner.KST)
     loc = runner.Local(work)
     for name in runner.CHECKS:
@@ -84,13 +82,11 @@ def prepare(trial, cached=False):
         path = SITE / "ja" / sample
         approved = path.read_bytes()
         path.unlink()
-    elif not cached and not token:
-        raise RuntimeError("Claude subscription missing")
 
     def verify(units, scope):
-        return review.review(units, scope, subscription_token=token, meaning_only=True)
+        return review.review(units, scope, meaning_only=True)
 
-    verify.adjudicate = lambda items: review.adjudicate(items, subscription_token=token)
+    verify.adjudicate = lambda items: review.adjudicate(items)
     rep = runner.tick(SITE, SITE, now=now, cfg=cfg, cache_dir=work, push=False,
                       translate=pipeline.real_translate(), review=verify)
     print("model pages", rep.model_pages, "tokens", rep.tokens, "pages", rep.pages,

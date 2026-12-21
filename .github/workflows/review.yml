@@ -12,12 +12,15 @@ on:
       draft_sha:
         description: "drafts commit (40 hex) in this repo — or, for runs submitted before 2026-11-22, review-drafts in fdo2a/fdo2a.github.io"
         required: true
+      retry:
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
   # 구독 로그인 파일 하나를 한 번에 한 실행만 쓴다(갱신본을 서로 덮어쓰지 않게).
-  group: codex-auth
-  cancel-in-progress: false
+  group: ${{ inputs.retry && 'codex-report-auth' || 'codex-auth' }}
+  queue: max
 jobs:
   review:
     runs-on: ubuntu-latest
@@ -84,7 +87,7 @@ jobs:
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
       - name: codex review
         env:
-          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
+          CODEX_AUTH_JSON_B64: ${{ secrets[inputs.retry && 'CODEX_REPORT_AUTH_JSON_B64' || 'CODEX_AUTH_JSON_B64'] }}
           RID: ${{ inputs.request_id }}
           SHA: ${{ inputs.draft_sha }}
         run: |
@@ -101,7 +104,7 @@ jobs:
           if [ -f "$N" ]; then
             ok=false
             for i in 1 2 3; do
-              if gh secret set CODEX_AUTH_JSON_B64 -R "$GITHUB_REPOSITORY" < "$N"; then ok=true; break; fi
+              if gh secret set "${{ inputs.retry && 'CODEX_REPORT_AUTH_JSON_B64' || 'CODEX_AUTH_JSON_B64' }}" -R "$GITHUB_REPOSITORY" < "$N"; then ok=true; break; fi
               sleep 5
             done
             python3 -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['auth_saved']=(sys.argv[2]=='true'); json.dump(d, open(p,'w'), ensure_ascii=False, indent=1)" "$R" "$ok"

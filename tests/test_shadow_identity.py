@@ -3,7 +3,7 @@ import json
 import pytest
 
 from test_run_review import bundle
-import run_claude_review as runner
+import shadow_review as runner
 
 
 def japan_bundle(tmp_path):
