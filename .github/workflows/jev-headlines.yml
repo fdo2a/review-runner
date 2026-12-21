@@ -1,0 +1,39 @@
+name: JEV headline check
+run-name: jev-${{ inputs.nonce }}
+on:
+  workflow_dispatch:
+    inputs:
+      nonce:
+        type: string
+        required: true
+      pairs:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      flags: ${{ steps.ask.outputs.flags }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: bin
+      - id: ask
+        env:
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          PAIRS: ${{ inputs.pairs }}
+          NONCE: ${{ inputs.nonce }}
+        run: python3 bin/jev_headlines.py
+  result:
+    needs: check
+    permissions: {}
+    name: flags-${{ needs.check.outputs.flags }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Headline check complete'
