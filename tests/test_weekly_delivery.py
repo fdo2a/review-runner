@@ -94,7 +94,7 @@ def test_other_regular_delivery(tmp_path, kind, case):
 
 def test_all_deliveries_use_the_same_reviewed_astra_code():
     flow = (Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml").read_text()
-    pin = "82ad00156d5084f5a45b2c5c58a177731b7bee75"
+    pin = "a3854c1ec78a529431374bb22d02fd489edd84f2"
     assert f"          SCRIPT: {pin}\n" in flow
     assert f"          ref: {pin}\n" in flow
     assert '"$KIND" =~ ^(kr|us|jp)-weekly$' in flow
