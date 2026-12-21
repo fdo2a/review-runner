@@ -1,0 +1,35 @@
+{
+ "request_id": "jp-weekly-2026-12-18-324d9b10859b",
+ "section": "jp-weekly",
+ "date": "2026-12-18",
+ "post_path": "japan/posts/2026-W51.html",
+ "data_commit": "d082d0a4dbe6dbdf80e221bef5a5beab354f99e0",
+ "files": {
+  "post.html": "7cfbf5ff5b233545225f37950581c323a57cc4d518f585bfd93f309efa651eb5",
+  "prompt.txt": "c8d3f7c3859aaf3c8234b8dbfdf93f072cbac67b4feff5feda610a76dc1583a2",
+  "ev01": "648976e5eac5046d80f2a80269b56b0163394ab716820ca5ceb893580a1d34d6",
+  "ev02": "b1cb1628b9b3009809094b39cfec47abaa3a8f5edcabc2f44c10062474277ac0",
+  "ev03": "c73eb09189a8107d3c209e536a92f1b943e684fab269e26ceb0d625a09f34604",
+  "ev04": "c464e4f31b802e6f26cbfb773c09ffe7e13ec7ccab609cc627d804e54fcd1af0"
+ },
+ "evidence": [
+  [
+   "ev01",
+   "japan/data/2026-W51.json"
+  ],
+  [
+   "ev02",
+   "japan/data/2026-W51.news.json"
+  ],
+  [
+   "ev03",
+   "japan/data/2026-W50.json"
+  ],
+  [
+   "ev04",
+   "japan/posts/2026-W50.html"
+  ]
+ ],
+ "source_html_sha256": "7cfbf5ff5b233545225f37950581c323a57cc4d518f585bfd93f309efa651eb5",
+ "created_at": "2026-12-21T11:35:23Z"
+}
