@@ -1,0 +1,110 @@
+name: Subscription collection
+run-name: collect-${{ inputs.nonce }}
+on:
+  workflow_dispatch:
+    inputs:
+      nonce:
+        required: true
+        type: string
+      request:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: codex-auth
+  queue: max
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: runner
+          persist-credentials: false
+      - id: pin
+        env:
+          REQUEST: ${{ inputs.request }}
+          NONCE: ${{ inputs.nonce }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          base=$(jq -er .base <<<"$REQUEST")
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$NONCE" =~ ^[0-9a-f]{32}$ ]]
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: 7475f8d083e380a3fdfe0a16a4ce032f96e86590
+          path: code
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            config
+            .claude/skills/ai-writing-review
+      - uses: actions/checkout@v4
+        with:
+          repository: fdo2a/fdo2a.github.io
+          ref: ${{ steps.pin.outputs.base }}
+          path: snapshot
+          persist-credentials: false
+          sparse-checkout: |
+            data/news
+            data/telegram
+            kr/data/news
+            kr/data/telegram
+            japan/data
+            versions/us
+            versions/kr
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          pip install --quiet beautifulsoup4 requests certifi curl_cffi pypdf pandas numpy yfinance
+          npm install -g @openai/codex@0.166.0
+      - name: Collect and summarize in private
+        env:
+          REQUEST: ${{ inputs.request }}
+          NONCE: ${{ inputs.nonce }}
+          BASE: ${{ steps.pin.outputs.base }}
+          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          NEWS_SUMMARY_PROVIDER: codex
+        run: |
+          umask 077
+          export CODEX_HOME="$RUNNER_TEMP/report-auth"
+          export JA_CODEX_BIN="$(command -v codex)"
+          mkdir "$CODEX_HOME"
+          python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          raw = base64.b64decode(os.environ["CODEX_AUTH_JSON_B64"].strip(), validate=True)
+          auth = json.loads(raw)
+          if not auth.get("tokens") or auth.get("OPENAI_API_KEY"):
+              raise SystemExit("Subscription required")
+          Path(os.environ["CODEX_HOME"], "auth.json").write_bytes(raw)
+          PY
+          unset CODEX_AUTH_JSON_B64
+          sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
+          PYTHONPATH="$PWD/code:$PWD/code/scripts" timeout -k 10s 1450s python3 runner/bin/subscription_collect.py
+      - name: Persist renewed login under the shared lock
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          auth="$RUNNER_TEMP/report-auth/auth.json"
+          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
+            jq -e '(.tokens.access_token | type == "string" and length > 0) and (.tokens.refresh_token | type == "string" and length > 0) and (.OPENAI_API_KEY | not)' "$auth" >/dev/null
+            base64 -w0 "$auth" | gh secret set CODEX_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collect-${{ inputs.nonce }}
+          path: delivery/reply.json
+          if-no-files-found: error
+          retention-days: 1
