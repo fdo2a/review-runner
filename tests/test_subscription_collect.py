@@ -38,3 +38,11 @@ def test_shadow_eval_uses_staged_data_outside_code_tree(tmp_path, monkeypatch):
     c.stage(source, {"task":"shadow-eval","day":""})
     assert name.read_text()=="{}"
     assert not (work/"scripts").exists()
+
+
+def test_news_selection_enabled_inside_private_collection_only():
+    workflow = (ROOT / '.github/workflows/subscription-collect.yml').read_text()
+    step = workflow.split('- name: Collect and summarize in private')[1].split('      - ')[0]
+    assert 'REPORT_ASTRA_SELECTION: "1"' in step
+    assert 'TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}' in step
+    assert 'NEWS_SUMMARY_PROVIDER: codex' in step
