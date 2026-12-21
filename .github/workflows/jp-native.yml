@@ -27,7 +27,7 @@ jobs:
   native:
     concurrency:
       group: codex-report-auth
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 42
     outputs:

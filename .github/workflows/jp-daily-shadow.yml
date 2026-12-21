@@ -91,7 +91,7 @@ jobs:
     if: needs.inputs.outputs.data_commit != ''
     concurrency:
       group: codex-report-auth
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
