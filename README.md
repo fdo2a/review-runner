@@ -29,7 +29,7 @@
 
 ## 일본 일간 역할 교체 비공개 시험
 
-Japan daily private trial 워크플로에 거래일과 보고서 코드·고정 수집 자료의 전체 커밋 SHA를 지정한다. Codex 작성과 기존 검사 실행, Claude 독립 검토는 별도 작업으로 돈다. 초안과 검토 결과는 이 저장소의 실행 결과에서 7일간 읽을 수 있다. 이 작업으로 운영 발행 기록이나 예약을 바꾸지 않는다.
+공개 사이트의 Prepare Japan daily trial에서 거래일과 보고서 코드의 전체 커밋 SHA를 지정한다. 수집 자료에 current를 입력하면 한국 보고서와 일본 자료를 기다린다. 과거 자료는 전체 커밋 SHA로 지정한다. Japan daily private trial은 기존 시험에서 사용한 두 코드 버전과 공개 사이트 main 이력에 있는 자료만 받아 작성과 독립 검토를 별도로 실행한다. 초안과 검토 결과는 이 저장소의 실행 결과에서 7일간 읽을 수 있다. 이 작업으로 운영 발행 기록이나 예약을 바꾸지 않는다.
 
 - 작성자 인증은 CODEX_REPORT_AUTH_JSON_B64, 갱신 저장은 기존 CODEX_AUTH_WRITER_PAT가 맡는다.
 - 검토자는 Claude Code 구독으로 발급한 CLAUDE_CODE_OAUTH_TOKEN을 쓴다. 등록은 터미널에서 gh secret set을 실행해 입력한다.

@@ -3,12 +3,14 @@ from pathlib import Path
 WORKFLOW = Path(__file__).resolve().parents[1] / '.github/workflows/jp-daily-shadow.yml'
 
 
-def test_timed_trial_waits_for_kr_and_pins_one_complete_snapshot():
+def test_only_pinned_main_inputs_reach_the_author():
     text = WORKFLOW.read_text()
-    resolve, others = text.split('\n  author:', 1)
-    assert 'wait_for_kr.sh' in resolve
-    assert 'routine_due.py jp-session' in resolve
-    assert '.complete == true and .schema == 2 and .jgb_recollect == false' in resolve
-    assert 'CODEX_REPORT_AUTH_JSON_B64' not in resolve
-    assert 'CLAUDE_CODE_OAUTH_TOKEN' not in resolve
-    assert others.count('needs.inputs.outputs.data_commit') >= 2
+    assert 'wait_for_kr.sh' not in text and 'needs.inputs' not in text
+    assert 'inputs.data_commit' in text and '== current' not in text
+    before = text.split('CODEX_REPORT_AUTH_JSON_B64')[0]
+    assert 'f59512246ea4f0e418592918ef8c7a9b09b1b083' in before
+    assert 'e849e33fe3af402dbf481f17e4f7b71749071417' in before
+    assert 'case "$SOURCE_SHA" in' in before
+    assert 'compare/$DATA_SHA...main' in before
+    assert '.complete == true and .schema == 2 and .jgb_recollect == false' in before
+    assert "github.ref == 'refs/heads/main'" in before

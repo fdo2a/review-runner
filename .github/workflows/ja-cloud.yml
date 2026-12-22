@@ -12,8 +12,8 @@ on:
         default: false
         description: Publish already reviewed translations without model calls
   schedule:
-    # KST 00:17, 04:17, 08:17, 12:17, 16:17, 20:17
-    - cron: '17 3,7,11,15,19,23 * * *'
+    # Backstop at 04:17 and 16:17 KST. The site checks the other four slots.
+    - cron: '17 7,19 * * *'
 
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: 82ad00156d5084f5a45b2c5c58a177731b7bee75
+          ref: 88376971b1b0c62ffba691b2efd44a10b482b4b1
           path: code
           persist-credentials: false
           sparse-checkout: |
