@@ -1,0 +1,14 @@
+{
+ "reviewer": "codex",
+ "model": "gpt-6.3-astra",
+ "request_id": "us-news-2026-12-22-9442bd10d30f",
+ "draft_sha": "5968628dc8c0f4cc16e6cd36c6f5573c6473e666",
+ "started_at": "2026-12-22T23:23:15Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "b3144b3f6d823d19b6e0c18edf8a0ab849272ba95ea988e46f95acbbcef7786d",
+ "codex_exit": 0,
+ "review": "- **메모리/DRAM → 투자 관점** 「마이크론은 원재료비와 증산 초기 비용 등이 판매가격 상승 효과를 대부분 상쇄했다고 설명했다.」 / 비용이 가격 상승 효과를 대부분 상쇄했다는 원인 설명을 마이크론의 공식 발언으로 단정했으나 근거가 확인되지 않는다. / `research_notes.md` ③에는 DRAM 가격의 전분기 대비 10% 상승과 2027년 HBM 완판이 기록돼 있다. `data/news/2026-12-17.json`의 `108572798`에도 해당 비용 상쇄 발언은 없다. 제공된 자료로는 회사 발언으로 확정할 수 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-22T23:24:47Z"
+}
