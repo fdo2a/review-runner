@@ -1,0 +1,90 @@
+{
+ "request_id": "us-weekly-2026-12-18-61549a3a2ae0",
+ "section": "us-weekly",
+ "date": "2026-12-18",
+ "post_path": "weekly/2026-W51.html",
+ "data_commit": "a98e3a4229ab5836f9c81ed785d734dabae31b59",
+ "files": {
+  "post.html": "318419441d3ab6b6e84b829d5a48613af6f79a9639c478247022071759b68cd3",
+  "prompt.txt": "c287f8bbbec58ac85cf5c5495a715858235af86c55fa569942ab76e4ff005407",
+  "ev01": "c8ffeccb9197b735a1fb75fc97646762d1b4957e8f2bc085a0512c4e361264a2",
+  "ev02": "754b4c66228fbbc6d3e96c9a76e9969e45843dc4cf5ad28657b7ff59ff479b51",
+  "ev03": "d4e277947a6b77c72461e1a5ea62e02e7911b51e749ae6a8082fa9c2dab5b143",
+  "ev04": "5d83f86a189f9800e11fed98de932b53695fa59b2e88b7bed0dbe25dca37ec47",
+  "ev05": "b9ba6826ace633c9c7341eea9a6bbadfbf0778db704c369d64a8e8cd2db2fa0e",
+  "ev06": "b8f02b78f6e16f7f60fae663683c0dd5ced063eefdedf7017e69b9e20d9c82e7",
+  "ev07": "a6c6898892de71e060a34922d5413a09e43e4a9a3e491dc5b0385114277cfe56",
+  "ev08": "6b32a56ce205d3e12d988779fcbe4e257306d7a9747f1bddfd02586212fc8c5e",
+  "ev09": "43e42bd1a04f3c8634b23822f3f2cd9de27f737d56952cf43be35af2b1888f58",
+  "ev10": "50c2ca875552ddb05a64dfe9ae6bb5a6140b474e95de1dc797ff73950aba8b54",
+  "ev11": "3f9acaf013b5d2da706bb9c2d338df13cb3687f44018c703701a8f6dea35b669",
+  "ev12": "c5c29e7620b9a6c8f53350b6836866301f3adceae18f8ce1a7bc4e940b99812e",
+  "ev13": "65c6d5949a07cd853730f7d656d2d647ce9e4beb24eb218e5aa99c2b9bae48b2",
+  "ev14": "2bbce5f01e802f99df09900a750315d89c0aacb7ce744d3bba63eb664ce4f6d1",
+  "ev15": "d999c40accd56c5de51de20cf034ea42a5eccb8f449724c4feb001d74c2d2376"
+ },
+ "evidence": [
+  [
+   "ev01",
+   "recap_us.json"
+  ],
+  [
+   "ev02",
+   "data/weekly_ext/2026-W51.insight.json"
+  ],
+  [
+   "ev03",
+   "data/period_scorecard.json"
+  ],
+  [
+   "ev04",
+   "data/history/period_scorecard.jsonl"
+  ],
+  [
+   "ev05",
+   "data/weekly/2026-W51.json"
+  ],
+  [
+   "ev06",
+   "data/history/market.jsonl"
+  ],
+  [
+   "ev07",
+   "data/history/macro.jsonl"
+  ],
+  [
+   "ev08",
+   "data/history/releases.jsonl"
+  ],
+  [
+   "ev09",
+   "data/history/close_check.jsonl"
+  ],
+  [
+   "ev10",
+   "data/weekly/2026-W50.json"
+  ],
+  [
+   "ev11",
+   "posts/2026-12-14.html"
+  ],
+  [
+   "ev12",
+   "posts/2026-12-15.html"
+  ],
+  [
+   "ev13",
+   "posts/2026-12-16.html"
+  ],
+  [
+   "ev14",
+   "posts/2026-12-17.html"
+  ],
+  [
+   "ev15",
+   "posts/2026-12-18.html"
+  ]
+ ],
+ "source_html_sha256": "318419441d3ab6b6e84b829d5a48613af6f79a9639c478247022071759b68cd3",
+ "created_at": "2026-12-22T11:12:47Z"
+}
