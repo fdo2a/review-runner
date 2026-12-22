@@ -1,0 +1,14 @@
+{
+ "accuracy": [],
+ "unplaced": [],
+ "excluded": [],
+ "dropped": [],
+ "candidates": 0,
+ "style_findings": [],
+ "clarity": [],
+ "clarity_meta": {
+  "marker": true,
+  "lines_skipped": 0,
+  "over_cap": 0
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "section": "us-news",
+ "date": "2026-12-22",
+ "state": "reviewed",
+ "notes": true,
+ "request_id": "us-news-2026-12-22-9442bd10d30f",
+ "source_html_sha256": "85f422544e809f2e17173b837d7f688ada3b6a218d536ea5e1bf5df642cd0b37",
+ "draft_sha": "5968628dc8c0f4cc16e6cd36c6f5573c6473e666",
+ "reviewer": "codex",
+ "deadline": 1797983275.1702492,
+ "auth_saved": null,
+ "review_model": "gpt-6.3-astra"
+}
