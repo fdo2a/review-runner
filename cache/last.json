@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T02:59:37+09:00",
+ "at": "2026-12-23T08:12:10+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
@@ -9,11 +9,12 @@
  "errors": [],
  "model_pages": 0,
  "pages": {
-  "news/2026-12-18.html": "reassembled",
-  "posts/2026-12-18.html": "reassembled"
+  "posts/2026-12-22.html": "deferred"
  },
  "publish": "",
- "reasons": {},
+ "reasons": {
+  "posts/2026-12-22.html": "대기"
+ },
  "signals": [],
  "skipped": "",
  "tokens": {
