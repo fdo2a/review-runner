@@ -46,7 +46,7 @@ jobs:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: 72ddb72fbbbc6af668a57b41c7fa01f8f82d8cb4
+          SCRIPT: e34cfd1ac9847f4cd812565a4baacc9a1cc3a6f8
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && -z "$SLOT" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: 72ddb72fbbbc6af668a57b41c7fa01f8f82d8cb4
+          ref: e34cfd1ac9847f4cd812565a4baacc9a1cc3a6f8
           fetch-depth: 1
           path: site
           persist-credentials: false
