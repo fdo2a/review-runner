@@ -1,6 +1,10 @@
 name: Subscription report retry
-run-name: Astra retry ${{ inputs.kind }} ${{ inputs.key }} probe=${{ inputs.probe }}
+run-name: ${{ github.event_name == 'workflow_run' && format('Astra resume {0}', github.event.workflow_run.id) || format('Astra retry {0} {1} probe={2}', inputs.kind, inputs.key, inputs.probe) }}
 on:
+  workflow_run:
+    workflows: ['Private Codex author and independent Codex review', 'Japan daily approved editions', 'prepub-review']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       kind:
@@ -18,11 +22,17 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: report-retry-${{ inputs.kind }}-${{ inputs.key }}
+  group: report-retry-${{ inputs.kind }}-${{ github.event.workflow_run.id || inputs.key }}
   cancel-in-progress: false
 jobs:
   retry:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.actor.login == 'github-actions[bot]' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.run_attempt == 1))
     concurrency:
       group: codex-auth
       queue: max
@@ -51,20 +61,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Check lease and callback before installing tools
+        id: preflight
+        working-directory: site
+        env:
+          PREFLIGHT: '1'
+          KIND: ${{ inputs.kind }}
+          KEY: ${{ inputs.key }}
+          PROBE: ${{ inputs.probe }}
+          RELEASED: ${{ inputs.released }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          PYTHONPATH="$PWD:$PWD/scripts" python3 ../runner/bin/astra_retry.py
       - uses: actions/setup-node@v4
+        if: steps.preflight.outputs.ready == 'true'
         with:
           node-version: '22'
       - name: Prepare isolated CLI
+        if: steps.preflight.outputs.ready == 'true'
         run: |
           npm install -g @openai/codex@0.166.0
           pip install requests beautifulsoup4 pypdf numpy pandas playwright matplotlib
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
       - name: Prepare publication checks
-        if: "!inputs.probe"
+        if: steps.preflight.outputs.ready == 'true' && !inputs.probe
         run: |
           python3 -m playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk
       - name: Recheck session and run isolated Codex
+        id: worker
+        if: steps.preflight.outputs.ready == 'true'
         working-directory: site
         env:
           KIND: ${{ inputs.kind }}
@@ -94,6 +121,13 @@ jobs:
           unset CODEX_AUTH_JSON_B64
           sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/report-auth.sha256"
           PYTHONPATH="$PWD:$PWD/scripts" python3 ../runner/bin/astra_retry.py
+      - uses: actions/upload-artifact@v4
+        if: steps.worker.outputs.handoff != ''
+        with:
+          name: ${{ steps.worker.outputs.handoff }}
+          path: ${{ runner.temp }}/retry.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Persist renewed login under the shared lock
         if: always()
         continue-on-error: true

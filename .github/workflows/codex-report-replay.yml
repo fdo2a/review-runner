@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ inputs.slot != '' && 'codex-private-replay-auth' || 'codex-report-auth' }}
@@ -45,7 +46,7 @@ jobs:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: 88376971b1b0c62ffba691b2efd44a10b482b4b1
+          SCRIPT: 72ddb72fbbbc6af668a57b41c7fa01f8f82d8cb4
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && -z "$SLOT" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
@@ -65,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: 88376971b1b0c62ffba691b2efd44a10b482b4b1
+          ref: 72ddb72fbbbc6af668a57b41c7fa01f8f82d8cb4
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -97,6 +98,24 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
           git fetch --no-tags --depth 1 origin "$COMMIT"
+      - name: Fetch a previous failed draft for the author
+        if: inputs.delivery_id != ''
+        continue-on-error: true
+        working-directory: site
+        env:
+          KIND: ${{ inputs.kind }}
+          KEY: ${{ inputs.key }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.ci.report_recovery import previous_failure
+          data = previous_failure(os.environ['KIND'], os.environ['KEY'], int(os.environ['GITHUB_RUN_ID']))
+          if data:
+              Path(os.environ['RUNNER_TEMP'], 'prior.zip').write_bytes(data)
+          PY
       - name: Write with Codex and review in a fresh Codex session
         working-directory: site
         env:
@@ -155,6 +174,9 @@ jobs:
           PY
           unset REPLAY_AUTH
           sha256sum "$CODEX_HOME/auth.json" > "$RUNNER_TEMP/replay-auth.sha256"
+          if [[ -s "$RUNNER_TEMP/prior.zip" ]]; then
+            export REPORT_PRIOR_FAILURE="$RUNNER_TEMP/prior.zip"
+          fi
           flags=()
           if [[ -n "$DELIVERY" ]]; then
             if [[ "$KIND" == us || "$KIND" == kr ]]; then

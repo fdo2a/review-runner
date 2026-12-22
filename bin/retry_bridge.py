@@ -9,6 +9,7 @@ import re
 import stat
 import subprocess
 import tempfile
+import time
 
 REPO = "fdo2a/review-runner"
 SOURCES = {
@@ -29,9 +30,15 @@ def read_file(path, limit):
         return data
 
 
+class Suspend(BaseException):
+    """Stop the sandbox before saving a private handoff."""
+
+
 class Bridge:
     def __init__(self, folder, kind, key, base):
         self.folder, self.kind, self.key, self.base = folder, kind, key, base
+        self.pending, self.saved = None, {}
+        self.detached = False
         self.day = date.fromisocalendar(int(key[:4]),int(key[-2:]),5).isoformat() if '-W' in key else key
         self.sections = SOURCES[kind]
         self.uploads, self.sent, self.approved = {}, set(), {}
@@ -57,6 +64,7 @@ class Bridge:
                     if not (m and m[1] in self.sections and m[2]==self.day):
                         if not (self.kind=='jp_daily' and re.fullmatch(r'jp-native/[a-zA-Z0-9_-]+/request\.json',path)):
                             raise ValueError("Wrong draft")
+                        self.native_digest=sha256(data).hexdigest()
                         obj=json.loads(data)
                         if obj['script_commit']!=self.base or obj['input_commit']!=self.base:
                             raise ValueError("Wrong Japan source")
@@ -77,6 +85,7 @@ class Bridge:
         inputs=body['inputs']
         if path=='actions/workflows/jp-native.yml/dispatches':
             if (self.kind!='jp_daily' or set(inputs)!={'site_sha','data_sha','request_sha','run_id'}
+                    or not re.fullmatch(r'jpd-'+self.day+r'-[0-9]+-[0-9]+',inputs['run_id'])
                     or inputs['site_sha']!=self.base or inputs['data_sha']!=self.base
                     or f"jp-native/{inputs['run_id']}/request.json" not in self.uploads[inputs['request_sha']]):
                 raise ValueError("Wrong native worker")
@@ -106,6 +115,12 @@ class Bridge:
             return 0,'',''
         if tag in self.sent or len(self.sent)>=12:
             raise ValueError("Duplicate or excessive dispatch")
+        if self.detached:
+            if self.pending:
+                raise ValueError("One handoff per session")
+            self.pending = (path.split('/')[2], tag, None)
+            self.dispatched[tag] = body
+            return 0,'',''
         res,err=submit._api('POST',path,subprocess.run,body=body)
         if res is None:
             return 1,'','HTTP 503' if re.search('50[0234]',err) else 'Dispatch failed'
@@ -113,7 +128,78 @@ class Bridge:
         self.dispatched[tag]=body
         return 0,'',''
 
+    def dispatch_pending(self):
+        from scripts.prepub import submit
+        workflow, tag, _ = self.pending
+        body = self.dispatched[tag]
+        inputs = body['inputs']
+        files = self.saved[tag]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.restore_files(Path(tmp))
+        def raw(name):
+            return b64decode(files[name],validate=True)
+        if workflow == 'review.yml':
+            row = json.loads(raw('status.json'))
+            expected = dict(request_id=tag, draft_sha=inputs['draft_sha'], state='submitted',
+                            source_html_sha256=self.drafts[inputs['draft_sha']][tag])
+            if sha256(raw('original.html')).hexdigest() != expected['source_html_sha256']:
+                raise ValueError("Changed original")
+            limit = 25*60
+        elif workflow == 'jp-native.yml':
+            if sha256(raw('native-request.json')).hexdigest() != self.native_digest:
+                raise ValueError("Changed native request")
+            row = json.loads(raw('native-dispatch.json'))
+            expected = {}
+            limit = 91*60
+        else:
+            row = json.loads(raw('request.json'))
+            expected = dict(delivery=tag, key=self.key, pin=inputs['commit'], kind=inputs['kind'])
+            if inputs['kind'] in ('us','kr'):
+                expected['research'] = inputs['research_sha256']
+                if sha256(raw('input.json')).hexdigest() != expected['research']:
+                    raise ValueError("Changed research")
+            limit = 3600
+        now = time.time()
+        if not now < row['deadline'] <= now+limit or any(row.get(k)!=v for k,v in expected.items()):
+            raise ValueError("Invalid handoff metadata")
+        res,_ = submit._api('POST',f'actions/workflows/{workflow}/dispatches',subprocess.run,body=body)
+        if res is None:
+            raise RuntimeError("Could not dispatch private handoff")
+        run = res.get('workflow_run_id')
+        if run is not None and (type(run) is not int or not 0 < run < 2**64):
+            raise ValueError("Invalid run receipt")
+        self.pending = (workflow, tag, run)
+        self.sent.add(tag)
+
+    def restore_files(self, area):
+        # Only data files in new, empty directories. No model-supplied git or executable state.
+        area = area.resolve()
+        for tag, files in self.saved.items():
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,120}', tag):
+                raise ValueError("Invalid handoff name")
+            dest = area/'resume'/tag
+            if self.kind == 'jp_daily':
+                if not re.fullmatch(r'jpd-'+self.day+r'-[0-9]+-[0-9]+',tag):
+                    raise ValueError("Invalid Japan directory")
+                dest = area/'site'/'_workspace'/'jpd'/tag
+            if dest.resolve() != dest or dest.exists():
+                raise ValueError("Unexpected handoff destination")
+            for name, value in files.items():
+                parts = Path(name).parts
+                if not parts or Path(name).is_absolute() or '..' in parts or '.git' in parts:
+                    raise ValueError("Invalid handoff path")
+                path = dest/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open('xb') as stream:
+                    stream.write(b64decode(value, validate=True))
+                path.chmod(0o600)
+
     def handle(self, req):
+        if 'suspend' in req:
+            if not self.pending or not isinstance(req['suspend'],dict) or not 0 < len(req['suspend']) <= 1500:
+                raise ValueError("No accepted handoff")
+            self.saved[self.pending[1]] = req['suspend']
+            raise Suspend
         if 'files' in req:
             return self.upload(req['branch'],req['files'])
         if 'artifact' in req:

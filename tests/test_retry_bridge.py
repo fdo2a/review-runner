@@ -2,6 +2,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 import json
+from base64 import b64encode
+import time
 import sys
 import pytest
 
@@ -57,3 +59,83 @@ def test_unrelated_run_and_links_are_not_read(bridge,tmp_path):
     link.symlink_to(__file__)
     with pytest.raises(OSError):
         mod.read_file(link,4096)
+
+
+def test_resume_only_after_matching_accepted_request(bridge):
+    b,api=bridge
+    with pytest.raises(ValueError):
+        b.handle(dict(suspend={}))
+    args=dict(ref='main',inputs=dict(request_id=RID,draft_sha=OID))
+    api.side_effect=[({'workflow_run_id':41},'')]
+    b.detached=True
+    b.drafts[OID][RID]=mod.sha256(b'original').hexdigest()
+    b.post('actions/workflows/review.yml/dispatches',args)
+    assert not api.called
+    row=dict(request_id=RID,draft_sha=OID,state='submitted',deadline=time.time()+200,
+             source_html_sha256=b.drafts[OID][RID])
+    files={'status.json':b64encode(json.dumps(row).encode()).decode(),
+           'original.html':b64encode(b'original').decode()}
+    with pytest.raises(mod.Suspend):
+        b.handle(dict(suspend=files))
+    b.dispatch_pending()
+    assert b.pending == ('review.yml',RID,41)
+    assert b.saved[RID]==files and api.call_count==1
+
+
+def test_checkpoint_cannot_replace_checkout(bridge,tmp_path):
+    b,_=bridge
+    b.saved={RID:{'../../site/.git/config':'e30='}}
+    with pytest.raises(ValueError):
+        b.restore_files(tmp_path)
+    b.saved={RID:{'status.json':'e30='}}
+    b.restore_files(tmp_path)
+    assert (tmp_path/'resume'/RID/'status.json').read_bytes()==b'{}'
+
+
+@pytest.mark.parametrize('issue',['key','pin','delivery','deadline','invalid',None])
+def test_validate_before_spending_on_author(bridge,issue):
+    b,api=bridge
+    api.side_effect=[({'workflow_run_id':43},'')]
+    b.detached=True
+    tag='f'*32
+    args=dict(ref='main',inputs=dict(kind='kr',key=b.key,commit=b.base,delivery_id=tag,
+                                     research_sha256=mod.sha256(b'{}').hexdigest()))
+    b.post('actions/workflows/codex-report-replay.yml/dispatches',args)
+    req=dict(delivery=tag,key=b.key,kind='kr',pin=b.base,deadline=time.time()+100,research=args['inputs']['research_sha256'])
+    if issue:
+        req[issue]=time.time()+8000 if issue=='deadline' else 'wrong'
+    files={'request.json':b64encode(json.dumps(req).encode()).decode(),'input.json':'e30='}
+    if issue=='invalid':
+        files['../escape']='e30='
+    with pytest.raises(mod.Suspend):
+        b.handle(dict(suspend=files))
+    assert not api.called
+    if issue:
+        with pytest.raises(ValueError):
+            b.dispatch_pending()
+        assert not api.called
+    else:
+        b.dispatch_pending()
+        assert api.call_count==1 and b.pending[-1]==43
+
+
+def test_native_pause_requires_original_request(bridge):
+    b,api=bridge
+    b.kind='jp_daily'
+    b.detached=True
+    tag='jpd-'+b.day+'-123-4'
+    b.uploads[OID]={f'jp-native/{tag}/request.json'}
+    args=dict(ref='main',inputs=dict(run_id=tag,request_sha=OID,site_sha=b.base,data_sha=b.base))
+    b.post('actions/workflows/jp-native.yml/dispatches',args)
+    files={'native-request.json':'e30=', 'native-dispatch.json':b64encode(json.dumps(
+        dict(deadline=time.time()+91*60)).encode()).decode()}
+    with pytest.raises(mod.Suspend):
+        b.handle(dict(suspend=files))
+    b.native_digest='d'*64
+    with pytest.raises(ValueError):
+        b.dispatch_pending()
+    assert not api.called
+    b.native_digest=mod.sha256(b'{}').hexdigest()
+    api.side_effect=[({},'')]
+    b.dispatch_pending()
+    assert b.pending==('jp-native.yml',tag,None) and api.call_count==1
