@@ -1,4 +1,4 @@
-# review-runner (private)
+# review-runner
 
 발행 전 codex 검토. 공개 레포 `fdo2a/fdo2a.github.io` 의 클라우드 루틴이 초안 묶음을 `review-drafts` 브랜치에
 올리고 `prepub-review` 워크플로를 REST 로 띄운다. 결과는 `results/<request_id>.json`.
@@ -9,7 +9,7 @@
 
 - 비밀값: `CODEX_AUTH_JSON_B64`(클라우드 전용 ChatGPT 기기 인증 로그인, 실행마다 갱신본으로 덮어씀),
   `CODEX_AUTH_WRITER_PAT`(이 레포 Secrets 쓰기만, fine-grained).
-- 이 레포가 공개되면 안 된다(OpenAI: 「Do not use this workflow for public or open-source repositories」).
+- [OpenAI 구독 인증 지침](https://developers.openai.com/codex/noninteractive/)은 이 방식을 공개 저장소에서 사용하지 말라고 안내한다. 임시 공개 기간에는 과거 기록, 초안, 실행 로그와 산출물을 누구나 열람할 수 있다. 인증값은 GitHub Secrets에만 저장하고 로그나 산출물에 남기지 않는다.
 - 재로그인: 맥에서 `D=$(mktemp -d); CODEX_HOME=$D codex login --device-auth` →
   `base64 -i $D/auth.json | gh secret set CODEX_AUTH_JSON_B64 -R fdo2a/review-runner; rm -rf $D`.
 - 설계·이력: 공개 레포 `../plan.md` 「2026-11-07 — 발행 전 codex 검토」(로컬), spec 은 공개 레포 docs.
@@ -29,7 +29,7 @@
 
 ## 일본 일간 역할 교체 비공개 시험
 
-Japan daily private trial 워크플로에 거래일과 보고서 코드·고정 수집 자료의 전체 커밋 SHA를 지정한다. Codex 작성과 기존 검사 실행, Claude 독립 검토는 별도 작업으로 돈다. 초안과 검토 결과는 이 비공개 레포의 실행 결과에서 7일간 읽을 수 있다. 이 작업으로 운영 발행 기록이나 예약을 바꾸지 않는다.
+Japan daily private trial 워크플로에 거래일과 보고서 코드·고정 수집 자료의 전체 커밋 SHA를 지정한다. Codex 작성과 기존 검사 실행, Claude 독립 검토는 별도 작업으로 돈다. 초안과 검토 결과는 이 저장소의 실행 결과에서 7일간 읽을 수 있다. 이 작업으로 운영 발행 기록이나 예약을 바꾸지 않는다.
 
 - 작성자 인증은 CODEX_REPORT_AUTH_JSON_B64, 갱신 저장은 기존 CODEX_AUTH_WRITER_PAT가 맡는다.
 - 검토자는 Claude Code 구독으로 발급한 CLAUDE_CODE_OAUTH_TOKEN을 쓴다. 등록은 터미널에서 gh secret set을 실행해 입력한다.

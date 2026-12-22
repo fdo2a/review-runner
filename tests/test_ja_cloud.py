@@ -134,3 +134,12 @@ Path("delivery/changes.patch").write_text("" if {case!r} == "empty" else "new")
     assert (cloud.STATE/"budget.json").read_text() == "{}"
     assert (cloud.OUT/"changes.patch").read_text() == {"advanced":"new","empty":""}.get(case, "old")
     assert (cloud.OUT/"base").read_text() == (git("rev-parse","HEAD") if case in ("empty","advanced") else base)
+
+
+def test_translation_only_runs_on_the_original_repository_main():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
+    guard = workflow.split("  quota:\n    if: ")[1].splitlines()[0]
+    assert "github.ref == 'refs/heads/main'" in guard
+    assert "github.repository == 'fdo2a/review-runner'" in guard
+    assert "github.event.repository.private" not in guard
+    assert "(inputs.trial || vars.JA_LIVE == 'true')" in guard

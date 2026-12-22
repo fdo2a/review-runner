@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   quota:
-    if: github.ref == 'refs/heads/main' && github.event.repository.private && (inputs.trial || vars.JA_LIVE == 'true')
+    if: github.ref == 'refs/heads/main' && github.repository == 'fdo2a/review-runner' && (inputs.trial || vars.JA_LIVE == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
