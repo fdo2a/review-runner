@@ -80,3 +80,18 @@ def test_load_private_checkpoint_from_original_parent(tmp_path,monkeypatch):
     parent['path']='.github/workflows/unrelated.yml'
     with pytest.raises(ValueError):
         flow.load(row)
+
+
+def test_explicit_callback_loads_id_from_github_only(monkeypatch):
+    monkeypatch.setenv('GITHUB_EVENT_NAME', 'workflow_dispatch')
+    monkeypatch.setenv('COMPLETED_RUN', '42')
+    def api(path):
+        assert path == 'runs/42'
+        return json.dumps(event())
+    monkeypatch.setattr(flow,'api',api)
+    assert flow.callback(False) == event()
+    with pytest.raises(ValueError):
+        flow.callback(True)
+    monkeypatch.setenv('COMPLETED_RUN', '../42')
+    with pytest.raises(ValueError):
+        flow.callback(False)

@@ -266,8 +266,8 @@ Latest completed request: """ + list(bridge.saved)[-1]
 
 def main(kind,key,ticket,probe):
     state=None
-    if os.getenv('GITHUB_EVENT_NAME')=='workflow_run':
-        row=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())['workflow_run']
+    row=retry_resume.callback(probe)
+    if row is not None:
         state=json.loads(Path(os.environ['RUNNER_TEMP'],'incoming.json').read_bytes())
         retry_resume.check_event(row,state)
         name=state['name']
@@ -339,8 +339,8 @@ def main(kind,key,ticket,probe):
 
 
 def preflight(kind,key,ticket,probe):
-    if os.getenv('GITHUB_EVENT_NAME')=='workflow_run':
-        row=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())['workflow_run']
+    row=retry_resume.callback(probe)
+    if row is not None:
         state=retry_resume.load(row)
         if not state:
             print('No active handoff')
@@ -349,6 +349,8 @@ def preflight(kind,key,ticket,probe):
         if row['conclusion']!='success' or state['base']!=git('rev-parse','HEAD').decode().strip():
             main(kind,key,ticket,probe)
             return
+    elif kind not in SOURCES:
+        raise ValueError("Unknown report")
     elif not probe and not target(kind,key,ticket):
         print('No current retry due')
         return

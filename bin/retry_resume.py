@@ -48,6 +48,21 @@ def api(path):
     return subprocess.check_output(['gh','api','repos/'+REPO+'/actions/'+path],timeout=40)
 
 
+def callback(probe):
+    if os.getenv('GITHUB_EVENT_NAME') == 'workflow_run':
+        return json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())['workflow_run']
+    run = os.getenv('COMPLETED_RUN')
+    if not run:
+        return None
+    if (probe or os.getenv('GITHUB_EVENT_NAME') != 'workflow_dispatch'
+            or not run.isascii() or not run.isdigit() or run.startswith('0') or len(run) > 20):
+        raise ValueError('Invalid callback')
+    row = json.loads(api('runs/' + run))
+    if row['id'] != int(run):
+        raise ValueError('Unexpected callback ID')
+    return row
+
+
 def load(row):
     label = artifact(row['display_title'].split()[-1])
     items = json.loads(api('artifacts?name='+label))['artifacts']

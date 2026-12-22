@@ -1,5 +1,5 @@
 name: Subscription report retry
-run-name: ${{ github.event_name == 'workflow_run' && format('Astra resume {0}', github.event.workflow_run.id) || format('Astra retry {0} {1} probe={2}', inputs.kind, inputs.key, inputs.probe) }}
+run-name: ${{ (github.event_name == 'workflow_run' || inputs.completed_run != '') && format('Astra resume {0}', github.event.workflow_run.id || inputs.completed_run) || format('Astra retry {0} {1} probe={2}', inputs.kind, inputs.key, inputs.probe) }}
 on:
   workflow_run:
     workflows: ['Private Codex author and independent Codex review', 'Japan daily approved editions', 'prepub-review']
@@ -9,8 +9,10 @@ on:
     inputs:
       kind:
         type: choice
-        options: [us, kr, jp_daily, japan, weekly]
+        options: [us, kr, jp_daily, japan, weekly, resume]
         required: true
+      completed_run:
+        type: string
       key:
         type: string
       released:
@@ -22,7 +24,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: report-retry-${{ inputs.kind }}-${{ github.event.workflow_run.id || inputs.key }}
+  group: report-retry-${{ inputs.completed_run && 'callback' || github.event.workflow_run.id && 'callback' || inputs.kind }}-${{ github.event.workflow_run.id || inputs.completed_run || inputs.key }}
   cancel-in-progress: false
 jobs:
   retry:
@@ -38,6 +40,8 @@ jobs:
       queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 105
+    env:
+      COMPLETED_RUN: ${{ inputs.completed_run }}
     steps:
       - uses: actions/checkout@v4
         with:
