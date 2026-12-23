@@ -6,13 +6,6 @@
   "n": 0,
   "reason": "대기"
  },
- "japan/daily/2026-12-04.html": {
-  "code": "deferred",
-  "day": "2026-12-23",
-  "fp": "36988ef6a112da6b",
-  "n": 0,
-  "reason": "대기"
- },
  "news/2026-11-30.html": {
   "code": "deferred",
   "day": "2026-12-23",
@@ -21,11 +14,11 @@
   "reason": "대기"
  },
  "news/2026-12-04.html": {
-  "code": "deferred",
-  "day": "2026-12-23",
+  "code": "fixed",
+  "day": "2026-12-24",
   "fp": "23ec2f372387d915",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "고정 번역 지적 1단위(#11)"
  },
  "news/2026-12-21.html": {
   "code": "fixed",
