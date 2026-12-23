@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T00:34:42+09:00",
+ "at": "2026-12-24T00:38:34+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
@@ -8,21 +8,17 @@
  "model_pages": 2,
  "pages": {
   "japan/daily/2026-11-24.html": "deferred",
-  "news/2026-11-30.html": "deferred",
-  "news/2026-12-04.html": "deferred",
-  "news/2026-12-21.html": "published",
-  "news/2026-12-22.html": "published"
+  "news/2026-11-30.html": "published",
+  "news/2026-12-04.html": "published"
  },
  "publish": "",
  "reasons": {
-  "japan/daily/2026-11-24.html": "대기",
-  "news/2026-11-30.html": "대기",
-  "news/2026-12-04.html": "대기"
+  "japan/daily/2026-11-24.html": "대기"
  },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 127178,
-  "out": 5398
+  "in": 242153,
+  "out": 14198
  }
 }
