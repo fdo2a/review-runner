@@ -1,37 +1,58 @@
 {
  "japan/daily/2026-11-24.html": {
-  "code": "names",
-  "day": "2026-12-19",
-  "fp": "2ca64f84e96d2f0c",
-  "n": 1,
-  "reason": "확인 안 된 인명: 이케다 다카마사"
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "36263cc9efea07c0",
+  "n": 0,
+  "reason": "대기"
  },
  "japan/daily/2026-12-04.html": {
-  "code": "names",
-  "day": "2026-12-18",
-  "fp": "4b85dd781335e5b0",
-  "n": 1,
-  "reason": "확인 안 된 인명: 시라카와"
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "36988ef6a112da6b",
+  "n": 0,
+  "reason": "대기"
  },
  "news/2026-11-30.html": {
-  "code": "names",
-  "day": "2026-12-19",
-  "fp": "690139f0ec923148",
-  "n": 1,
-  "reason": "확인 안 된 인명: 마스"
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "d3b0155856530922",
+  "n": 0,
+  "reason": "대기"
  },
  "news/2026-12-04.html": {
-  "code": "names",
-  "day": "2026-12-18",
-  "fp": "94cee5412424acee",
-  "n": 1,
-  "reason": "확인 안 된 인명: 야마다 츠토무"
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "23ec2f372387d915",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-21.html": {
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "08ee640b5c724b8e",
+  "n": 0,
+  "reason": "대기"
+ },
+ "news/2026-12-22.html": {
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "efaf758a53f05efe",
+  "n": 0,
+  "reason": "대기"
+ },
+ "posts/2026-12-21.html": {
+  "code": "deferred",
+  "day": "2026-12-23",
+  "fp": "36b31784220e7791",
+  "n": 0,
+  "reason": "대기"
  },
  "posts/2026-12-22.html": {
-  "code": "names",
+  "code": "deferred",
   "day": "2026-12-23",
-  "fp": "a00193ababe487b7",
-  "n": 1,
-  "reason": "확인 안 된 인명: 마스"
+  "fp": "c7c5d1807aa2a7f2",
+  "n": 0,
+  "reason": "대기"
  }
 }
