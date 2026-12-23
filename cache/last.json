@@ -1,20 +1,20 @@
 {
- "at": "2026-12-24T00:45:35+09:00",
+ "at": "2026-12-24T08:44:55+09:00",
  "auth": "",
  "auth_provider": "",
- "brakes": [],
+ "brakes": [
+  "하루 검토 상한(22/16)"
+ ],
  "corrupt": [],
  "errors": [],
- "model_pages": 1,
- "pages": {
-  "japan/daily/2026-11-24.html": "published"
- },
+ "model_pages": 0,
+ "pages": {},
  "publish": "",
  "reasons": {},
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 43456,
-  "out": 217
+  "in": 0,
+  "out": 0
  }
 }
