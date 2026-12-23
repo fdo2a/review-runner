@@ -66,7 +66,7 @@ def test_saturated_day_does_not_wait_for_subscription():
 
 def test_translation_code_pin_includes_the_shared_model_argument():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ja-cloud.yml").read_text()
-    assert "ref: 88376971b1b0c62ffba691b2efd44a10b482b4b1\n          path: code" in workflow
+    assert "ref: 70e14cd2c8842a566fd105335a12899a83928619\n          path: code" in workflow
     assert 'cmp "$path" "site/${path#code/}"' in workflow
 
 
