@@ -1,24 +1,22 @@
 {
- "at": "2026-12-23T08:50:55+09:00",
+ "at": "2026-12-23T12:21:17+09:00",
  "auth": "",
  "auth_provider": "",
- "brakes": [
-  "한글 발행 누락(us:2026-12-21)"
- ],
+ "brakes": [],
  "corrupt": [],
  "errors": [],
- "model_pages": 0,
+ "model_pages": 1,
  "pages": {
-  "posts/2026-12-22.html": "deferred"
+  "posts/2026-12-22.html": "held"
  },
  "publish": "",
  "reasons": {
-  "posts/2026-12-22.html": "대기"
+  "posts/2026-12-22.html": "확인 안 된 인명: 마스"
  },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 0,
-  "out": 0
+  "in": 119963,
+  "out": 26194
  }
 }
