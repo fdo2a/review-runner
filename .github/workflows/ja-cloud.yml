@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: a3e00dcba18aa1527d37707f50593ab2fb4b656b
+          ref: e22325578f4189829afa1747248fe8ed742cf5b5
           path: code
           persist-credentials: false
           sparse-checkout: |
