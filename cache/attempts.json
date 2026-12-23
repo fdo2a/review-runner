@@ -28,11 +28,11 @@
   "reason": "대기"
  },
  "news/2026-12-21.html": {
-  "code": "deferred",
-  "day": "2026-12-23",
+  "code": "fixed",
+  "day": "2026-12-24",
   "fp": "08ee640b5c724b8e",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "고정 번역 지적 1단위(#12)"
  },
  "news/2026-12-22.html": {
   "code": "names",
@@ -40,12 +40,5 @@
   "fp": "efaf758a53f05efe",
   "n": 1,
   "reason": "확인 안 된 인명: 마스"
- },
- "posts/2026-12-22.html": {
-  "code": "deferred",
-  "day": "2026-12-23",
-  "fp": "c7c5d1807aa2a7f2",
-  "n": 0,
-  "reason": "대기"
  }
 }
