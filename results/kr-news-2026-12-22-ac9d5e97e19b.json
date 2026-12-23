@@ -1,0 +1,14 @@
+{
+ "reviewer": "codex",
+ "model": "gpt-6.3-astra",
+ "request_id": "kr-news-2026-12-22-ac9d5e97e19b",
+ "draft_sha": "b3432b965b438902283d4328b5f843916a3f8b72",
+ "started_at": "2026-12-23T13:45:16Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "9f076dfa3552e7ab96003429296df61fd1ae1eca238684c77ff4183dce572ed1",
+ "codex_exit": 0,
+ "review": "- **오늘의 뉴스 → 산업 (`016-0002740483`)** / 외국인의 13거래일 누적 순매도액이 원 제목과 요약에서 일치하지 않는다. / `kr/data/news/2026-12-22.json`의 `title`은 **13.8조원**, `summary_ko`는 **13조7360억원**이다. 요약 수치를 소수 첫째 자리까지 반올림하면 13.7조원이다. 어느 수치가 정확한지는 제공된 자료만으로 확정할 수 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-23T13:45:52Z"
+}
