@@ -35,18 +35,11 @@
   "reason": "대기"
  },
  "news/2026-12-22.html": {
-  "code": "deferred",
+  "code": "names",
   "day": "2026-12-23",
   "fp": "efaf758a53f05efe",
-  "n": 0,
-  "reason": "대기"
- },
- "posts/2026-12-21.html": {
-  "code": "deferred",
-  "day": "2026-12-23",
-  "fp": "36b31784220e7791",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "확인 안 된 인명: 마스"
  },
  "posts/2026-12-22.html": {
   "code": "deferred",
