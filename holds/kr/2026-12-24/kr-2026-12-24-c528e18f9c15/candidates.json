@@ -1,0 +1,9 @@
+{
+ "source_sha1": "d242e33674966cb253a03f304829b9f4fd775091",
+ "source_sha256": "166883a55b95017a51d3994648568c3f832e44a6e57c3297f94de4d1a3d1c646",
+ "rule": {
+  "source": "prepub-codex"
+ },
+ "items": [],
+ "skipped": {}
+}

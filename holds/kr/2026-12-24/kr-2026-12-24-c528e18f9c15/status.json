@@ -1,0 +1,13 @@
+{
+ "section": "kr",
+ "date": "2026-12-24",
+ "state": "reviewed",
+ "notes": true,
+ "request_id": "kr-2026-12-24-c528e18f9c15",
+ "source_html_sha256": "166883a55b95017a51d3994648568c3f832e44a6e57c3297f94de4d1a3d1c646",
+ "draft_sha": "bff9bdd22a7a08f7064ecd2355b6dd8cdc3ac39d",
+ "reviewer": "codex",
+ "deadline": 1798106713.6462235,
+ "auth_saved": null,
+ "review_model": "gpt-6.3-astra"
+}
