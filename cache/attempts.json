@@ -1,9 +1,9 @@
 {
  "posts/2026-12-23.html": {
-  "code": "deferred",
-  "day": "2026-12-24",
+  "code": "budget",
+  "day": "2026-12-25",
   "fp": "5641ccd05d7de8e8",
-  "n": 0,
-  "reason": "대기"
+  "n": 1,
+  "reason": "주간 예산"
  }
 }
