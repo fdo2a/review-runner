@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T15:47:06+09:00",
+ "at": "2026-12-24T19:32:09+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
@@ -9,7 +9,6 @@
  "errors": [],
  "model_pages": 0,
  "pages": {
-  "news/2026-12-22.html": "reassembled",
   "posts/2026-12-23.html": "deferred"
  },
  "publish": "",
