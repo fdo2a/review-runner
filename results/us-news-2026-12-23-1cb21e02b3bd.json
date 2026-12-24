@@ -1,0 +1,14 @@
+{
+ "reviewer": "codex",
+ "model": "gpt-6.3-astra",
+ "request_id": "us-news-2026-12-23-1cb21e02b3bd",
+ "draft_sha": "bb251e18a17d499eb9ee28d5d914ba54979af971",
+ "started_at": "2026-12-24T15:59:12Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "a0a78b3101744cfd7dee873023e91dc81bfe3e2397f25c4db13c60db9defbc09",
+ "codex_exit": 0,
+ "review": "- **오늘의 뉴스 → 경제 / 「비자는 12월 22일 미국의 연말 쇼핑 시즌 첫 7주간인…」** / 집계 기간과 주수가 맞지 않는다. / `data/news/2026-12-23.json`의 해당 `summary_ko`에 적힌 11월 1일부터 12월 20일까지는 양일 포함 50일이다. 정확히 7주(49일)라면 12월 19일까지다. 실제 집계 종료일은 제공된 자료만으로 확정할 수 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-24T16:00:07Z"
+}
