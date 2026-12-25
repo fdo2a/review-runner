@@ -1,0 +1,14 @@
+{
+ "reviewer": "codex",
+ "model": "gpt-6.3-astra",
+ "request_id": "us-news-2026-12-24-2406b1062abb",
+ "draft_sha": "b3dc80f8ea11d86cfc9562915c58df7971e1b1bd",
+ "started_at": "2026-12-25T00:09:51Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "2f2eb475c4fc9d419fc33aa20cd601c5c5015c2b559ddf7fbf38eaa6faafb4a7",
+ "codex_exit": 0,
+ "review": "- **메모리/DRAM → 투자 관점 첫 문장** / 마이크론의 2027년 고대역폭 메모리(HBM) 물량이 전부 팔렸다는 업계 보도와 이를 근거로 한 매출총이익 증가 전망을 12월 24일 미국 시황 브리프에 귀속했으나 근거가 없다. / `research_notes.md` ③에서 확인되는 내용은 메모리 장기공급계약 기간이 최장 5년에서 7년으로 늘어나고 마이크론도 동조했다는 보도다. 2027년 HBM 전량 판매와 매출총이익 증가 전망은 해당 노트와 뉴스·텔레그램 데이터 어디에도 없다.\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-25T00:10:43Z"
+}
