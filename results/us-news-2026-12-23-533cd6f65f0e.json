@@ -1,0 +1,14 @@
+{
+ "reviewer": "codex",
+ "model": "gpt-6.3-astra",
+ "request_id": "us-news-2026-12-23-533cd6f65f0e",
+ "draft_sha": "bc87a95e6fbd0f1486d93a801c8cf1542d3f27dc",
+ "started_at": "2026-12-25T22:08:48Z",
+ "status": "reviewed",
+ "auth_refreshed": false,
+ "auth_saved": null,
+ "manifest_sha256": "4f97b20ff1a365846d016d0575c55cd9d1d7b22adb83d53a444c3642af15d87c",
+ "codex_exit": 0,
+ "review": "지적 없음\n\n=== 문체 지적 ===\n없음\n",
+ "finished_at": "2026-12-25T22:09:40Z"
+}
