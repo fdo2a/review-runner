@@ -1,0 +1,65 @@
+{
+ "request_id": "kr-weekly-2026-12-25-532c0470cc9d",
+ "section": "kr-weekly",
+ "date": "2026-12-25",
+ "post_path": "kr/weekly/2026-W52.html",
+ "data_commit": "97a5392d0034abe62b14d66075a9e260581c74ec",
+ "files": {
+  "post.html": "ae9a68433189e6d1cc84934aea12dca4bfd1b111d5e7a4a545b27a2d5d76d698",
+  "prompt.txt": "cec2098caafc0dc4e6ed672a008b1fc6e8880d4702fb610e03411dcc3f066b7f",
+  "ev01": "d7c30ffd4585c865a831234f6d6730e67b67066dd968c14497e8fd4c1dd1b22e",
+  "ev02": "8aa7b7d54fee98eb45fea5eeb707dde5ad78f91ffb3b33b6113eb249116f9972",
+  "ev03": "57156360354ec60799608097f3f04f91280f24946ff6b3a90358c0688dc665d8",
+  "ev04": "77e9eafc0c4f0475d36f2f436d33dfb0bbdc81b058b4aaede732505368299da9",
+  "ev05": "2d4b7b00035cedbfb154d7cd83c3f907c45c357c83b8d3436afccb8530a68efe",
+  "ev06": "bbd6567073ea8494a8ada499daf123a7e3e146015d8cccafd3dd80f897f3b782",
+  "ev07": "73d395aa328d26a00f6d6599e01231e50d6d6a8e7913414cf0425c01c894311d",
+  "ev08": "125adbfcb6e4c0fb0eb651b99e8e4645d18b1d2689d142ab3689724ec972eb4f",
+  "ev09": "3b659d16a2349364799bea7bbf990c75009f2fb572273e244020632ca16aaf81",
+  "ev10": "a443924a28323d90f207b4cdf509eaa1853a15bbe628aa3ad39e165e9f285783"
+ },
+ "evidence": [
+  [
+   "ev01",
+   "recap_kr.json"
+  ],
+  [
+   "ev02",
+   "kr/data/weekly/2026-W52.json"
+  ],
+  [
+   "ev03",
+   "data/period_scorecard.json"
+  ],
+  [
+   "ev04",
+   "kr/data/kr_flows.json"
+  ],
+  [
+   "ev05",
+   "kr/data/history/kr_market.jsonl"
+  ],
+  [
+   "ev06",
+   "data/history/macro.jsonl"
+  ],
+  [
+   "ev07",
+   "kr/data/weekly/2026-W51.json"
+  ],
+  [
+   "ev08",
+   "kr/posts/2026-12-21.html"
+  ],
+  [
+   "ev09",
+   "kr/posts/2026-12-22.html"
+  ],
+  [
+   "ev10",
+   "kr/posts/2026-12-23.html"
+  ]
+ ],
+ "source_html_sha256": "ae9a68433189e6d1cc84934aea12dca4bfd1b111d5e7a4a545b27a2d5d76d698",
+ "created_at": "2026-12-26T07:04:10Z"
+}

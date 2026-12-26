@@ -1,0 +1,230 @@
+{
+  "start_date": "2026-12-21",
+  "end_date": "2026-12-24",
+  "key": "2026-W52",
+  "assets": {
+    "equities": {
+      "grade": 0,
+      "realized": 1.775,
+      "verdict": "중립",
+      "segments": [
+        {
+          "grade": 0,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "bonds": {
+      "grade": 1,
+      "realized": -4.9,
+      "verdict": "무판정",
+      "segments": [
+        {
+          "grade": 1,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "fx": {
+      "grade": 0,
+      "realized": -0.3851,
+      "verdict": "중립",
+      "segments": [
+        {
+          "grade": 0,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "energy": {
+      "grade": 0,
+      "realized": -0.482,
+      "verdict": "중립",
+      "segments": [
+        {
+          "grade": 0,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "metals": {
+      "grade": 0,
+      "realized": -0.5512,
+      "verdict": "중립",
+      "segments": [
+        {
+          "grade": 0,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "memory": {
+      "grade": 1,
+      "realized": -3.3568,
+      "verdict": "미스",
+      "score": -1.0,
+      "segments": [
+        {
+          "grade": 1,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    },
+    "ai_infra": {
+      "grade": 0,
+      "realized": -8.3427,
+      "verdict": "중립",
+      "segments": [
+        {
+          "grade": 0,
+          "from": "2026-12-21",
+          "to": "2026-12-24"
+        }
+      ]
+    }
+  },
+  "judged": 1,
+  "neutral": 5,
+  "total": 7,
+  "neutral_share": 0.7143,
+  "weighted": -1.0,
+  "span": "weekly",
+  "regime": {
+    "verdict": "정합",
+    "partial": true,
+    "regime": {
+      "growth": 0,
+      "inflation": 1,
+      "since": "2026-11-10",
+      "thesis": "성장 점수는 -0.104로 보합이다. 고용 개선과 생산·주택 부진이 엇갈린다. 가용 지표 기준 물가 점수는 +0.801로 재가속을 가리켜 비용압박 국면을 유지한다. 11월 근원 PCE의 월간 상승률이 둔화했지만 전년비는 높아졌다."
+    },
+    "days_expected": 4,
+    "days_scanned": 4,
+    "missing_days": [],
+    "excluded_new": [],
+    "prints": [
+      {
+        "name": "Core PCE YoY",
+        "label_ko": "근원 PCE 전년비",
+        "axis": "Inflation",
+        "ref_period": "2026-11-01",
+        "date": "2026-12-23",
+        "trend": "재가속"
+      },
+      {
+        "name": "Durable Goods Orders MoM",
+        "label_ko": "내구재 주문",
+        "axis": "Activity",
+        "ref_period": "2026-11-01",
+        "date": "2026-12-23",
+        "trend": "보합"
+      },
+      {
+        "name": "New Home Sales",
+        "label_ko": "신규주택 판매",
+        "axis": "Activity",
+        "ref_period": "2026-11-01",
+        "date": "2026-12-23",
+        "trend": "악화"
+      },
+      {
+        "name": "PCE Price Index YoY",
+        "label_ko": "PCE 물가 전년비",
+        "axis": "Inflation",
+        "ref_period": "2026-11-01",
+        "date": "2026-12-23",
+        "trend": "재가속"
+      },
+      {
+        "name": "Continuing Jobless Claims",
+        "label_ko": "계속 실업수당 청구",
+        "axis": "Labor",
+        "ref_period": "2026-12-12",
+        "date": "2026-12-24",
+        "trend": "개선"
+      },
+      {
+        "name": "Initial Claims 4-wk MA",
+        "label_ko": "신규 청구 4주 평균",
+        "axis": "Labor",
+        "ref_period": "2026-12-19",
+        "date": "2026-12-24",
+        "trend": "개선"
+      },
+      {
+        "name": "Initial Jobless Claims",
+        "label_ko": "신규 실업수당 청구",
+        "axis": "Labor",
+        "ref_period": "2026-12-19",
+        "date": "2026-12-24",
+        "trend": "개선"
+      }
+    ],
+    "growth": {
+      "verdict": "기준 보합",
+      "note": "발표 직전 판단이 보합이라 맞고 틀림 대신 기울기만 잰다",
+      "total": 5,
+      "scored": 0,
+      "agree": 0,
+      "against": 0,
+      "flat": 0,
+      "neutral_book": 5,
+      "no_book": 0,
+      "no_trend": 0,
+      "ratio": null,
+      "pct": null,
+      "lean": {
+        "up": 3,
+        "down": 1,
+        "flat": 1
+      },
+      "stale": [],
+      "uncertain": []
+    },
+    "inflation": {
+      "verdict": "정합",
+      "note": null,
+      "total": 2,
+      "scored": 2,
+      "agree": 2,
+      "against": 0,
+      "flat": 0,
+      "neutral_book": 0,
+      "no_book": 0,
+      "no_trend": 0,
+      "ratio": 1.0,
+      "pct": 100,
+      "lean": {
+        "up": 0,
+        "down": 0,
+        "flat": 0
+      },
+      "stale": [],
+      "uncertain": []
+    }
+  },
+  "rollup": {
+    "last_4": {
+      "periods": 4,
+      "weighted": -0.25,
+      "insufficient": false
+    },
+    "last_12": {
+      "periods": 12,
+      "weighted": -0.2361,
+      "insufficient": false
+    },
+    "all": {
+      "periods": 16,
+      "weighted": -0.2521,
+      "insufficient": false
+    }
+  },
+  "rollup_unit": "주"
+}
