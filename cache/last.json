@@ -1,21 +1,20 @@
 {
- "at": "2026-12-26T12:00:37+09:00",
+ "at": "2026-12-26T18:58:39+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
  "corrupt": [],
  "errors": [],
- "model_pages": 2,
+ "model_pages": 1,
  "pages": {
-  "news/2026-12-24.html": "published",
-  "posts/2026-12-24.html": "published"
+  "posts/2026-12-23.html": "published"
  },
  "publish": "",
  "reasons": {},
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 621360,
-  "out": 46764
+  "in": 452262,
+  "out": 28035
  }
 }
