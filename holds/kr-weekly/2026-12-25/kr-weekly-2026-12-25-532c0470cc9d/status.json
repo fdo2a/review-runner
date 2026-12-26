@@ -1,0 +1,13 @@
+{
+ "section": "kr-weekly",
+ "date": "2026-12-25",
+ "state": "reviewed",
+ "notes": false,
+ "request_id": "kr-weekly-2026-12-25-532c0470cc9d",
+ "source_html_sha256": "ae9a68433189e6d1cc84934aea12dca4bfd1b111d5e7a4a545b27a2d5d76d698",
+ "draft_sha": "9ed380c68598745edee5c6d948db199c32fc0cff",
+ "reviewer": "codex",
+ "deadline": 1798270154.5145917,
+ "auth_saved": null,
+ "review_model": "gpt-6.3-astra"
+}
