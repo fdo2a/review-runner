@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T09:36:18+09:00",
+ "at": "2026-12-29T09:42:15+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
@@ -7,19 +7,17 @@
  "errors": [],
  "model_pages": 1,
  "pages": {
-  "news/2026-12-23.html": "held",
+  "news/2026-12-23.html": "published",
   "news/2026-12-24.html": "reassembled",
   "posts/2026-12-23.html": "reassembled",
   "posts/2026-12-24.html": "reassembled"
  },
  "publish": "",
- "reasons": {
-  "news/2026-12-23.html": "확인 안 된 인명: 마스"
- },
+ "reasons": {},
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 43979,
-  "out": 8142
+  "in": 282823,
+  "out": 2998
  }
 }
