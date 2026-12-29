@@ -1,24 +1,21 @@
 {
- "at": "2026-12-29T09:49:20+09:00",
+ "at": "2026-12-29T10:11:02+09:00",
  "auth": "",
  "auth_provider": "",
- "brakes": [
-  "주간 토큰 예산"
- ],
+ "brakes": [],
  "corrupt": [],
  "errors": [],
- "model_pages": 1,
+ "model_pages": 2,
  "pages": {
-  "posts/2026-12-28.html": "pending"
+  "news/2026-12-28.html": "published",
+  "posts/2026-12-28.html": "published"
  },
  "publish": "",
- "reasons": {
-  "posts/2026-12-28.html": "주간 예산"
- },
+ "reasons": {},
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 1012936,
-  "out": 30855
+  "in": 589004,
+  "out": 9011
  }
 }
