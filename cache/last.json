@@ -1,18 +1,25 @@
 {
- "at": "2026-12-29T02:49:13+09:00",
+ "at": "2026-12-29T09:36:18+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [],
  "corrupt": [],
  "errors": [],
- "model_pages": 0,
- "pages": {},
+ "model_pages": 1,
+ "pages": {
+  "news/2026-12-23.html": "held",
+  "news/2026-12-24.html": "reassembled",
+  "posts/2026-12-23.html": "reassembled",
+  "posts/2026-12-24.html": "reassembled"
+ },
  "publish": "",
- "reasons": {},
+ "reasons": {
+  "news/2026-12-23.html": "확인 안 된 인명: 마스"
+ },
  "signals": [],
  "skipped": "",
  "tokens": {
-  "in": 0,
-  "out": 0
+  "in": 43979,
+  "out": 8142
  }
 }
