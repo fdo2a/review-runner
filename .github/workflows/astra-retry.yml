@@ -132,6 +132,13 @@ jobs:
           path: ${{ runner.temp }}/retry.json
           if-no-files-found: error
           retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.worker.outputs.auth_failed == 'true'
+        with:
+          name: astra-login-required
+          path: ${{ runner.temp }}/astra-login-required.txt
+          if-no-files-found: error
+          retention-days: 1
       - name: Persist renewed login under the shared lock
         if: always()
         continue-on-error: true

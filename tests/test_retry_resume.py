@@ -95,3 +95,26 @@ def test_explicit_callback_loads_id_from_github_only(monkeypatch):
     monkeypatch.setenv('COMPLETED_RUN', '../42')
     with pytest.raises(ValueError):
         flow.callback(False)
+
+
+def test_only_recent_auth_failure_in_our_retry_workflow_pauses_new_work(monkeypatch):
+    marker = dict(id=42,name='astra-login-required',expired=False,workflow_run=dict(id=9),
+                  created_at='2026-12-30T10:00:00Z')
+    run = event() | dict(id=9,path='.github/workflows/astra-retry.yml',conclusion='failure')
+    def api(path):
+        return json.dumps({'artifacts?name=astra-login-required':dict(artifacts=[marker]),
+                           'runs/9':run}[path])
+    monkeypatch.setattr(flow,'api',api)
+    from datetime import datetime, timezone
+    now = datetime(2026,12,31,9,tzinfo=timezone.utc)
+    assert flow.login_blocks(now)==[42]
+    for key,value in [('path','.github/workflows/review.yml'),('head_branch','other'),
+                      ('conclusion','success'),('head_repository',dict(full_name='fork/repo'))]:
+        with monkeypatch.context() as mp:
+            mp.setitem(run,key,value)
+            assert not flow.login_blocks(now)
+    assert not flow.login_blocks(now.replace(hour=10))
+    marker['expired']=True
+    assert not flow.login_blocks(now)
+    monkeypatch.setattr(flow,'api',lambda path: b'invalid')
+    assert not flow.login_blocks(now)

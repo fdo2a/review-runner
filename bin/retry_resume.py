@@ -1,4 +1,5 @@
 """Private, short-lived handoffs between isolated retry sessions."""
+from datetime import datetime, timedelta
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -46,6 +47,25 @@ def check_event(row, state):
 
 def api(path):
     return subprocess.check_output(['gh','api','repos/'+REPO+'/actions/'+path],timeout=40)
+
+
+def login_blocks(now):
+    """Only a failed retry on our own main can defer another retry."""
+    label = 'astra-login-required'
+    markers = []
+    try:
+        for item in json.loads(api('artifacts?name='+label))['artifacts']:
+            if (item['name'] != label or item['expired']
+                    or now-datetime.fromisoformat(item['created_at']) >= timedelta(days=1)):
+                continue
+            run = json.loads(api('runs/'+str(int(item['workflow_run']['id']))))
+            if (run['path']=='.github/workflows/astra-retry.yml' and run['head_branch']=='main'
+                    and run['head_repository']['full_name']==REPO and run['conclusion']=='failure'
+                    and run['event'] in ('workflow_dispatch','workflow_run') and run['run_attempt']==1):
+                markers.append(int(item['id']))
+    except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError):
+        print('::warning::Could not check login status. Keeping scheduled retries enabled.')
+    return markers
 
 
 def callback(probe):

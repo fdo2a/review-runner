@@ -236,12 +236,13 @@ Latest completed request: """ + list(bridge.saved)[-1]
               if not pair[1].startswith('shell_environment_policy.set.TMPDIR=') for v in pair]
     for k,v in dict(TMPDIR=str(temp),REPORT_RETRY_CHANNEL=str(area/'channel'),REPORT_RETRY_DETACH='1',PYTHONDONTWRITEBYTECODE='1').items():
         settings.extend(['-c','shell_environment_policy.set.'+k+'='+json.dumps(v)])
-    args=[cli,'exec','--model',MODEL,'--ephemeral','--ignore-user-config','--ignore-rules',
+    args=[cli,'exec','--json','--model',MODEL,'--ephemeral','--ignore-user-config','--ignore-rules',
           '--skip-git-repo-check','--disable','hooks','--disable','plugins','-c','forced_login_method="chatgpt"',
           '-c','web_search="disabled"','-c','approval_policy="never"','-c','model_reasoning_effort="high"',
           *settings,'-o',str(out),'-']
-    with subprocess.Popen(args,env=env,cwd=work,stdin=subprocess.PIPE,text=True,start_new_session=True,
-                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) as child:
+    with (tempfile.TemporaryFile() as events, tempfile.TemporaryFile() as errors,
+          subprocess.Popen(args,env=env,cwd=work,stdin=subprocess.PIPE,text=True,start_new_session=True,
+                           stdout=events,stderr=errors) as child):
         try:
             child.stdin.write(prompt)
             child.stdin.close()
@@ -259,6 +260,17 @@ Latest completed request: """ + list(bridge.saved)[-1]
         finally:
             if child.poll() is None:
                 os.killpg(child.pid,signal.SIGKILL)
+        if child.returncode:
+            # Only CLI errors count. Draft text and command output can quote login errors.
+            events.seek(max(0,events.tell()-65536))
+            raw=events.read().decode('utf-8','replace')
+            completed,_,messages=translate._events(raw)
+            if not raw.strip():
+                errors.seek(max(0,errors.tell()-4096))
+                messages.append(errors.read().decode('utf-8','replace'))
+            last=messages[-1] if messages else ''
+            if not completed and (translate._AUTH.search(last) or 'access token could not be refreshed' in last.lower()):
+                raise translate.AuthExpired('Astra retry login required')
     if child.returncode or not out.is_file():
         raise RuntimeError("Astra retry did not complete")
     return out.read_text().strip()
@@ -289,6 +301,9 @@ def main(kind,key,ticket,probe):
             b=Bridge(channel,kind,'2026-12-18','')
             if invoke(area,b,'probe',False,True)!='REJECT' or not (channel/'ok').is_file():
                 raise ValueError("Wrong probe response")
+            for marker in retry_resume.login_blocks(datetime.now(timezone.utc)):
+                subprocess.run(['gh','api','--method','DELETE',f'repos/{retry_resume.REPO}/actions/artifacts/{marker}'],
+                               check=True,timeout=40)
             print('Astra retry probe succeeded, no publication')
             return
         if not state:
@@ -304,7 +319,7 @@ def main(kind,key,ticket,probe):
             retry_resume.adopt(name,state['owner'],git,lease,lock,time.time())
         else:
             lock('acquire',name)
-        hold=suspended=False
+        hold=suspended=auth_failed=False
         try:
             b=Bridge(channel,kind,release.target(name)[1],base)
             b.detached='REPORT_RETRY_DETACH' in (SITE/'scripts/prepub/retry_channel.py').read_text()
@@ -317,6 +332,9 @@ def main(kind,key,ticket,probe):
                 b.sent, b.drafts, b.jobs = set(b.dispatched), state['drafts'], state['jobs']
             try:
                 outcome=invoke(area,b,name,repair,False)
+            except translate.AuthExpired:
+                auth_failed=True
+                raise
             except Suspend:
                 lock('renew',name)
                 retry_resume.save(b,name,lease.read_text().strip(),repair)
@@ -334,7 +352,7 @@ def main(kind,key,ticket,probe):
                 receipt=release.lease_file(name).with_suffix('.released')
                 receipt.unlink(missing_ok=True)
                 lock('release',name)
-                if receipt.is_file():
+                if not auth_failed and receipt.is_file():
                     release.request(name,receipt.read_text().strip(),gate.run_due,send=followup)
 
 
@@ -351,6 +369,9 @@ def preflight(kind,key,ticket,probe):
             return
     elif kind not in SOURCES:
         raise ValueError("Unknown report")
+    elif not probe and retry_resume.login_blocks(datetime.now(timezone.utc)):
+        print('::warning::Astra login required. Retry deferred for up to 24 hours or until a successful probe.')
+        return
     elif not probe and not target(kind,key,ticket):
         print('No current retry due')
         return
@@ -360,4 +381,10 @@ def preflight(kind,key,ticket,probe):
 
 if __name__=='__main__':
     task=preflight if os.environ.get('PREFLIGHT')=='1' else main
-    task(os.environ['KIND'],os.environ.get('KEY',''),os.environ.get('RELEASED',''),os.environ['PROBE']=='true')
+    try:
+        task(os.environ['KIND'],os.environ.get('KEY',''),os.environ.get('RELEASED',''),os.environ['PROBE']=='true')
+    except translate.AuthExpired:
+        Path(os.environ['RUNNER_TEMP'],'astra-login-required.txt').write_text('Login required\n')
+        with open(os.environ['GITHUB_OUTPUT'],'a') as stream:
+            print('auth_failed=true',file=stream)
+        raise SystemExit('::error::Astra retry subscription login failed. Renew the login and run a probe.')
