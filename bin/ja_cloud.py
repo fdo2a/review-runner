@@ -78,7 +78,7 @@ def prepare(trial, cached=False):
     if trial or cached:
         cfg.max_pages_per_tick = 0
     if trial:
-        sample = "posts/2026-12-14.html"
+        sample = "posts/2026-12-28.html"
         path = SITE / "ja" / sample
         approved = path.read_bytes()
         path.unlink()
@@ -96,7 +96,7 @@ def prepare(trial, cached=False):
     if rep.corrupt or rep.skipped or rep.publish.startswith("보류"):
         raise RuntimeError("Incomplete run")
     if trial:
-        if rep.model_pages or rep.errors or path.read_bytes() != approved:
+        if rep.model_pages or rep.errors or not path.is_file() or path.read_bytes() != approved:
             raise RuntimeError("Replay differs from approved page")
         print("Approved daily reproduced byte for byte with zero calls")
     if rep.errors or rep.auth:
