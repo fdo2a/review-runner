@@ -205,9 +205,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
           SLOT: ${{ inputs.slot }}
+        shell: bash
         run: |
+          trap 'echo "::error title=Codex login save failed::Check the login file and CODEX_AUTH_WRITER_PAT. Verify the affected login before retrying."; exit 1' ERR
           auth="$RUNNER_TEMP/replay-auth/auth.json"
-          test -f "$auth" && test -f "$RUNNER_TEMP/replay-auth.sha256" || exit 0
+          test -e "$auth" || test -e "$RUNNER_TEMP/replay-auth.sha256" || exit 0
+          test -s "$auth"
+          test -f "$RUNNER_TEMP/replay-auth.sha256"
           if ! sha256sum -c --status "$RUNNER_TEMP/replay-auth.sha256"; then
             secret=CODEX_REPLAY_AUTH_JSON_B64
             [[ -n "$SLOT" ]] || secret=CODEX_REPORT_AUTH_JSON_B64

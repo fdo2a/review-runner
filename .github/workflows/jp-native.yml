@@ -144,9 +144,13 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        shell: bash
         run: |
+          trap 'echo "::error title=Codex login save failed::Check the login file and CODEX_AUTH_WRITER_PAT. Verify the affected login before retrying."; exit 1' ERR
           auth="$RUNNER_TEMP/report-auth/auth.json"
-          test -f "$auth" && test -f "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          test -e "$auth" || test -e "$RUNNER_TEMP/report-auth.sha256" || exit 0
+          test -s "$auth"
+          test -f "$RUNNER_TEMP/report-auth.sha256"
           if ! sha256sum -c --status "$RUNNER_TEMP/report-auth.sha256"; then
             base64 -w0 "$auth" | gh secret set CODEX_REPORT_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
           fi

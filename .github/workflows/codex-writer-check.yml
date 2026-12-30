@@ -1,0 +1,19 @@
+name: Codex login storage check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 21 * * *'
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'fdo2a/review-runner' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test Secrets write access without touching either login
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITER_PAT }}
+        run: |
+          trap 'echo "::error title=Codex login save failed::Replace CODEX_AUTH_WRITER_PAT and verify both Codex logins."; exit 1' ERR
+          date -u +%F | gh secret set CODEX_WRITER_CHECK --repo "$GITHUB_REPOSITORY"
