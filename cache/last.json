@@ -1,15 +1,18 @@
 {
- "at": "2026-12-31T09:28:53+09:00",
+ "at": "2026-12-31T12:43:33+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
   "주간 토큰 예산",
-  "한글 발행 누락(kr:2026-12-30, us:2026-12-29)"
+  "한글 발행 누락(kr:2026-12-30)"
  ],
  "corrupt": [],
  "errors": [],
  "model_pages": 0,
- "pages": {},
+ "pages": {
+  "news/2026-12-28.html": "reassembled",
+  "posts/2026-12-28.html": "reassembled"
+ },
  "publish": "",
  "reasons": {},
  "signals": [],
