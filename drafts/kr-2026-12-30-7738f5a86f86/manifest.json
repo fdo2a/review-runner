@@ -1,0 +1,14 @@
+{
+ "request_id": "kr-2026-12-30-7738f5a86f86",
+ "section": "kr",
+ "date": "2026-12-30",
+ "post_path": "kr/posts/2026-12-30.html",
+ "data_commit": "9cf3bb51b92c278bd3a7f6f0ed390294fb277b6b",
+ "files": {
+  "post.html": "c35739fdd67b27ccf42fb2c7922a753642cd8c164f05495fbe897537a9c05028",
+  "prompt.txt": "3c7ee48d85bc701ffe9fc15da3fcd6902b1c12695025e4451138966a9cbfadd9",
+  "research_notes.md": "df085a53159afbac97c00ad76f8ca06cb0a51873417295b85b51253a4b014ae5"
+ },
+ "source_html_sha256": "c35739fdd67b27ccf42fb2c7922a753642cd8c164f05495fbe897537a9c05028",
+ "created_at": "2026-12-31T08:35:49Z"
+}
