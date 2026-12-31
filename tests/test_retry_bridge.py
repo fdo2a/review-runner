@@ -141,3 +141,22 @@ def test_native_pause_requires_original_request(bridge):
     api.side_effect=[({},'')]
     b.dispatch_pending()
     assert b.pending==('jp-native.yml',tag,None) and api.call_count==1
+
+
+def test_us_correction_requires_original_dispatch_and_unchanged_inputs(bridge,monkeypatch):
+    _,api=bridge
+    daily=pytest.importorskip('scripts.ci.us_daily_delivery')
+    b=mod.Bridge(None,'us','2026-12-30','b'*40)
+    b.detached=True
+    inputs=dict(kind='us',key=b.key,commit='a'*40,delivery_id='c'*32,research_sha256='d'*64)
+    body=dict(ref='main',inputs=inputs)
+    path='actions/workflows/codex-report-replay.yml/dispatches'
+    monkeypatch.setattr(daily,'compatible',lambda req,remote:True)
+    with pytest.raises(ValueError):
+        b.post(path,body)
+    b.dispatched['old']=dict(inputs=inputs|dict(delivery_id='e'*32))
+    monkeypatch.setattr(daily,'compatible',lambda req,remote:False)
+    with pytest.raises(ValueError):
+        b.post(path,body)
+    monkeypatch.setattr(daily,'compatible',lambda req,remote:True)
+    assert b.post(path,body)[0]==0 and not api.called

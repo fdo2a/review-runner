@@ -34,6 +34,17 @@ class Suspend(BaseException):
     """Stop the sandbox before saving a private handoff."""
 
 
+def prior_us_brief(dispatched,day,pin,base):
+    from scripts.ci import us_daily_delivery
+    if not re.fullmatch('[0-9a-f]{40}',pin):
+        return False
+    for body in dispatched.values():
+        inputs=body['inputs']
+        if inputs.get('kind')=='us' and inputs.get('key')==day and inputs.get('commit')==pin:
+            return us_daily_delivery.compatible(dict(key=day,pin=pin),base)
+    return False
+
+
 class Bridge:
     def __init__(self, folder, kind, key, base):
         self.folder, self.kind, self.key, self.base = folder, kind, key, base
@@ -92,6 +103,10 @@ class Bridge:
             tag=inputs['run_id']
         elif path=='actions/workflows/codex-report-replay.yml/dispatches':
             pin=self.base
+            if self.kind=='us' and inputs['kind']=='us' and inputs['commit']!=pin:
+                if not prior_us_brief(self.dispatched,self.day,inputs['commit'],pin):
+                    raise ValueError("Original US snapshot unavailable")
+                pin=inputs['commit']
             if inputs['kind'] in self.sections and inputs['kind'].endswith('-news'):
                 from scripts.ci import regular_delivery as regular
                 pin=regular.wire.git('log','-1','--diff-filter=A','--format=%H',self.base,'--',

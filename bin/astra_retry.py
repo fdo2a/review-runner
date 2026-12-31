@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import time
 
-from retry_bridge import Bridge, read_file, SOURCES, Suspend
+from retry_bridge import Bridge, read_file, SOURCES, Suspend, prior_us_brief
 import retry_resume
 from scripts.ci import report_recovery as guard, retry_gate as gate, retry_release as release
 from scripts.common.codex_sandbox import permission_args
@@ -281,15 +281,7 @@ def same_inputs(state,base):
     if state['base']==base:
         return True
     kind,day=release.target(state['name'])
-    if kind!='us':
-        return False
-    from scripts.ci import us_daily_delivery
-    for body in state['dispatched'].values():
-        inputs=body['inputs']
-        if (inputs.get('kind')=='us' and inputs.get('key')==day
-                and inputs.get('commit')==state['base']):
-            return us_daily_delivery.compatible(dict(key=day,pin=state['base']),base)
-    return False
+    return kind=='us' and prior_us_brief(state['dispatched'],day,state['base'],base)
 
 
 def main(kind,key,ticket,probe):
