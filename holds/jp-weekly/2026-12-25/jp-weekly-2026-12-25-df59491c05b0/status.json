@@ -1,0 +1,13 @@
+{
+ "section": "jp-weekly",
+ "date": "2026-12-25",
+ "state": "reviewed",
+ "notes": false,
+ "request_id": "jp-weekly-2026-12-25-df59491c05b0",
+ "source_html_sha256": "4c6375c97a9e65920ce4b9a3f87f1e5143a8a6098b79a7a187e25c5868364082",
+ "draft_sha": "6dcaeb4f9f0194b0351be7715eec540c3f597726",
+ "reviewer": "codex",
+ "deadline": 1798719095.3832672,
+ "auth_saved": null,
+ "review_model": "gpt-6.3-astra"
+}
