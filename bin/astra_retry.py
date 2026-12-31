@@ -208,6 +208,7 @@ If a brief is missing do only the brief. If the brief exists handle only missing
 For weekly reports handle only one missing market. For Japan daily require both approved editions.
 {'Follow .claude/REPORT_RECOVERY.md for this final recovery attempt.' if repair else ''}
 Run all normal checks including verification, prepublication independent review and release checks.
+For local HTML layout checks, use layout_findings in scripts/verify_post.py. It tries Obscura first.
 If successful commit exactly one reviewed publication on main and run:
 git bundle create ../candidate.bundle refs/heads/main ^{bridge.base}
 Return PUBLISH only after creating this bundle. Return HOLD on rejected facts or unresolved

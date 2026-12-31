@@ -6,6 +6,7 @@ import subprocess
 from textwrap import dedent
 
 import pytest
+import yaml
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml"
 HIGH = ['-c', 'model_reasoning_effort="high"']
@@ -54,3 +55,14 @@ def test_pinned_author(tmp_path, kind):
 def test_refuse_unpinned_invocation(tmp_path, args):
     result = launch(tmp_path, "us", args)
     assert result.returncode != 0 and not result.stdout
+
+
+def test_report_jobs_share_browser_setup():
+    for name, job in [('codex-report-replay', 'replay'), ('astra-retry', 'retry')]:
+        flow = WORKFLOW.with_name(name + '.yml').read_text()
+        steps = yaml.safe_load(flow)['jobs'][job]['steps']
+        setup, = [s for s in steps if 'install_report_browsers.sh' in s.get('run', '')]
+        command, = [line for line in setup['run'].splitlines() if 'install_report_browsers.sh' in line]
+        assert Path(setup.get('working-directory', '.'), command.removeprefix('bash ')) == Path(
+            'site/scripts/ci/install_report_browsers.sh')
+        assert 'playwright install' not in flow
