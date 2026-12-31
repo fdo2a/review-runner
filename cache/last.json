@@ -1,20 +1,24 @@
 {
- "at": "2026-12-31T12:43:33+09:00",
+ "at": "2026-12-31T19:39:37+09:00",
  "auth": "",
  "auth_provider": "",
  "brakes": [
-  "주간 토큰 예산",
-  "한글 발행 누락(kr:2026-12-30)"
+  "주간 토큰 예산"
  ],
  "corrupt": [],
  "errors": [],
  "model_pages": 0,
  "pages": {
-  "news/2026-12-28.html": "reassembled",
-  "posts/2026-12-28.html": "reassembled"
+  "news/2026-12-30.html": "deferred",
+  "posts/2026-12-29.html": "deferred",
+  "posts/2026-12-30.html": "deferred"
  },
  "publish": "",
- "reasons": {},
+ "reasons": {
+  "news/2026-12-30.html": "대기",
+  "posts/2026-12-29.html": "대기",
+  "posts/2026-12-30.html": "대기"
+ },
  "signals": [],
  "skipped": "",
  "tokens": {
