@@ -54,6 +54,23 @@ def check_index(root, base):
             raise RuntimeError("Only regular files may be published")
 
 
+def delay_notice(pages, brakes, reset):
+    count = sum(status in ("deferred", "pending") for status in pages.values())
+    if not count:
+        return
+    message = f"일본어판 {count}편 발행 대기"
+    if any(b.startswith("주간 토큰 예산") for b in brakes):
+        message += f" · 주간 토큰 예산 소진 · {reset} KST 초기화"
+    elif any(b.startswith("하루 검토 상한") for b in brakes):
+        message += " · 하루 검토 상한 도달 · 다음 날 00:00 KST 초기화"
+    else:
+        message += " · 작업별 대기 사유는 번역 실행 기록에서 확인하세요."
+    print("::warning title=Japanese publication deferred::" + message)
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+            print(message, file=stream)
+
+
 def prepare(trial, cached=False):
     from scripts.ja import pipeline, review, runner
 
@@ -91,6 +108,8 @@ def prepare(trial, cached=False):
                       translate=pipeline.real_translate(), review=verify)
     print("model pages", rep.model_pages, "tokens", rep.tokens, "pages", rep.pages,
           "brakes", rep.brakes, "signals", rep.signals, "errors", len(rep.errors))
+    if not trial:
+        delay_notice(rep.pages, rep.brakes, runner.next_reset(now, cfg.week_reset).strftime("%Y-%m-%d %H:%M"))
     if cached and (rep.model_pages or any(rep.tokens.values())):
         raise RuntimeError("Unexpected model usage during reassembly")
     if rep.corrupt or rep.skipped or rep.publish.startswith("보류"):

@@ -301,6 +301,15 @@ def same_inputs(state,base):
     if state['base']==base:
         return True
     kind,day=release.target(state['name'])
+    if kind=='japan':
+        from scripts.ci import weekly_delivery
+        compatible=getattr(weekly_delivery, 'japan_compatible', None)
+        authors=[body['inputs'] for body in state['dispatched'].values()
+                 if body['inputs'].get('kind')=='jp-weekly']
+        if not compatible or len(authors)!=1 or authors[0].get('key')!=day:
+            return False
+        pin,saved=authors[0]['commit'],state['base']
+        return compatible(pin,base) and compatible(pin,saved) and compatible(saved,base)
     if kind!='us':
         return False
     from scripts.ci import us_daily_delivery

@@ -143,3 +143,16 @@ def test_translation_only_runs_on_the_original_repository_main():
     assert "github.repository == 'fdo2a/review-runner'" in guard
     assert "github.event.repository.private" not in guard
     assert "(inputs.trial || vars.JA_LIVE == 'true')" in guard
+
+
+def test_delayed_pages_are_visible_without_reporting_a_completed_translation(tmp_path, monkeypatch, capsys):
+    summary = tmp_path / "summary"
+    monkeypatch.setenv('GITHUB_STEP_SUMMARY',str(summary))
+    cloud.delay_notice({'x':'published'}, ['주간 토큰 예산'], '2027-01-02 09:00')
+    assert not summary.exists()
+    cloud.delay_notice({'x':'deferred','y':'deferred','z':'published'}, ['주간 토큰 예산'], '2027-01-02 09:00')
+    assert '::warning' in capsys.readouterr().out
+    assert '2' in summary.read_text() and '2027-01-02 09:00' in summary.read_text()
+    assert '주간 토큰 예산' in summary.read_text()
+    cloud.delay_notice({'x':'pending'}, ['하루 검토 상한(16/16)'], '2027-01-02 09:00')
+    assert '다음 날 00:00' in summary.read_text()

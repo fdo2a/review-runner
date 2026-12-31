@@ -137,3 +137,44 @@ def test_us_continuation_uses_only_active_requests():
     assert '../resume/old_review/' not in prompt
     bridge.kind = 'kr'
     assert 'For every completed author request' in worker.resume_steps(bridge)
+
+
+def test_preparation_changes_refresh_once_before_initial_worker(tmp_path):
+    import subprocess
+    import yaml
+    flow=Path(__file__).resolve().parents[1]/'.github/workflows/astra-retry.yml'
+    steps=yaml.safe_load(flow.read_text())['jobs']['retry']['steps']
+    pos=next(i for i,s in enumerate(steps) if s.get('id')=='worker')
+    step=steps[pos-1]
+    assert step['working-directory']=='site' and 'secrets.' not in str(step)
+    for cond in ("steps.preflight.outputs.ready == 'true'", "!inputs.probe", "github.event_name == 'workflow_dispatch'", "inputs.completed_run == ''"):
+        assert cond in step['if']
+    def git(cwd,*args):
+        return subprocess.check_output(['git','-c','user.name=test','-c','user.email=test@example.org',*args],cwd=cwd,text=True).strip()
+    git(tmp_path,'init','-q','-b','main')
+    git(tmp_path,'commit','--allow-empty','-qm','original')
+    site=tmp_path/'site'
+    git(tmp_path,'clone','-q','.',str(site))
+    git(tmp_path,'commit','--allow-empty','-qm','new')
+    cmd=['bash','-e','-c',step['run']]
+    subprocess.run(cmd,cwd=site,check=True)
+    assert git(site,'rev-parse','HEAD')==git(tmp_path,'rev-parse','HEAD')
+    git(site,'commit','--allow-empty','-qm','local')
+    git(tmp_path,'commit','--allow-empty','-qm','other')
+    assert subprocess.run(cmd,cwd=site).returncode!=0
+
+
+def test_japan_weekly_requires_unique_author_and_compatible_history(monkeypatch):
+    from scripts.ci import weekly_delivery
+    pin,saved,base = 'a'*40,'b'*40,'c'*40
+    inputs = dict(kind='jp-weekly',key='2026-W52',commit=pin)
+    state = dict(name='japan-2026-W52',base=saved,dispatched={'one':{'inputs':inputs}})
+    links={(pin,saved),(saved,base),(pin,base)}
+    monkeypatch.setattr(weekly_delivery,'japan_compatible',lambda a,b:(a,b) in links,raising=False)
+    assert worker.same_inputs(state,base)
+    assert not worker.same_inputs(dict(state,dispatched={}),base)
+    assert not worker.same_inputs(dict(state,dispatched={'x':{'inputs':inputs},'y':{'inputs':inputs}}),base)
+    for edge in list(links):
+        links.remove(edge)
+        assert not worker.same_inputs(state,base)
+        links.add(edge)
