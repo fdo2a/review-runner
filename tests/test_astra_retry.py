@@ -89,3 +89,15 @@ def test_callback_waits_without_auth_lock_and_uses_only_receipt(tmp_path):
     calls=(tmp_path/'calls').read_text().splitlines()
     assert len(calls)==2 and 'actions/runs/42' in calls[0]
     assert 'astra-retry.yml' in calls[1] and 'completed_run=42' in calls[1] and 'probe=false' in calls[1]
+
+
+def test_resume_only_compatible_us_brief(monkeypatch):
+    from scripts.ci import us_daily_delivery
+    monkeypatch.setattr(us_daily_delivery,'compatible',lambda req,remote: req==dict(key='2026-12-30',pin='a'*40) and remote=='b'*40)
+    inputs=dict(kind='us',key='2026-12-30',commit='a'*40)
+    state=dict(name='us-2026-12-30',base='a'*40,dispatched={'id':{'inputs':inputs}})
+    assert worker.same_inputs(state,'b'*40)
+    assert not worker.same_inputs(state,'c'*40)
+    for change in [dict(kind='us-news'),dict(key='2026-12-29'),dict(commit='c'*40)]:
+        assert not worker.same_inputs(dict(state,dispatched={'id':{'inputs':inputs|change}}),'b'*40)
+    assert not worker.same_inputs(dict(state,name='kr-2026-12-30'),'b'*40)

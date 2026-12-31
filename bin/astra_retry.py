@@ -277,6 +277,21 @@ Latest completed request: """ + list(bridge.saved)[-1]
     return out.read_text().strip()
 
 
+def same_inputs(state,base):
+    if state['base']==base:
+        return True
+    kind,day=release.target(state['name'])
+    if kind!='us':
+        return False
+    from scripts.ci import us_daily_delivery
+    for body in state['dispatched'].values():
+        inputs=body['inputs']
+        if (inputs.get('kind')=='us' and inputs.get('key')==day
+                and inputs.get('commit')==state['base']):
+            return us_daily_delivery.compatible(dict(key=day,pin=state['base']),base)
+    return False
+
+
 def main(kind,key,ticket,probe):
     state=None
     row=retry_resume.callback(probe)
@@ -326,7 +341,7 @@ def main(kind,key,ticket,probe):
             b.detached='REPORT_RETRY_DETACH' in (SITE/'scripts/prepub/retry_channel.py').read_text()
             repair=lease.with_suffix('.repair').exists()
             if state:
-                if state['base']!=base or row['conclusion']!='success':
+                if row['conclusion']!='success' or not same_inputs(state,base):
                     raise RuntimeError("Changed snapshot or failed child, no publication")
                 repair=state['repair']
                 b.saved, b.dispatched = state['saved'], state['dispatched']
@@ -370,7 +385,7 @@ def preflight(kind,key,ticket,probe):
             print('Retry lease already moved')
             return
         Path(os.environ['RUNNER_TEMP'],'incoming.json').write_text(json.dumps(state))
-        if row['conclusion']!='success' or state['base']!=git('rev-parse','HEAD').decode().strip():
+        if row['conclusion']!='success' or not same_inputs(state,git('rev-parse','HEAD').decode().strip()):
             main(kind,key,ticket,probe)
             return
     elif kind not in SOURCES:
