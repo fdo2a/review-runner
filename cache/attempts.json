@@ -1,4 +1,11 @@
 {
+ "news/2026-12-29.html": {
+  "code": "deferred",
+  "day": "2026-12-31",
+  "fp": "3232e56d2f05d097",
+  "n": 0,
+  "reason": "대기"
+ },
  "news/2026-12-30.html": {
   "code": "deferred",
   "day": "2026-12-31",
