@@ -51,9 +51,41 @@ def test_login_pause_preserves_probe_and_callback(monkeypatch,tmp_path,mode,read
     monkeypatch.setenv('RUNNER_TEMP',str(tmp_path))
     row={'conclusion':'success'} if mode=='callback' else None
     monkeypatch.setattr(worker.retry_resume,'callback',lambda probe: row)
-    monkeypatch.setattr(worker.retry_resume,'load',lambda event: {'base':'base'})
-    monkeypatch.setattr(worker,'git',lambda *args: b'base')
+    monkeypatch.setattr(worker.retry_resume,'load',lambda event: dict(base='base',name='us-2026-12-30',owner='a'*40))
+    monkeypatch.setattr(worker,'git',lambda *args: b'base' if args[0]=='rev-parse' else b'a'*40+b' refs/heads/locks/us-2026-12-30')
     monkeypatch.setattr(worker.retry_resume,'login_blocks',lambda now: [42])
     monkeypatch.setattr(worker,'target',lambda *args: pytest.fail('must not take a new lease'))
     worker.preflight('jp_daily','2026-12-28','',mode=='probe')
     assert (output.exists() and output.read_text()=='ready=true\n') is ready
+
+
+def test_duplicate_resume_skips_before_install(tmp_path,monkeypatch):
+    monkeypatch.setenv('RUNNER_TEMP',str(tmp_path))
+    monkeypatch.setenv('GITHUB_OUTPUT',str(tmp_path/'out'))
+    monkeypatch.setattr(worker.retry_resume,'callback',lambda _: {'conclusion':'success'})
+    monkeypatch.setattr(worker.retry_resume,'load',lambda _: dict(base='base',owner='a'*40,name='us-2026-12-30'))
+    monkeypatch.setattr(worker,'git',lambda *a: b'b'*40+b' refs/heads/locks/us-2026-12-30')
+    monkeypatch.setattr(worker,'main',lambda *a: pytest.fail('must not adopt a replaced lease'))
+    worker.preflight('resume','','',False)
+    assert not (tmp_path/'out').exists()
+
+
+def test_callback_waits_without_auth_lock_and_uses_only_receipt(tmp_path):
+    import subprocess
+    import yaml
+    workflow=Path(__file__).resolve().parents[1]/'.github/workflows/astra-retry.yml'
+    flow=yaml.safe_load(workflow.read_text())
+    jobs=flow['jobs']
+    assert jobs['retry'].get('permissions',flow['permissions'])['actions']=='write'
+    wait=jobs['wait_child']
+    assert wait['permissions']=={'actions':'read'} and 'concurrency' not in wait
+    assert jobs['retry']['needs']=='wait_child' and 'skipped' in jobs['retry']['if']
+    step=jobs['retry']['steps'][-1]
+    assert 'success()' in step['if'] and step['env']['GH_TOKEN']=='${{ github.token }}'
+    stub='gh() { echo "$*" >>calls; echo completed; }\n'
+    for script in (wait['steps'][0]['run'],step['run']):
+        subprocess.run(['bash','-ec',stub+script],env=dict(CHILD='42',GITHUB_REPOSITORY='example/test'),
+                       cwd=tmp_path,check=True)
+    calls=(tmp_path/'calls').read_text().splitlines()
+    assert len(calls)==2 and 'actions/runs/42' in calls[0]
+    assert 'astra-retry.yml' in calls[1] and 'completed_run=42' in calls[1] and 'probe=false' in calls[1]

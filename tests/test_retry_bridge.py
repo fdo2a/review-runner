@@ -78,6 +78,8 @@ def test_resume_only_after_matching_accepted_request(bridge):
     with pytest.raises(mod.Suspend):
         b.handle(dict(suspend=files))
     b.dispatch_pending()
+    assert api.call_args.kwargs['body'] == {**b.dispatched[RID],'return_run_details':True}
+    assert 'return_run_details' not in b.dispatched[RID]
     assert b.pending == ('review.yml',RID,41)
     assert b.saved[RID]==files and api.call_count==1
 

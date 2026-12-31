@@ -364,6 +364,11 @@ def preflight(kind,key,ticket,probe):
         if not state:
             print('No active handoff')
             return
+        guard.parts(state['name'])
+        ref='refs/heads/locks/'+state['name']
+        if git('ls-remote','origin',ref).decode().split() != [state['owner'],ref]:
+            print('Retry lease already moved')
+            return
         Path(os.environ['RUNNER_TEMP'],'incoming.json').write_text(json.dumps(state))
         if row['conclusion']!='success' or state['base']!=git('rev-parse','HEAD').decode().strip():
             main(kind,key,ticket,probe)

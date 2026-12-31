@@ -27,14 +27,40 @@ concurrency:
   group: report-retry-${{ inputs.completed_run && 'callback' || github.event.workflow_run.id && 'callback' || inputs.kind }}-${{ github.event.workflow_run.id || inputs.completed_run || inputs.key }}
   cancel-in-progress: false
 jobs:
+  # A bot-dispatched child may never emit workflow_run. Wait outside the login queue.
+  wait_child:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.completed_run != '' && !inputs.probe
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      expired: ${{ steps.wait.outputs.expired }}
+    timeout-minutes: 96
+    steps:
+      - name: Wait for the requested run
+        id: wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHILD: ${{ inputs.completed_run }}
+        run: |
+          [[ "$CHILD" =~ ^[1-9][0-9]{0,19}$ ]]
+          while (( SECONDS < 5700 )); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHILD" --jq .status) || status=
+            if [[ "$status" == completed ]]; then exit 0; fi
+            sleep 20
+          done
+          echo "::warning::Child still unavailable before lease expiry"
+          echo "expired=true" >> "$GITHUB_OUTPUT"
   retry:
+    needs: wait_child
     if: >-
+      ${{ !cancelled() && needs.wait_child.outputs.expired != 'true' && (needs.wait_child.result == 'success' || needs.wait_child.result == 'skipped') &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.event == 'workflow_dispatch' &&
         github.event.workflow_run.actor.login == 'github-actions[bot]' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
-        github.event.workflow_run.run_attempt == 1))
+        github.event.workflow_run.run_attempt == 1)) }}
     concurrency:
       group: codex-auth
       queue: max
@@ -154,3 +180,13 @@ jobs:
             jq -e '(.tokens.access_token | type == "string" and length > 0) and (.tokens.refresh_token | type == "string" and length > 0) and (.OPENAI_API_KEY | not)' "$auth" >/dev/null
             base64 -w0 "$auth" | gh secret set CODEX_AUTH_JSON_B64 --repo "$GITHUB_REPOSITORY"
           fi
+      - name: Resume after the dispatched child finishes
+        if: success() && steps.worker.outputs.handoff != '' && steps.worker.outputs.child != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHILD: ${{ steps.worker.outputs.child }}
+        run: |
+          [[ "$CHILD" =~ ^[1-9][0-9]{0,19}$ ]]
+          gh workflow run astra-retry.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f kind=resume -f probe=false -f completed_run="$CHILD" ||
+            echo "::warning::Resume dispatch failed. Scheduled callback check required."

@@ -76,7 +76,7 @@ def test_load_private_checkpoint_from_original_parent(tmp_path,monkeypatch):
         return json.dumps({'runs/9':parent,'artifacts?name='+art['name']:dict(artifacts=[art])}[path])
     monkeypatch.setattr(flow,'api',api)
     assert flow.load(row)['saved']==b.saved
-    assert (tmp_path/'out').read_text().strip()=='handoff='+art['name']
+    assert (tmp_path/'out').read_text().splitlines()==['handoff='+art['name'],'child=42']
     parent['path']='.github/workflows/unrelated.yml'
     with pytest.raises(ValueError):
         flow.load(row)

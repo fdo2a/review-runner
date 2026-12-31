@@ -33,6 +33,10 @@ def save(bridge, name, owner, repair):
         path.write_bytes(json.dumps(state).encode())
     with open(os.environ['GITHUB_OUTPUT'],'a') as stream:
         print('handoff='+artifact(bridge.pending[1]),file=stream)
+        if bridge.pending[2] is not None:
+            print(f'child={bridge.pending[2]}',file=stream)
+        else:
+            print('::warning::Missing run ID. Scheduled callback check required.')
 
 
 def check_event(row, state):

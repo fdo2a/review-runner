@@ -162,7 +162,8 @@ class Bridge:
         now = time.time()
         if not now < row['deadline'] <= now+limit or any(row.get(k)!=v for k,v in expected.items()):
             raise ValueError("Invalid handoff metadata")
-        res,_ = submit._api('POST',f'actions/workflows/{workflow}/dispatches',subprocess.run,body=body)
+        res,_ = submit._api('POST',f'actions/workflows/{workflow}/dispatches',subprocess.run,
+                            body={**body,'return_run_details':True})
         if res is None:
             raise RuntimeError("Could not dispatch private handoff")
         run = res.get('workflow_run_id')
