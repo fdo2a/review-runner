@@ -160,3 +160,16 @@ def test_us_correction_requires_original_dispatch_and_unchanged_inputs(bridge,mo
         b.post(path,body)
     monkeypatch.setattr(daily,'compatible',lambda req,remote:True)
     assert b.post(path,body)[0]==0 and not api.called
+
+
+@pytest.mark.parametrize("kind,section,queue", [
+    ("us","us",False), ("weekly","us-weekly",False), ("us","us-news",True), ("kr","kr",True)])
+def test_detached_us_review_does_not_queue_behind_authors(bridge,kind,section,queue):
+    b,_=bridge
+    b.kind=kind
+    b.detached=True
+    tag=RID.replace('kr-',section+'-')
+    b.drafts[OID]={tag:'c'*64}
+    b.uploads[OID]={f'drafts/{tag}/manifest.json'}
+    b.post('actions/workflows/review.yml/dispatches',dict(ref='main',inputs=dict(request_id=tag,draft_sha=OID)))
+    assert b.dispatched[tag]['inputs']['retry'] is queue

@@ -123,7 +123,10 @@ class Bridge:
             if (not re.fullmatch(r'[a-z-]+-\d{4}-\d\d-\d\d-[a-f0-9]{12}',tag)
                     or f'drafts/{tag}/manifest.json' not in self.uploads[inputs['draft_sha']]):
                 raise ValueError("Wrong reviewer inputs")
-            body={'ref':'main','inputs':dict(request_id=tag,draft_sha=inputs['draft_sha'],retry=True)}
+            # The detached parent releases codex-auth after saving the handoff.
+            # US editorial review has 25 minutes and cannot wait behind a 50-minute author.
+            standard=self.detached and tag.rsplit('-',4)[0] in ('us','us-weekly')
+            body={'ref':'main','inputs':dict(request_id=tag,draft_sha=inputs['draft_sha'],retry=not standard)}
         else:
             raise ValueError("Unexpected workflow")
         if tag in self.sent and self.dispatched.get(tag)==body:
