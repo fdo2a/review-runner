@@ -94,8 +94,11 @@ def test_other_regular_delivery(tmp_path, kind, case):
 
 def test_all_deliveries_use_the_same_reviewed_astra_code():
     flow = (Path(__file__).resolve().parents[1] / ".github/workflows/codex-report-replay.yml").read_text()
-    pin = "76530cb1ea09878d0c56100b26cead8967babe29"
+    pin = "0cb8dde23dffe408afbda028a4ea80c13132987e"
     assert f"          SCRIPT: {pin}\n" in flow
     assert f"          ref: {pin}\n" in flow
     assert '"$KIND" =~ ^(kr|us|jp)-weekly$' in flow
     assert 'vars.CODEX_REPORT_REPLAY_SCRIPT' not in flow
+
+    assert "inputs.kind == 'us-weekly' && inputs.delivery_id != ''" in flow
+    assert "git rev-parse --is-shallow-repository" in flow and "--unshallow" in flow

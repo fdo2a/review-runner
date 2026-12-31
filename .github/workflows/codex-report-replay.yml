@@ -46,7 +46,7 @@ jobs:
           DELIVERY: ${{ inputs.delivery_id }}
           RESEARCH: ${{ inputs.research_sha256 }}
           SLOT: ${{ inputs.slot }}
-          SCRIPT: 76530cb1ea09878d0c56100b26cead8967babe29
+          SCRIPT: 0cb8dde23dffe408afbda028a4ea80c13132987e
         run: |
           if [[ -n "$DELIVERY" ]]; then
             [[ "$DELIVERY" =~ ^[0-9a-f]{32}$ && -z "$SLOT" && "$GITHUB_RUN_ATTEMPT" == 1 ]]
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fdo2a/fdo2a.github.io
-          ref: 76530cb1ea09878d0c56100b26cead8967babe29
+          ref: 0cb8dde23dffe408afbda028a4ea80c13132987e
           fetch-depth: 1
           path: site
           persist-credentials: false
@@ -91,13 +91,20 @@ jobs:
         working-directory: site
         env:
           COMMIT: ${{ inputs.commit }}
+          WEEKLY: ${{ inputs.kind == 'us-weekly' && inputs.delivery_id != '' }}
         run: |
           npm install -g @openai/codex@0.166.0
           pip install requests beautifulsoup4 pypdf playwright
           bash scripts/ci/install_report_browsers.sh
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
-          git fetch --no-tags --depth 1 origin "$COMMIT"
+          if [[ "$WEEKLY" == true ]]; then
+            depth=()
+            if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then depth=(--unshallow); fi
+            git fetch --no-tags "${depth[@]}" origin "$COMMIT"
+          else
+            git fetch --no-tags --depth 1 origin "$COMMIT"
+          fi
       - name: Fetch a previous failed draft for the author
         if: inputs.delivery_id != ''
         continue-on-error: true
