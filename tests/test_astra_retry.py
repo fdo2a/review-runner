@@ -101,3 +101,39 @@ def test_resume_only_compatible_us_brief(monkeypatch):
     for change in [dict(kind='us-news'),dict(key='2026-12-29'),dict(commit='c'*40)]:
         assert not worker.same_inputs(dict(state,dispatched={'id':{'inputs':inputs|change}}),'b'*40)
     assert not worker.same_inputs(dict(state,name='kr-2026-12-30'),'b'*40)
+
+
+def test_resume_after_two_independent_updates(monkeypatch):
+    from scripts.ci import us_daily_delivery
+    day = '2026-12-30'
+    pin, saved, latest = ('a'*40, 'b'*40, 'c'*40)
+    state = dict(name='us-'+day, base=saved, dispatched={
+        'id': {'inputs': dict(kind='us',key=day,commit=pin)}})
+    links = {(pin, saved), (saved, latest), (pin, latest)}
+    monkeypatch.setattr(us_daily_delivery, 'compatible',
+                        lambda req, remote: (req['pin'], remote) in links or req['pin']==remote)
+    assert worker.same_inputs(state, latest)
+    for link in list(links):
+        links.remove(link)
+        assert not worker.same_inputs(state, latest)
+        links.add(link)
+
+
+def test_us_continuation_uses_only_active_requests():
+    import json
+    bridge = Mock(kind='us')
+    bridge.dispatched = {'original': {'inputs': dict(kind='us', commit='a'*40)},
+                         'old_review': {'inputs': dict(draft_sha='b'*40)},
+                         'correction': {'inputs': dict(kind='us', commit='a'*40)},
+                         'review': {'inputs': dict(draft_sha='c'*40)}}
+    bridge.saved = json.loads(json.dumps(dict.fromkeys(list(bridge.dispatched)[:3], {})))
+    prompt = worker.resume_steps(bridge)
+    assert '../resume/correction/' in prompt and '--data-commit '+'a'*40 in prompt
+    assert '../resume/original/' not in prompt and '../resume/old_review/' not in prompt
+    assert 'prepub_review.py wait' not in prompt
+    bridge.saved['review'] = {}
+    prompt = worker.resume_steps(bridge)
+    assert 'prepub_review.py wait' in prompt and '../resume/review/' in prompt
+    assert '../resume/old_review/' not in prompt
+    bridge.kind = 'kr'
+    assert 'For every completed author request' in worker.resume_steps(bridge)
