@@ -180,3 +180,13 @@ def test_a_weekly_evidence_name_must_be_evnn_and_in_the_bundle(tmp_path):
 
 def test_a_weekly_evidence_cannot_overwrite_the_draft(tmp_path):
     assert _weekly(tmp_path, [['ev01', 'japan/posts/2026-W48.html']], post='japan/posts/2026-W48.html') == 2
+
+
+def test_us_weekly_limits_supplements_to_current_raw_and_previous_report(tmp_path):
+    assert _weekly(tmp_path/'ok', [['ev01', 'data/weekly_ext/2026-W48.json'],
+                                  ['ev02', 'weekly/2026-W47.html']]) == 0
+    assert _weekly(tmp_path/'roll', [['ev01', 'weekly/2026-W53.html']], 'weekly/2027-W01.html') == 0
+    for i, bad in enumerate(('weekly/2026-W46.html', 'weekly/2026-W48.html', 'weekly/2026-W49.html',
+                             'data/weekly_ext/2026-W47.json', 'weekly/../secret.html')):
+        assert _weekly(tmp_path/str(i), [['ev01', bad]]) == 2
+    assert _weekly(tmp_path/'other', [['ev01', 'weekly/2026-W47.html']], 'kr/weekly/2026-W48.html') == 2

@@ -9,6 +9,7 @@
 종료 코드 0 성공, 2 거부(이유는 stderr 한 줄).
 """
 import argparse
+import datetime as dt
 import io
 import json
 import os
@@ -67,10 +68,19 @@ def main(argv=None):
         evidence = man.get('evidence')
         if not isinstance(evidence, list) or not evidence or len(evidence) > EVIDENCE_MAX:
             return fail('주간 글인데 evidence 가 없거나 너무 많다')
+        supplements = set()
+        if post.startswith('weekly/'):
+            key = post[7:-5]
+            try:
+                monday = dt.date.fromisocalendar(int(key[:4]), int(key[-2:]), 1)
+            except ValueError:
+                return fail('미국 주간 발행 주차가 잘못됐다')
+            year, week, _ = (monday - dt.timedelta(days=7)).isocalendar()
+            supplements = {f'data/weekly_ext/{key}.json', f'weekly/{year:04d}-W{week:02d}.html'}
         names, places = set(), set()
         for row in evidence:
             if not (isinstance(row, list) and len(row) == 2 and all(isinstance(x, str) for x in row)
-                    and EVIDENCE_NAME.match(row[0]) and any(p.match(row[1]) for p in EVIDENCE_PATHS)):
+                    and EVIDENCE_NAME.match(row[0]) and (row[1] in supplements or any(p.match(row[1]) for p in EVIDENCE_PATHS))):
                 return fail(f'모르는 근거 줄: {str(row)[:120]}')
             if row[0] in names or row[1] in places or row[1] == post:
                 return fail(f'근거 이름·경로가 겹친다: {row[1]}')
