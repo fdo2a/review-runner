@@ -1,11 +1,4 @@
 {
- "news/2026-12-31.html": {
-  "code": "deferred",
-  "day": "2027-01-01",
-  "fp": "87b125adff6fad50",
-  "n": 0,
-  "reason": "대기"
- },
  "posts/2026-12-21.html": {
   "code": "deferred",
   "day": "2027-01-01",
@@ -17,13 +10,6 @@
   "code": "deferred",
   "day": "2027-01-01",
   "fp": "c805baaf5d165e86",
-  "n": 0,
-  "reason": "대기"
- },
- "posts/2026-12-31.html": {
-  "code": "deferred",
-  "day": "2027-01-01",
-  "fp": "a332641e2a6bd543",
   "n": 0,
   "reason": "대기"
  }
